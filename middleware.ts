@@ -1,11 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import {
-  GUEST_ONLY_PATHS,
-  isAdminPath,
-  isGuestOnlyPath,
-  isProtectedPath,
-} from "@/src/config/auth-routes";
+import { isAdminPath, isGuestOnlyPath, isProtectedPath } from "@/src/config/auth-routes";
 
 const AUTH_COOKIE = "bigwin_token";
 const ROLE_COOKIE = "bigwin_role";
@@ -35,6 +30,18 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/" && !authenticated) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
+  if (pathname === "/" && authenticated) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/home";
+    return NextResponse.redirect(url);
+  }
+
   if (isProtectedPath(pathname) && !authenticated) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
@@ -53,6 +60,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
     "/admin/:path*",
     "/home",
     "/game",

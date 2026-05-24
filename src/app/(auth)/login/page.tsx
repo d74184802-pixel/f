@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { KeyRound, Lock, Phone } from "lucide-react";
@@ -13,8 +14,9 @@ import { useAuthStore } from "@/src/store/useAuthStore";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { loginSchema, type LoginFormValues } from "@/src/utils/validators";
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const login = useAuthStore((state) => state.login);
   const verifyAdmin2FA = useAuthStore((state) => state.verifyAdmin2FA);
   const isLoading = useAuthStore((state) => state.isLoading);
@@ -51,7 +53,12 @@ export default function LoginPage() {
         return;
       }
       toast.success("Welcome back");
-      router.replace(routes.home);
+      const next = searchParams.get("next");
+      if (next && next.startsWith("/") && !next.startsWith("//")) {
+        router.replace(next);
+      } else {
+        router.replace(routes.home);
+      }
     } catch (error) {
       toast.error(getSafeApiErrorMessage(error));
     }
@@ -130,5 +137,19 @@ export default function LoginPage() {
         </p>
       </motion.section>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-900 px-4 text-white">
+          <p className="text-sm text-slate-400">Loading…</p>
+        </main>
+      }
+    >
+      <LoginPageContent />
+    </Suspense>
   );
 }

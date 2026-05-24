@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import clsx from "clsx";
+import { Gamepad2, History, Home, User, Wallet, ArrowLeftRight } from "lucide-react";
+import { routes } from "@/src/config/routes";
+import { useTransferStore } from "@/src/store/useTransferStore";
+
+const baseItems = [
+  { href: routes.home, label: "Home", icon: Home },
+  { href: routes.game, label: "Game", icon: Gamepad2 },
+  { href: routes.wallet, label: "Wallet", icon: Wallet },
+  { href: routes.history, label: "History", icon: History },
+  { href: routes.profile, label: "Profile", icon: User },
+];
+
+export function BottomNav() {
+  const pathname = usePathname();
+  const canTransfer = useTransferStore((state) => state.canTransfer);
+
+  const items = canTransfer
+    ? [
+        baseItems[0],
+        baseItems[1],
+        baseItems[2],
+        { href: routes.transfer, label: "Transfer", icon: ArrowLeftRight },
+        baseItems[3],
+        baseItems[4],
+      ]
+    : baseItems;
+
+  return (
+    <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-[420px] -translate-x-1/2 border-t border-slate-200/80 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95">
+      <div className={canTransfer ? "grid grid-cols-6" : "grid grid-cols-5"}>
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isActive = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={clsx(
+                "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition",
+                isActive ? "text-emerald-500 dark:text-emerald-300" : "text-slate-500 dark:text-slate-400",
+              )}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

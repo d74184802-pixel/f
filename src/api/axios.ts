@@ -1,0 +1,56 @@
+import axios, { type InternalAxiosRequestConfig } from "axios";
+import { ENV } from "@/src/config/env";
+import { getAuthToken } from "@/src/lib/auth/session";
+import { notifyUnauthorized } from "@/src/lib/auth/unauthorized";
+import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/safeError";
+
+export const api = axios.create({
+  baseURL: ENV.API_URL,
+  timeout: 12_000,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+const AUTH_SKIP_PATHS = ["/api/auth/login", "/api/auth/register"];
+
+/** 401 on these paths must not clear the session (e.g. wrong admin passcode). */
+const AUTH_NO_LOGOUT_ON_401 = ["/api/auth/login", "/api/auth/register", "/api/auth/admin/verify-passcode"];
+
+function shouldAttachAuth(config: InternalAxiosRequestConfig): boolean {
+  const url = config.url ?? "";
+  return !AUTH_SKIP_PATHS.some((path) => url.includes(path));
+}
+
+api.interceptors.request.use((config) => {
+  if (typeof window === "undefined" || !shouldAttachAuth(config)) {
+    return config;
+  }
+
+  const token = getAuthToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (isUnauthorizedError(error)) {
+      const url = error.config?.url ?? "";
+      const skipLogout = AUTH_NO_LOGOUT_ON_401.some((path) => url.includes(path));
+      if (!skipLogout) {
+        await notifyUnauthorized();
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+/** @deprecated Use getSafeApiErrorMessage from @/src/lib/security/safeError */
+export function getApiErrorMessage(error: unknown): string {
+  return getSafeApiErrorMessage(error);
+}

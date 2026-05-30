@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { BankForm } from "@/src/components/profile/BankForm";
@@ -36,13 +36,6 @@ export default function ProfileAccountDetailsPage() {
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-              <div className="flex items-center gap-2 text-sm">
-                <Mail size={16} className="text-slate-400" />
-                <span className="font-semibold">{user?.email ?? "player@bigwin.app"}</span>
-              </div>
-              <span className="text-xs font-bold text-slate-400">Email</span>
-            </div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
               <div className="flex items-center gap-2 text-sm">
                 <Phone size={16} className="text-slate-400" />

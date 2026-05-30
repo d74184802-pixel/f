@@ -21,15 +21,13 @@ export function GuestGuard({ children }: GuestGuardProps) {
   const requiresAdmin2FA = useAuthStore((state) => state.requiresAdmin2FA);
   const isAdminVerified = useAuthStore((state) => state.isAdminVerified);
 
-  const storageToken = typeof window !== "undefined" ? getAuthToken() : null;
-  const isLoggedIn = Boolean(isAuthenticated && token && storageToken);
+  const storageToken = getAuthToken();
+  const hasNoToken = !storageToken;
+  const isLoggedIn = Boolean(!hasNoToken && isAuthenticated && token && storageToken);
+  const adminNeedsPasscode = role === "admin" && requiresAdmin2FA && !isAdminVerified;
 
   useEffect(() => {
-    if (!hasHydrated || !isLoggedIn) {
-      return;
-    }
-
-    if (role === "admin" && requiresAdmin2FA && !isAdminVerified) {
+    if (hasNoToken || !hasHydrated || !isLoggedIn || adminNeedsPasscode) {
       return;
     }
 
@@ -45,7 +43,11 @@ export function GuestGuard({ children }: GuestGuardProps) {
     }
 
     router.replace(routes.home);
-  }, [hasHydrated, isAdminVerified, isLoggedIn, requiresAdmin2FA, role, router, searchParams]);
+  }, [adminNeedsPasscode, hasHydrated, hasNoToken, isAdminVerified, isLoggedIn, role, router, searchParams]);
+
+  if (hasNoToken) {
+    return children;
+  }
 
   if (!hasHydrated) {
     return (
@@ -55,7 +57,7 @@ export function GuestGuard({ children }: GuestGuardProps) {
     );
   }
 
-  if (isLoggedIn && !(role === "admin" && requiresAdmin2FA && !isAdminVerified)) {
+  if (isLoggedIn && !adminNeedsPasscode) {
     return (
       <div className="grid min-h-dvh place-items-center bg-slate-900">
         <Loader label="Redirecting…" />

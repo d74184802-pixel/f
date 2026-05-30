@@ -33,11 +33,11 @@ export const authService = {
     await wait();
 
     return {
-      token: `mock-token-${payload.email}`,
+      token: `mock-token-${payload.phone}`,
       user: {
         id: `usr_${Date.now()}`,
         name: payload.name,
-        email: payload.email,
+        email: "",
         phone: payload.phone,
         kycStatus: "pending",
         role: "user",

@@ -23,7 +23,7 @@ export function BalanceCard() {
         </div>
         <div className="flex gap-2">
           <Button icon={<Plus size={18} />} onClick={() => router.push(routes.addMoney)}>
-            Add
+            Add Money
           </Button>
           <Button className="flex-1" variant="secondary" icon={<Send size={18} />} onClick={() => router.push(routes.withdraw)}>
             Withdraw

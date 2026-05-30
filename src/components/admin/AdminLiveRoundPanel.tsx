@@ -65,11 +65,11 @@ export function AdminLiveRoundPanel({ isConnected }: AdminLiveRoundPanelProps) {
     round?.phase === "locked" ? "Locked" : round?.phase === "result" ? "Result" : "Betting open";
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/40 p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <section className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/40 p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/80">Live round</p>
-          <h2 className="mt-0.5 truncate text-lg font-black">{formatRoundLabel(round) || "Loading…"}</h2>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">Live round</p>
+          <h2 className="mt-0.5 truncate text-base font-black">{formatRoundLabel(round) || "Loading…"}</h2>
         </div>
         <Button
           type="button"
@@ -120,7 +120,7 @@ export function AdminLiveRoundPanel({ isConnected }: AdminLiveRoundPanelProps) {
               <Radio size={14} className={isConnected ? "text-emerald-300" : "text-red-300"} />
               <span>Socket: {isConnected ? "Connected" : "Offline"}</span>
             </div>
-            <p className="text-xs text-slate-500">Timer auto-publishes every ~{ROUND_DURATION_SECONDS}s via socket.</p>
+            <p className="text-[10px] text-slate-500">~{ROUND_DURATION_SECONDS}s rounds via socket</p>
           </div>
         </div>
       )}

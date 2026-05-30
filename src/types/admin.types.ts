@@ -41,20 +41,73 @@ export interface QueueOutcome {
   colors: string[];
 }
 
+export interface OutcomeRisk extends QueueOutcome {
+  winningPayout: number;
+  losingBets: number;
+  remainingBalance: number;
+  safe: boolean;
+}
+
+export interface RiskBetTotals {
+  RED: number;
+  GREEN: number;
+  VIOLET: number;
+  numbers: number[];
+}
+
+export interface RiskAnalysis {
+  roundId: string;
+  systemBalance: number;
+  totalCollectedBets: number;
+  betTotals: RiskBetTotals;
+  safeOutcomes: OutcomeRisk[];
+  unsafeOutcomes: OutcomeRisk[];
+  recommendedOutcome: OutcomeRisk | null;
+  protectionMode: boolean;
+  outcomes: OutcomeRisk[];
+}
+
+export interface SystemWallet {
+  id: string;
+  balance: number;
+  updatedAt: string;
+}
+
 export interface UpcomingResultsResponse {
   current: QueueOutcome;
   nextFive: QueueOutcome[];
+  risk?: RiskAnalysis;
+  protectionMode?: boolean;
 }
 
 export interface EditResultResponse {
   message: string;
   queue: QueueOutcome[];
+  risk?: OutcomeRisk;
+  safe?: boolean;
+  warning?: string | null;
 }
 
 export interface PublishResultResponse {
   message: string;
   result: QueueOutcome;
-  queue: QueueOutcome[];
+  queue?: QueueOutcome[];
+  systemWalletBalance?: number;
+  protectionMode?: boolean;
+  warning?: string;
+  risk?: RiskAnalysis | OutcomeRisk;
+}
+
+export interface ApplyRiskResponse {
+  message: string;
+  current: QueueOutcome;
+  risk?: OutcomeRisk;
+}
+
+export interface ProtectionModePayload {
+  message?: string;
+  protectionMode: boolean;
+  risk?: RiskAnalysis;
 }
 
 export type AdminUserRole = "USER" | "ADMIN" | "Agent" | "WITHDRAW_AGENT";

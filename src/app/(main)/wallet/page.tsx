@@ -4,9 +4,11 @@ import { useEffect } from "react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { BalanceCard } from "@/src/components/wallet/BalanceCard";
 import { TransactionList } from "@/src/components/wallet/TransactionList";
+import { useSocket } from "@/src/hooks/useSocket";
 import { useWalletStore } from "@/src/store/useWalletStore";
 
 export default function WalletPage() {
+  useSocket();
   const transactions = useWalletStore((state) => state.transactions);
   const isLoading = useWalletStore((state) => state.isLoading);
   const hydrateWallet = useWalletStore((state) => state.hydrateWallet);

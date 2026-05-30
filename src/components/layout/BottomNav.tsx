@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { Gamepad2, History, Home, User, Wallet, ArrowLeftRight } from "lucide-react";
 import { routes } from "@/src/config/routes";
+import { useAuthStore } from "@/src/store/useAuthStore";
 import { useTransferStore } from "@/src/store/useTransferStore";
 
 const baseItems = [
@@ -17,9 +18,11 @@ const baseItems = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  const role = useAuthStore((state) => state.role);
   const canTransfer = useTransferStore((state) => state.canTransfer);
+  const showTransferNav = canTransfer || role === "agent";
 
-  const items = canTransfer
+  const items = showTransferNav
     ? [
         baseItems[0],
         baseItems[1],
@@ -32,7 +35,7 @@ export function BottomNav() {
 
   return (
     <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-[420px] -translate-x-1/2 border-t border-slate-200/80 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95">
-      <div className={canTransfer ? "grid grid-cols-6" : "grid grid-cols-5"}>
+      <div className={showTransferNav ? "grid grid-cols-6" : "grid grid-cols-5"}>
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;

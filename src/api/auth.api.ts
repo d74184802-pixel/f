@@ -8,14 +8,19 @@ type RawUser = Partial<User> & {
   role?: string;
 };
 
+function isOtpOnlyEmail(email: string): boolean {
+  return email.endsWith("@otp.bigwin");
+}
+
 function normalizeUser(raw: RawUser): User {
   const kycStatus = raw.kycStatus ?? raw.kyc_status ?? "verified";
   const role = raw.role?.toLowerCase().replace(/-/g, "_");
+  const rawEmail = raw.email ?? "";
 
   return {
     id: raw.id ?? "",
     name: raw.name ?? "",
-    email: raw.email ?? "",
+    email: isOtpOnlyEmail(rawEmail) ? "" : rawEmail,
     phone: raw.phone ?? "",
     avatarUrl: raw.avatarUrl,
     kycStatus: kycStatus === "pending" || kycStatus === "required" ? kycStatus : "verified",
@@ -31,30 +36,7 @@ function normalizeUser(raw: RawUser): User {
   };
 }
 
-export const registerApi = async (data: SignupPayload): Promise<AuthSession> => {
-  const body: Record<string, string> = {
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    password: data.password,
-  };
-
-  if (data.referralCode) {
-    body.referralCode = data.referralCode.trim().toUpperCase();
-  }
-
-  const response = await api.post<{ token?: string; user?: RawUser } & RawUser>("/api/auth/register", body);
-  const payload = response.data;
-
-  if (payload.token && payload.user) {
-    return {
-      token: payload.token,
-      user: normalizeUser(payload.user),
-    };
-  }
-
-  return loginApi({ phone: data.phone, password: data.password });
-};
+export type { RawUser };
 
 export const getReferralApi = async (): Promise<ReferralStatus> => {
   const response = await api.get<ReferralStatus>("/api/auth/referral");
@@ -71,9 +53,12 @@ type LoginResponse = {
 
 export const loginApi = async (data: {
   phone: string;
-  password: string;
+  otp: string;
 }): Promise<AuthSession> => {
-  const response = await api.post<LoginResponse>("/api/auth/login", data);
+  const response = await api.post<LoginResponse>("/api/auth/verify-login-otp", {
+    phone: data.phone,
+    otp: data.otp,
+  });
 
   return {
     token: response.data.token,

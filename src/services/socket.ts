@@ -1,8 +1,13 @@
 import { io, type Socket } from "socket.io-client";
 import { ENV } from "@/src/config/env";
 import { getAuthToken } from "@/src/lib/auth/session";
-import type { QueueOutcome } from "@/src/types/admin.types";
-import type { BetPlacedPayload, PublishedResultPayload } from "@/src/types/admin.types";
+import type {
+  BetPlacedPayload,
+  ProtectionModePayload,
+  PublishedResultPayload,
+  QueueOutcome,
+} from "@/src/types/admin.types";
+import type { AgentPendingRequest } from "@/src/types/agent.types";
 import type { GameRound } from "@/src/types/game.types";
 
 export interface ServerToClientEvents {
@@ -19,13 +24,31 @@ export interface ServerToClientEvents {
   "round:update": (round: GameRound) => void;
   "round:result": (result: unknown) => void;
   "wallet:update": (data: number | { balance?: number; updatedBalance?: number }) => void;
+  "payment-confirmed": (payload?: {
+    updatedBalance?: number;
+    balance?: number;
+    message?: string;
+    requestId?: string;
+  }) => void;
+  "payment-rejected": (payload?: { message?: string; remarks?: string; requestId?: string }) => void;
+  "payment-expired": (payload?: { message?: string; requestId?: string }) => void;
+  /** Fired when an agent logs in or out (socket presence). */
+  "agents:presence": (payload: { agentId: string; isOnline: boolean }) => void;
+  /** Full pending list sent after `agent:join` (no alert). */
+  "agent:pending-sync": (requests: AgentPendingRequest[]) => void;
+  /** Fired when a user submits a new add-money request for this agent. */
+  "agent:add-money-request": (payload: AgentPendingRequest) => void;
   "admin:bet-placed": (payload: BetPlacedPayload) => void;
+  "admin:protectionMode": (payload: ProtectionModePayload) => void;
   "admin:publish-result": (payload: PublishedResultPayload) => void;
   "admin:round-sync": (roundId: string | null) => void;
 }
 
 export interface ClientToServerEvents {
   "round:join": (roundId: string) => void;
+  "wallet:join": () => void;
+  /** Join the authenticated agent room for payment-request alerts. */
+  "agent:join": () => void;
   "admin:bet-placed": (payload: BetPlacedPayload) => void;
   "admin:publish-result": (payload: PublishedResultPayload) => void;
   "admin:round-sync": (roundId: string | null) => void;

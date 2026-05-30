@@ -1,6 +1,6 @@
 export const ENV = {
-  API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000",
-  SOCKET_URL: process.env.NEXT_PUBLIC_SOCKET_URL ?? "http://localhost:5000",
+  API_URL: process.env.NEXT_PUBLIC_API_URL,
+  SOCKET_URL: process.env.NEXT_PUBLIC_SOCKET_URL,
   PLACE_BET_PATH: process.env.NEXT_PUBLIC_PLACE_BET_PATH ?? "/api/bets/place",
 };
 

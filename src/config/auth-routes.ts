@@ -11,6 +11,7 @@ export const PROTECTED_PATH_PREFIXES = [
   routes.settings,
   routes.transfer,
   routes.addMoney,
+  "/agent",
 ] as const;
 
 export const GUEST_ONLY_PATHS = [routes.login, routes.signup] as const;

@@ -6,15 +6,17 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Mail, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, Phone, UserRound } from "lucide-react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
+import { OtpVerificationStep } from "@/src/components/auth/OtpVerificationStep";
+import { sendChangePhoneOtpApi, verifyChangePhoneOtpApi } from "@/src/api/otp.api";
 import { useAuthStore } from "@/src/store/useAuthStore";
+import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 
 const editProfileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.email("Enter a valid email address"),
   phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10 digit phone number"),
 });
 
@@ -25,14 +27,15 @@ export default function ProfileEditPage() {
   const user = useAuthStore((state) => state.user);
   const updateUser = useAuthStore((state) => state.updateUser);
   const [isSaving, setIsSaving] = useState(false);
+  const [phoneOtpStep, setPhoneOtpStep] = useState(false);
+  const [pendingPhone, setPendingPhone] = useState("");
 
   const defaults = useMemo<EditProfileValues>(
     () => ({
       name: user?.name ?? "",
-      email: user?.email ?? "",
       phone: user?.phone ?? "",
     }),
-    [user?.email, user?.name, user?.phone],
+    [user?.name, user?.phone],
   );
 
   const {
@@ -51,15 +54,43 @@ export default function ProfileEditPage() {
   }, [defaults, reset]);
 
   const submit = handleSubmit(async (values) => {
-    setIsSaving(true);
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, 450);
-    });
-    updateUser(values);
-    setIsSaving(false);
+    const phoneChanged = values.phone !== (user?.phone ?? "");
+
+    if (phoneChanged) {
+      setIsSaving(true);
+      try {
+        await sendChangePhoneOtpApi(values.phone);
+        setPendingPhone(values.phone);
+        setPhoneOtpStep(true);
+        toast.success("OTP sent to your new phone number");
+      } catch (error) {
+        toast.error(getSafeApiErrorMessage(error));
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
+    updateUser({ name: values.name });
     toast.success("Profile updated");
     router.back();
   });
+
+  const verifyPhoneChange = async (otp: string) => {
+    setIsSaving(true);
+    try {
+      const updatedUser = await verifyChangePhoneOtpApi(pendingPhone, otp);
+      updateUser(updatedUser);
+      toast.success("Phone number updated");
+      setPhoneOtpStep(false);
+      router.back();
+    } catch (error) {
+      toast.error(getSafeApiErrorMessage(error));
+      throw error;
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <AppShell>
@@ -70,28 +101,37 @@ export default function ProfileEditPage() {
           </Button>
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-black">Edit Profile</h1>
-            <p className="mt-1 text-sm text-slate-400">Update your basic account details.</p>
+            <p className="mt-1 text-sm text-slate-400">Update your name or phone number.</p>
           </div>
         </div>
 
         <section className="glass-card rounded-2xl p-4">
-          <form className="flex flex-col gap-4" onSubmit={submit}>
-            <Input label="Name" leftIcon={<UserRound size={16} />} error={errors.name?.message} {...register("name")} />
-            <Input label="Email" inputMode="email" leftIcon={<Mail size={16} />} error={errors.email?.message} {...register("email")} />
-            <Input label="Phone" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
+          {phoneOtpStep ? (
+            <OtpVerificationStep
+              phoneLabel={pendingPhone}
+              isLoading={isSaving}
+              onVerify={verifyPhoneChange}
+              onResend={async () => {
+                await sendChangePhoneOtpApi(pendingPhone);
+              }}
+            />
+          ) : (
+            <form className="flex flex-col gap-4" onSubmit={submit}>
+              <Input label="Name" leftIcon={<UserRound size={16} />} error={errors.name?.message} {...register("name")} />
+              <Input label="Phone" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Button type="button" variant="secondary" className="rounded-xl" onClick={() => router.back()}>
-                Cancel
-              </Button>
-              <Button type="submit" className="rounded-xl" isLoading={isSaving} disabled={!isDirty}>
-                Save
-              </Button>
-            </div>
-          </form>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <Button type="button" variant="secondary" className="rounded-xl" onClick={() => router.back()}>
+                  Cancel
+                </Button>
+                <Button type="submit" className="rounded-xl" isLoading={isSaving} disabled={!isDirty}>
+                  Save
+                </Button>
+              </div>
+            </form>
+          )}
         </section>
       </div>
     </AppShell>
   );
 }
-

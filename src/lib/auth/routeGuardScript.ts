@@ -26,6 +26,12 @@ export function getAuthRouteGuardScript(): string {
         return p === adminPrefix || p.indexOf(adminPrefix + "/") === 0;
       }
 
+      function adminVerified() {
+        return document.cookie.split(";").some(function (c) {
+          return c.trim().indexOf("bigwin_admin_verified=true") === 0;
+        });
+      }
+
       if (!token && isProtected(path)) {
         var next = encodeURIComponent(path + window.location.search);
         window.location.replace("/login?next=" + next);
@@ -38,17 +44,22 @@ export function getAuthRouteGuardScript(): string {
       }
 
       if (token && guestPaths.indexOf(path) !== -1) {
+        if (!adminVerified()) {
+          try {
+            var raw = localStorage.getItem("bigwin-auth");
+            var parsed = raw ? JSON.parse(raw) : null;
+            var role = parsed && parsed.state && parsed.state.role;
+            if (role === "admin") {
+              return;
+            }
+          } catch (e) {}
+        }
         window.location.replace("/home");
         return;
       }
 
-      if (token && isAdmin(path)) {
-        var verified = document.cookie.split(";").some(function (c) {
-          return c.trim().indexOf("bigwin_admin_verified=true") === 0;
-        });
-        if (!verified) {
-          window.location.replace("/login");
-        }
+      if (token && isAdmin(path) && !adminVerified()) {
+        window.location.replace("/login");
       }
     } catch (e) {}
   })();`;

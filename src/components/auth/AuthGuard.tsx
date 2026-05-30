@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader } from "@/src/components/common/Loader";
 import { routes } from "@/src/config/routes";
@@ -19,19 +19,50 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const token = useAuthStore((state) => state.token);
 
-  const storageToken = typeof window !== "undefined" ? getAuthToken() : null;
-  const isAllowed = Boolean(isAuthenticated && token && storageToken);
+  const [storageToken, setStorageToken] = useState<string | null | undefined>(undefined);
+
+  const loginUrl = useMemo(() => {
+    const query = searchParams.toString();
+    const next = `${pathname}${query ? `?${query}` : ""}`;
+    return `${routes.login}?next=${encodeURIComponent(next)}`;
+  }, [pathname, searchParams]);
 
   useEffect(() => {
+    setStorageToken(getAuthToken());
+  }, []);
+
+  useEffect(() => {
+    if (storageToken === undefined) return;
+
+    if (!storageToken) {
+      router.replace(loginUrl);
+      return;
+    }
+
     if (!hasHydrated) {
       return;
     }
 
-    if (!isAllowed) {
-      const next = encodeURIComponent(`${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`);
-      router.replace(`${routes.login}?next=${next}`);
+    if (!isAuthenticated || !token) {
+      router.replace(loginUrl);
     }
-  }, [hasHydrated, isAllowed, pathname, router, searchParams]);
+  }, [hasHydrated, isAuthenticated, loginUrl, router, storageToken, token]);
+
+  if (storageToken === undefined) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-slate-100 dark:bg-slate-950">
+        <Loader label="Checking session…" />
+      </div>
+    );
+  }
+
+  if (!storageToken) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-slate-100 dark:bg-slate-950">
+        <Loader label="Redirecting to login…" />
+      </div>
+    );
+  }
 
   if (!hasHydrated) {
     return (
@@ -41,7 +72,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
     );
   }
 
-  if (!isAllowed) {
+  if (!isAuthenticated || !token) {
     return (
       <div className="grid min-h-dvh place-items-center bg-slate-100 dark:bg-slate-950">
         <Loader label="Redirecting to login…" />

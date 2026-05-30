@@ -62,7 +62,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     set({ isLoading: true });
     try {
       await useAuthStore.getState().refreshUser();
-      const { transactions } = await getWalletTransactionsApi({ limit: 50 });
+      const { transactions } = await getWalletTransactionsApi({});
       const balance = useAuthStore.getState().user?.balance ?? 0;
       set({ balance, transactions, isLoading: false });
     } catch {

@@ -11,6 +11,8 @@ interface TimerProps {
 export function Timer({ secondsLeft, progress, lockedSeconds }: TimerProps) {
   const circumference = 2 * Math.PI * 44;
   const isLocked = secondsLeft <= lockedSeconds;
+  const safeProgress = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
+  const dashOffset = circumference * (1 - safeProgress);
 
   return (
     <div className="relative grid h-28 w-28 place-items-center">
@@ -25,7 +27,8 @@ export function Timer({ secondsLeft, progress, lockedSeconds }: TimerProps) {
           strokeLinecap="round"
           fill="none"
           strokeDasharray={circumference}
-          animate={{ strokeDashoffset: circumference * (1 - progress) }}
+          initial={{ strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset: dashOffset }}
           transition={{ duration: 0.45, ease: "easeOut" }}
         />
       </svg>

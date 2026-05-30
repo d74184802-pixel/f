@@ -44,23 +44,17 @@ export default function ProfilePage() {
               </p>
             </div>
           </div>
-          <div className="mt-5 rounded-2xl border border-slate-200 bg-white/70 p-3 dark:border-white/10 dark:bg-white/[0.04]">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Email</p>
-                <p className="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-200">{user?.email ?? "player@bigwin.app"}</p>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                className="rounded-xl"
-                icon={<Edit3 size={16} />}
-                onClick={() => router.push(routes.profileEdit)}
-              >
-                Edit
-              </Button>
-            </div>
+          <div className="mt-5">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="w-full rounded-xl"
+              icon={<Edit3 size={16} />}
+              onClick={() => router.push(routes.profileEdit)}
+            >
+              Edit profile
+            </Button>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button

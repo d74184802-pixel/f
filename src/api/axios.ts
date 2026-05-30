@@ -7,15 +7,31 @@ import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/
 export const api = axios.create({
   baseURL: ENV.API_URL,
   timeout: 12_000,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-const AUTH_SKIP_PATHS = ["/api/auth/login", "/api/auth/register"];
+const AUTH_SKIP_PATHS = [
+  "/api/auth/send-registration-otp",
+  "/api/auth/verify-registration-otp",
+  "/api/auth/send-login-otp",
+  "/api/auth/verify-login-otp",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+];
 
 /** 401 on these paths must not clear the session (e.g. wrong admin passcode). */
-const AUTH_NO_LOGOUT_ON_401 = ["/api/auth/login", "/api/auth/register", "/api/auth/admin/verify-passcode"];
+const AUTH_NO_LOGOUT_ON_401 = [
+  "/api/auth/send-login-otp",
+  "/api/auth/verify-login-otp",
+  "/api/auth/send-registration-otp",
+  "/api/auth/verify-registration-otp",
+  "/api/auth/admin/verify-passcode",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+];
 
 function shouldAttachAuth(config: InternalAxiosRequestConfig): boolean {
   const url = config.url ?? "";

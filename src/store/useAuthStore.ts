@@ -4,11 +4,20 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import Cookies from "js-cookie";
 import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/safeError";
-import { getMeApi, loginApi, logoutApi, registerApi, verifyAdminPasscodeApi } from "@/src/api/auth.api";
+import { getMeApi, logoutApi, verifyAdminPasscodeApi } from "@/src/api/auth.api";
+import {
+  sendLoginOtpApi,
+  sendRegistrationOtpApi,
+  verifyLoginOtpApi,
+  verifyRegistrationOtpApi,
+} from "@/src/api/otp.api";
 import { clearAuthToken, getAuthToken, setAuthToken } from "@/src/lib/auth/session";
 import { registerUnauthorizedHandler } from "@/src/lib/auth/unauthorized";
 import { routes } from "@/src/config/routes";
 import { applySocketAuth, connectSocket, disconnectSocket } from "@/src/services/socket";
+import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
+import { useAgentStore } from "@/src/store/useAgentStore";
+import { useNotificationStore } from "@/src/store/useNotificationStore";
 import { useTransferStore } from "@/src/store/useTransferStore";
 import { useWalletStore } from "@/src/store/useWalletStore";
 import type { LoginPayload, SignupPayload, User, UserRole } from "@/src/types/auth.types";
@@ -31,8 +40,10 @@ interface AuthState {
   hasHydrated: boolean;
   error: string | null;
   login: (payload: LoginPayload) => Promise<void>;
+  verifyLoginOtp: (phone: string, otp: string) => Promise<void>;
+  sendRegistrationOtp: (phone: string) => Promise<void>;
   verifyAdmin2FA: (code: string) => Promise<void>;
-  signup: (payload: SignupPayload) => Promise<void>;
+  signup: (payload: SignupPayload & { otp: string }) => Promise<void>;
   logout: () => Promise<void>;
   forceLogout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -64,6 +75,9 @@ function clearSessionCookies(): void {
 function clearClientSession(): void {
   clearAuthToken();
   clearSessionCookies();
+  useAddMoneyStore.getState().reset();
+  useAgentStore.getState().reset();
+  useNotificationStore.getState().reset();
   useTransferStore.getState().reset();
   disconnectSocket();
 }
@@ -145,15 +159,34 @@ export const useAuthStore = create<AuthState>()(
       login: async (payload) => {
         set({ isLoading: true, error: null });
         try {
-          const session = await loginApi({
-            phone: payload.phone,
-            password: payload.password,
-          });
+          await sendLoginOtpApi(payload.phone);
+          set({ isLoading: false, error: null });
+        } catch (error) {
+          const message = getSafeApiErrorMessage(error);
+          set({ isLoading: false, error: message });
+          throw new Error(message);
+        }
+      },
+      verifyLoginOtp: async (phone, otp) => {
+        set({ isLoading: true, error: null });
+        try {
+          const session = await verifyLoginOtpApi(phone, otp);
           applyAuthenticatedSession(set, session, {
             requiresAdmin2FA: session.requiresAdminPasscode === true,
             isAdminVerified: session.adminVerified === true,
           });
           void useTransferStore.getState().fetchAccess();
+        } catch (error) {
+          const message = getSafeApiErrorMessage(error);
+          set({ isLoading: false, error: message });
+          throw new Error(message);
+        }
+      },
+      sendRegistrationOtp: async (phone) => {
+        set({ isLoading: true, error: null });
+        try {
+          await sendRegistrationOtpApi(phone);
+          set({ isLoading: false, error: null });
         } catch (error) {
           const message = getSafeApiErrorMessage(error);
           set({ isLoading: false, error: message });
@@ -194,7 +227,7 @@ export const useAuthStore = create<AuthState>()(
       signup: async (payload) => {
         set({ isLoading: true, error: null });
         try {
-          const session = await registerApi(payload);
+          const session = await verifyRegistrationOtpApi(payload);
           applyAuthenticatedSession(set, session, {
             requiresAdmin2FA: false,
             isAdminVerified: false,
@@ -233,6 +266,8 @@ export const useAuthStore = create<AuthState>()(
           error: null,
         });
         useWalletStore.getState().reset();
+        useAddMoneyStore.getState().reset();
+        useAgentStore.getState().reset();
         void useAuthStore.persist.clearStorage();
 
         if (typeof window !== "undefined") {

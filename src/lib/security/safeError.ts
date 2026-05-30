@@ -15,6 +15,11 @@ const STATUS_MESSAGES: Record<number, string> = {
   503: "Service is temporarily unavailable.",
 };
 
+export type OtpCooldownInfo = {
+  message: string;
+  remainingSeconds: number;
+};
+
 function isSafeUserMessage(value: unknown): value is string {
   if (typeof value !== "string") {
     return false;
@@ -39,7 +44,37 @@ function isSafeUserMessage(value: unknown): value is string {
   return true;
 }
 
+export function getOtpCooldownFromError(error: unknown): OtpCooldownInfo | null {
+  if (!isAxiosError(error) || error.response?.status !== 429) {
+    return null;
+  }
+
+  const payload = error.response.data as {
+    message?: unknown;
+    remainingSeconds?: unknown;
+    success?: unknown;
+  };
+
+  if (typeof payload?.remainingSeconds !== "number" || payload.remainingSeconds < 0) {
+    return null;
+  }
+
+  const message = isSafeUserMessage(payload.message)
+    ? payload.message.trim()
+    : "Please wait before requesting another OTP.";
+
+  return {
+    message,
+    remainingSeconds: Math.ceil(payload.remainingSeconds),
+  };
+}
+
 export function getSafeApiErrorMessage(error: unknown): string {
+  const cooldown = getOtpCooldownFromError(error);
+  if (cooldown) {
+    return `${cooldown.message} (${cooldown.remainingSeconds}s remaining)`;
+  }
+
   if (isAxiosError(error)) {
     const status = error.response?.status;
     const payload = error.response?.data as { message?: unknown } | undefined;

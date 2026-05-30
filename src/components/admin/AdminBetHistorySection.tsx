@@ -12,7 +12,9 @@ import {
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { Loader } from "@/src/components/common/Loader";
+import { ColorSwatch } from "@/src/components/admin/ColorSwatch";
 import { formatCurrency } from "@/src/utils/formatCurrency";
+import type { ColorChoice } from "@/src/types/game.types";
 import { formatRoundLabel } from "@/src/utils/round";
 
 export function AdminBetHistorySection() {
@@ -58,8 +60,8 @@ export function AdminBetHistorySection() {
   return (
     <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
       <div className="mb-3 flex items-center gap-2">
-        <Users className="text-emerald-300" size={18} />
-        <h2 className="text-lg font-black">Bet history</h2>
+        <Users className="text-emerald-300" size={16} />
+        <h2 className="text-base font-black">Bet history</h2>
       </div>
 
       <form
@@ -128,9 +130,16 @@ export function AdminBetHistorySection() {
                 {bet.status}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              {bet.userPhone ?? bet.userId} · {bet.betType} · {bet.color ?? `No. ${bet.number}`} · {formatCurrency(bet.amount)}
-              {bet.payout ? ` · Win ${formatCurrency(bet.payout)}` : ""}
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+              <span>{bet.userPhone ?? bet.userId}</span>
+              <span>·</span>
+              {bet.color ? (
+                <ColorSwatch color={bet.color.toLowerCase() as ColorChoice} size="xs" />
+              ) : (
+                <span>No. {bet.number}</span>
+              )}
+              <span>· {formatCurrency(bet.amount)}</span>
+              {bet.payout ? <span>· Win {formatCurrency(bet.payout)}</span> : null}
             </p>
             <p className="mt-1 text-[10px] text-slate-500">
               {formatRoundLabel({ roundId: bet.roundId })} · {new Date(bet.placedAt).toLocaleString()}

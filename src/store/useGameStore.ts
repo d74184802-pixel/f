@@ -153,9 +153,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         lastOutcome: null,
       });
     } catch (error) {
-      const message = getSafeApiErrorMessage(error);
-      set({ error: message });
-      throw new Error(message);
+      set({ error: getSafeApiErrorMessage(error) });
     }
   },
   hydrateResults: async (limit) => {
@@ -170,9 +168,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         error: null,
       });
     } catch (error) {
-      const message = getSafeApiErrorMessage(error);
-      set({ isLoadingResults: false, error: message });
-      throw new Error(message);
+      set({ isLoadingResults: false, error: getSafeApiErrorMessage(error) });
     }
   },
   syncRound: (round) => {
@@ -359,46 +355,56 @@ export const useGameStore = create<GameState>((set, get) => ({
       return currentResult;
     }
 
-    const results = await getResultsHistoryApi(5);
-    const latest =
-      results.find((item) => item.roundId === currentRound.id) ?? results[0] ?? null;
-    if (!latest) {
+    try {
+      const results = await getResultsHistoryApi(5);
+      const latest =
+        results.find((item) => item.roundId === currentRound.id) ?? results[0] ?? null;
+      if (!latest) {
+        return null;
+      }
+
+      const result: GameResult = {
+        ...latest,
+        roundId: latest.roundId,
+        settledAt: new Date().toISOString(),
+      };
+      const nextOutcome = computeRoundOutcome(bets, result, currentRound.id);
+
+      set((state) => ({
+        currentRound: { ...currentRound, phase: "result" },
+        result,
+        currentResult: result,
+        results: [result, ...state.results.filter((item) => item.roundId !== result.roundId)].slice(0, 12),
+        lastOutcome: nextOutcome,
+      }));
+
+      if (nextOutcome) {
+        void useAuthStore.getState().refreshUser();
+      }
+
+      return result;
+    } catch (error) {
+      set({ error: getSafeApiErrorMessage(error) });
       return null;
     }
-
-    const result: GameResult = {
-      ...latest,
-      roundId: latest.roundId,
-      settledAt: new Date().toISOString(),
-    };
-    const nextOutcome = computeRoundOutcome(bets, result, currentRound.id);
-
-    set((state) => ({
-      currentRound: { ...currentRound, phase: "result" },
-      result,
-      currentResult: result,
-      results: [result, ...state.results.filter((item) => item.roundId !== result.roundId)].slice(0, 12),
-      lastOutcome: nextOutcome,
-    }));
-
-    if (nextOutcome) {
-      void useAuthStore.getState().refreshUser();
-    }
-
-    return result;
   },
   startNextRound: async () => {
-    const round = await getCurrentRoundApi();
-    writeStoredRound(round);
-    set({
-      currentRound: round,
-      activeBetType: null,
-      selectedColor: null,
-      selectedNumber: null,
-      result: null,
-      currentResult: null,
-      lastOutcome: null,
-    });
+    try {
+      const round = await getCurrentRoundApi();
+      writeStoredRound(round);
+      set({
+        currentRound: round,
+        activeBetType: null,
+        selectedColor: null,
+        selectedNumber: null,
+        result: null,
+        currentResult: null,
+        lastOutcome: null,
+        error: null,
+      });
+    } catch (error) {
+      set({ error: getSafeApiErrorMessage(error) });
+    }
   },
   clearOutcome: () => {
     set({ lastOutcome: null });

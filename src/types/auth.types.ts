@@ -13,14 +13,11 @@ export interface User {
 
 export interface LoginPayload {
   phone: string;
-  password: string;
 }
 
 export interface SignupPayload {
   name: string;
-  email: string;
   phone: string;
-  password: string;
   referralCode?: string;
 }
 

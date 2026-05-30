@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -9,6 +9,7 @@ import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { Loader } from "@/src/components/common/Loader";
+import { WalletOtpDialog } from "@/src/components/auth/WalletOtpDialog";
 import { WithdrawAgentPanel } from "@/src/components/wallet/WithdrawAgentPanel";
 import { routes } from "@/src/config/routes";
 import { useRequireAuth, useRequireWithdrawAgent } from "@/src/hooks/useAuth";
@@ -16,11 +17,33 @@ import { loadBankDetailsFromSession } from "@/src/lib/security/bankStorage";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useWalletStore } from "@/src/store/useWalletStore";
+import type { CreateWithdrawalPayload } from "@/src/types/wallet.types";
 import {
   MIN_WITHDRAWAL_AMOUNT,
   withdrawRequestSchema,
   type WithdrawRequestFormValues,
 } from "@/src/utils/validators";
+
+function toWithdrawalPayload(
+  values: WithdrawRequestFormValues,
+  otpActionToken: string,
+): CreateWithdrawalPayload {
+  const accountHolderName = values.accountHolderName.trim();
+  const accountNumber = values.accountNumber.trim();
+  const ifscCode = values.ifscCode.trim();
+  const bankName = values.bankName.trim();
+
+  return {
+    withdrawalAgentId: values.withdrawalAgentId,
+    amount: values.amount,
+    upiId: values.upiId,
+    otpActionToken,
+    ...(accountHolderName ? { accountHolderName } : {}),
+    ...(accountNumber ? { accountNumber } : {}),
+    ...(ifscCode ? { ifscCode } : {}),
+    ...(bankName ? { bankName } : {}),
+  };
+}
 
 function WithdrawUserForm() {
   const router = useRouter();
@@ -30,6 +53,8 @@ function WithdrawUserForm() {
   const isLoading = useWalletStore((state) => state.isLoading);
   const fetchWithdrawAgents = useWalletStore((state) => state.fetchWithdrawAgents);
   const createWithdrawal = useWalletStore((state) => state.createWithdrawal);
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [pendingWithdrawal, setPendingWithdrawal] = useState<WithdrawRequestFormValues | null>(null);
 
   const savedBank = loadBankDetailsFromSession();
 
@@ -60,10 +85,7 @@ function WithdrawUserForm() {
   }, [fetchWithdrawAgents]);
 
   const isFormValid = useMemo(() => {
-    const parsed = withdrawRequestSchema.safeParse({
-      ...watchedValues,
-      ifscCode: watchedValues.ifscCode?.toUpperCase() ?? "",
-    });
+    const parsed = withdrawRequestSchema.safeParse(watchedValues);
 
     if (!parsed.success) {
       return false;
@@ -77,10 +99,7 @@ function WithdrawUserForm() {
       return;
     }
 
-    const parsed = withdrawRequestSchema.safeParse({
-      ...values,
-      ifscCode: values.ifscCode.toUpperCase(),
-    });
+    const parsed = withdrawRequestSchema.safeParse(values);
 
     if (!parsed.success) {
       parsed.error.issues.forEach((issue) => {
@@ -97,20 +116,41 @@ function WithdrawUserForm() {
       return;
     }
 
-    try {
-      await createWithdrawal(parsed.data);
-      toast.success("Withdrawal requested");
-      router.push(routes.wallet);
-    } catch (error) {
-      toast.error(getSafeApiErrorMessage(error));
-    }
+    setPendingWithdrawal(parsed.data);
+    setOtpOpen(true);
   });
 
   return (
     <div className="space-y-5">
+      <WalletOtpDialog
+        open={otpOpen}
+        title="Verify withdrawal"
+        onClose={() => {
+          setOtpOpen(false);
+          setPendingWithdrawal(null);
+        }}
+        onVerified={async (otpActionToken) => {
+          if (!pendingWithdrawal) {
+            return;
+          }
+
+          try {
+            await createWithdrawal(toWithdrawalPayload(pendingWithdrawal, otpActionToken));
+            toast.success("Withdrawal requested");
+            setOtpOpen(false);
+            setPendingWithdrawal(null);
+            router.push(routes.wallet);
+          } catch (error) {
+            toast.error(getSafeApiErrorMessage(error));
+            throw error;
+          }
+        }}
+      />
       <div>
         <h1 className="text-3xl font-black">Withdraw</h1>
-        <p className="mt-2 text-sm text-slate-400">Send winnings to your bank account with clear status tracking.</p>
+        <p className="mt-2 text-sm text-slate-400">
+          Enter your UPI ID to request a withdrawal. Bank details are optional.
+        </p>
       </div>
       <form onSubmit={submit} className="glass-card space-y-5 rounded-2xl p-4">
         <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/10 p-4">
@@ -118,66 +158,83 @@ function WithdrawUserForm() {
           <p className="mt-1 text-2xl font-black">₹{balance.toLocaleString("en-IN")}</p>
         </div>
 
-        <label className="block text-sm font-medium text-slate-300">
-          Select Withdrawal Agent
-          {isLoadingAgents ? (
-            <div className="mt-2 flex justify-center py-3">
-              <Loader />
-            </div>
-          ) : (
-            <select
-              {...register("withdrawalAgentId")}
-              className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 text-sm text-white outline-none"
-            >
-              <option value="">Choose an agent</option>
-              {withdrawAgents.map((agent) => (
-                <option key={agent.id} value={agent.id}>
-                  {agent.name}
-                </option>
-              ))}
-            </select>
-          )}
-          {errors.withdrawalAgentId?.message ? (
-            <p className="mt-1 text-xs text-red-300">{errors.withdrawalAgentId.message}</p>
-          ) : null}
-        </label>
+        <div className="space-y-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Required</p>
 
-        <Input
-          label="Amount"
-          type="number"
-          leftIcon={<IndianRupee size={16} />}
-          error={errors.amount?.message}
-          {...register("amount")}
-        />
-        <Input
-          label="UPI ID"
-          inputMode="email"
-          placeholder="name@upi"
-          leftIcon={<Smartphone size={16} />}
-          error={errors.upiId?.message}
-          {...register("upiId")}
-        />
-        <Input
-          label="Account Holder Name"
-          leftIcon={<UserRound size={16} />}
-          error={errors.accountHolderName?.message}
-          {...register("accountHolderName")}
-        />
-        <Input
-          label="Account Number"
-          inputMode="numeric"
-          leftIcon={<Landmark size={16} />}
-          error={errors.accountNumber?.message}
-          {...register("accountNumber")}
-        />
-        <Input
-          label="IFSC"
-          autoCapitalize="characters"
-          leftIcon={<Building2 size={16} />}
-          error={errors.ifscCode?.message}
-          {...register("ifscCode")}
-        />
-        <Input label="Bank Name" leftIcon={<Building2 size={16} />} error={errors.bankName?.message} {...register("bankName")} />
+          <label className="block text-sm font-medium text-slate-300">
+            Select Withdrawal Agent
+            {isLoadingAgents ? (
+              <div className="mt-2 flex justify-center py-3">
+                <Loader />
+              </div>
+            ) : (
+              <select
+                {...register("withdrawalAgentId")}
+                className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 text-sm text-white outline-none"
+              >
+                <option value="">Choose an agent</option>
+                {withdrawAgents.map((agent) => (
+                  <option key={agent.id} value={agent.id}>
+                    {agent.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {errors.withdrawalAgentId?.message ? (
+              <p className="mt-1 text-xs text-red-300">{errors.withdrawalAgentId.message}</p>
+            ) : null}
+          </label>
+
+          <Input
+            label="Amount"
+            type="number"
+            leftIcon={<IndianRupee size={16} />}
+            error={errors.amount?.message}
+            {...register("amount")}
+          />
+          <Input
+            label="UPI ID"
+            inputMode="email"
+            placeholder="name@upi"
+            leftIcon={<Smartphone size={16} />}
+            error={errors.upiId?.message}
+            required
+            {...register("upiId")}
+          />
+        </div>
+
+        <div className="space-y-4 border-t border-white/10 pt-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Optional bank details</p>
+            <p className="mt-1 text-xs text-slate-500">Add these only if you want the agent to pay via bank transfer.</p>
+          </div>
+          <Input
+            label="Account Holder Name (optional)"
+            leftIcon={<UserRound size={16} />}
+            error={errors.accountHolderName?.message}
+            {...register("accountHolderName")}
+          />
+          <Input
+            label="Account Number (optional)"
+            inputMode="numeric"
+            leftIcon={<Landmark size={16} />}
+            error={errors.accountNumber?.message}
+            {...register("accountNumber")}
+          />
+          <Input
+            label="IFSC (optional)"
+            autoCapitalize="characters"
+            leftIcon={<Building2 size={16} />}
+            error={errors.ifscCode?.message}
+            {...register("ifscCode")}
+          />
+          <Input
+            label="Bank Name (optional)"
+            leftIcon={<Building2 size={16} />}
+            error={errors.bankName?.message}
+            {...register("bankName")}
+          />
+        </div>
 
         <Button type="submit" size="lg" className="w-full" isLoading={isLoading} disabled={!isFormValid || isLoading}>
           Request Withdrawal

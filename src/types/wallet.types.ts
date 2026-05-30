@@ -55,8 +55,9 @@ export interface CreateWithdrawalPayload {
   withdrawalAgentId: string;
   amount: number;
   upiId: string;
-  accountHolderName: string;
-  accountNumber: string;
-  ifscCode: string;
-  bankName: string;
+  accountHolderName?: string;
+  accountNumber?: string;
+  ifscCode?: string;
+  bankName?: string;
+  otpActionToken: string;
 }

@@ -2,9 +2,13 @@
 
 import { create } from "zustand";
 import {
+  applyRiskToQueueApi,
   buildQueueList,
   editUpcomingResultApi,
+  getRiskAnalysisApi,
+  getSystemWalletApi,
   getUpcomingResultsApi,
+  parseAdminRiskError,
   publishResultApi,
 } from "@/src/api/admin.api";
 import {
@@ -14,25 +18,46 @@ import {
   type SystemBalanceResponse,
 } from "@/src/api/analytics.api";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
-import type { QueueOutcome } from "@/src/types/admin.types";
+import type {
+  EditResultResponse,
+  OutcomeRisk,
+  ProtectionModePayload,
+  QueueOutcome,
+  RiskAnalysis,
+  SystemWallet,
+} from "@/src/types/admin.types";
 
 interface AdminState {
   currentPrediction: QueueOutcome | null;
   nextFive: QueueOutcome[];
+  houseWallet: SystemWallet | null;
+  riskAnalysis: RiskAnalysis | null;
+  protectionMode: boolean;
+  protectionAlert: string | null;
   currentRoundBets: CurrentRoundBetsResponse | null;
   systemBalance: SystemBalanceResponse | null;
   isLoading: boolean;
+  isRiskLoading: boolean;
   isAnalyticsLoading: boolean;
   isPublishing: boolean;
+  isApplyingRisk: boolean;
   editingIndex: number | null;
   historyRefreshKey: number;
   analyticsRefreshKey: number;
   error: string | null;
   fetchUpcomingQueue: (options?: { silent?: boolean }) => Promise<void>;
+  fetchRiskDashboard: (options?: { silent?: boolean }) => Promise<void>;
   fetchAdminAnalytics: (options?: { silent?: boolean }) => Promise<void>;
-  editResult: (data: { index: number; number: number; colors?: string[] }) => Promise<void>;
+  editResult: (data: {
+    index: number;
+    number: number;
+    colors?: string[];
+    color?: string;
+  }) => Promise<EditResultResponse>;
+  applyRiskToQueue: () => Promise<void>;
   publishResult: () => Promise<QueueOutcome | null>;
   syncUpcoming: (payload: UpcomingQueuePayload) => void;
+  setProtectionFromSocket: (payload: ProtectionModePayload) => void;
   bumpHistoryRefresh: () => void;
   bumpAnalyticsRefresh: () => void;
 }
@@ -77,14 +102,20 @@ function applyFullQueue(queue: QueueOutcome[]): Pick<AdminState, "currentPredict
   };
 }
 
-export const useAdminStore = create<AdminState>((set) => ({
+export const useAdminStore = create<AdminState>((set, get) => ({
   currentPrediction: null,
   nextFive: [],
+  houseWallet: null,
+  riskAnalysis: null,
+  protectionMode: false,
+  protectionAlert: null,
   currentRoundBets: null,
   systemBalance: null,
   isLoading: false,
+  isRiskLoading: false,
   isAnalyticsLoading: false,
   isPublishing: false,
+  isApplyingRisk: false,
   editingIndex: null,
   historyRefreshKey: 0,
   analyticsRefreshKey: 0,
@@ -97,14 +128,38 @@ export const useAdminStore = create<AdminState>((set) => ({
     try {
       const data = await getUpcomingResultsApi();
       set({
-        currentPrediction: data.current,
-        nextFive: data.nextFive,
+        ...applyQueuePayload(data),
+        riskAnalysis: data.risk ?? get().riskAnalysis,
+        protectionMode: data.protectionMode ?? data.risk?.protectionMode ?? get().protectionMode,
         isLoading: false,
         error: null,
       });
     } catch (error) {
       const message = getSafeApiErrorMessage(error);
       set({ isLoading: false, error: message });
+      throw new Error(message);
+    }
+  },
+  fetchRiskDashboard: async (options) => {
+    const silent = options?.silent ?? false;
+    if (!silent) {
+      set({ isRiskLoading: true, error: null });
+    }
+    try {
+      const [houseWallet, riskAnalysis] = await Promise.all([
+        getSystemWalletApi(),
+        getRiskAnalysisApi(),
+      ]);
+      set({
+        houseWallet,
+        riskAnalysis,
+        protectionMode: riskAnalysis.protectionMode,
+        isRiskLoading: false,
+        error: null,
+      });
+    } catch (error) {
+      const message = getSafeApiErrorMessage(error);
+      set({ isRiskLoading: false, error: message });
       throw new Error(message);
     }
   },
@@ -139,32 +194,113 @@ export const useAdminStore = create<AdminState>((set) => ({
         editingIndex: null,
         error: null,
       });
+      if (response.risk && typeof response.safe === "boolean") {
+        const currentRisk = get().riskAnalysis;
+        if (currentRisk) {
+          const outcomes = currentRisk.outcomes.map((outcome) =>
+            outcome.number === response.risk!.number ? response.risk! : outcome,
+          );
+          set({
+            riskAnalysis: {
+              ...currentRisk,
+              outcomes,
+            },
+          });
+        }
+      }
+      return response;
     } catch (error) {
       const message = getSafeApiErrorMessage(error);
       set({ editingIndex: null, error: message });
       throw new Error(message);
     }
   },
+  applyRiskToQueue: async () => {
+    set({ isApplyingRisk: true, error: null });
+    try {
+      const response = await applyRiskToQueueApi();
+      if (response.current) {
+        set((state) => ({
+          currentPrediction: response.current,
+          isApplyingRisk: false,
+          error: null,
+        }));
+      } else {
+        set({ isApplyingRisk: false });
+      }
+      await get().fetchUpcomingQueue({ silent: true });
+      await get().fetchRiskDashboard({ silent: true });
+    } catch (error) {
+      const parsed = parseAdminRiskError(error);
+      if (parsed.protectionMode && parsed.risk) {
+        set({
+          protectionMode: true,
+          protectionAlert: parsed.message,
+          riskAnalysis: parsed.risk,
+          isApplyingRisk: false,
+        });
+      } else {
+        set({ isApplyingRisk: false, error: parsed.message });
+      }
+      throw new Error(parsed.message);
+    }
+  },
   publishResult: async () => {
     set({ isPublishing: true, error: null });
     try {
       const response = await publishResultApi();
-      set({
-        ...applyFullQueue(response.queue),
+      const updates: Partial<AdminState> = {
         isPublishing: false,
         error: null,
-        historyRefreshKey: useAdminStore.getState().historyRefreshKey + 1,
-        analyticsRefreshKey: useAdminStore.getState().analyticsRefreshKey + 1,
-      });
+        historyRefreshKey: get().historyRefreshKey + 1,
+        analyticsRefreshKey: get().analyticsRefreshKey + 1,
+        protectionMode: false,
+        protectionAlert: null,
+      };
+      if (response.queue?.length) {
+        Object.assign(updates, applyFullQueue(response.queue));
+      } else {
+        void get().fetchUpcomingQueue({ silent: true }).catch(() => undefined);
+      }
+      if (typeof response.systemWalletBalance === "number") {
+        const wallet = get().houseWallet;
+        updates.houseWallet = wallet
+          ? { ...wallet, balance: response.systemWalletBalance, updatedAt: new Date().toISOString() }
+          : {
+              id: "house-wallet",
+              balance: response.systemWalletBalance,
+              updatedAt: new Date().toISOString(),
+            };
+      }
+      set(updates);
+      void get().fetchRiskDashboard({ silent: true }).catch(() => undefined);
       return response.result;
     } catch (error) {
-      const message = getSafeApiErrorMessage(error);
-      set({ isPublishing: false, error: message });
-      throw new Error(message);
+      const parsed = parseAdminRiskError(error);
+      if (parsed.protectionMode) {
+        set({
+          protectionMode: true,
+          protectionAlert: parsed.message,
+          riskAnalysis: parsed.risk ?? get().riskAnalysis,
+          isPublishing: false,
+          error: parsed.message,
+        });
+      } else {
+        set({ isPublishing: false, error: parsed.message });
+      }
+      throw new Error(parsed.message);
     }
   },
   syncUpcoming: (payload) => {
     set(applyQueuePayload(payload));
+  },
+  setProtectionFromSocket: (payload) => {
+    set({
+      protectionMode: payload.protectionMode,
+      protectionAlert: payload.message ?? "Protection mode active",
+      riskAnalysis: payload.risk ?? get().riskAnalysis,
+    });
+    void get().fetchRiskDashboard({ silent: true }).catch(() => undefined);
   },
   bumpHistoryRefresh: () => {
     set((state) => ({ historyRefreshKey: state.historyRefreshKey + 1 }));
@@ -183,4 +319,11 @@ export function useAdminQueueList(): QueueOutcome[] {
   }
 
   return buildQueueList(current, nextFive);
+}
+
+export function findOutcomeRisk(
+  outcomes: OutcomeRisk[] | undefined,
+  number: number,
+): OutcomeRisk | undefined {
+  return outcomes?.find((outcome) => outcome.number === number);
 }

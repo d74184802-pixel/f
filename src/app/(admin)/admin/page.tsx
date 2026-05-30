@@ -4,9 +4,7 @@ import { useEffect } from "react";
 import { AdminAnalyticsSection } from "@/src/components/admin/AdminAnalyticsSection";
 import { AdminBetHistorySection } from "@/src/components/admin/AdminBetHistorySection";
 import { AdminLiveRoundPanel } from "@/src/components/admin/AdminLiveRoundPanel";
-import { AdminPredictionPanel } from "@/src/components/admin/AdminPredictionPanel";
 import { AdminPublishedHistoryPanel } from "@/src/components/admin/AdminPublishedHistoryPanel";
-import { AdminQuickLinks } from "@/src/components/admin/AdminQuickLinks";
 import { AdminShell } from "@/src/components/admin/AdminShell";
 import { useRoundSync } from "@/src/hooks/useRoundSync";
 import { useSocket } from "@/src/hooks/useSocket";
@@ -17,18 +15,15 @@ export default function AdminDashboardPage() {
   const { isConnected } = useSocket();
 
   useEffect(() => {
-    void useAdminStore.getState().fetchUpcomingQueue().catch(() => undefined);
+    void useAdminStore.getState().fetchAdminAnalytics().catch(() => undefined);
   }, []);
 
   return (
     <AdminShell title="Control Center">
-      <div className="space-y-4">
-        <AdminQuickLinks />
-
+      <div className="space-y-3">
         <AdminLiveRoundPanel isConnected={isConnected} />
         <AdminAnalyticsSection />
-        <AdminPredictionPanel />
-        <AdminPublishedHistoryPanel />
+        <AdminPublishedHistoryPanel limit={8} />
         <AdminBetHistorySection />
       </div>
     </AdminShell>

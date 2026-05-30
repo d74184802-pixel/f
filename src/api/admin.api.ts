@@ -1,23 +1,68 @@
+import { isAxiosError } from "axios";
 import { api } from "./axios";
+import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import type {
   AdminPagination,
   AdminUser,
   AdminUserDetailsResponse,
   AdminUserRole,
+  ApplyRiskResponse,
   EditResultResponse,
   PublishResultResponse,
+  ProtectionModePayload,
   QueueOutcome,
+  RiskAnalysis,
+  SystemWallet,
   UpcomingResultsResponse,
 } from "@/src/types/admin.types";
 
 export type { QueueOutcome, UpcomingResultsResponse, EditResultResponse, PublishResultResponse };
 
+export interface AdminRiskErrorPayload {
+  message: string;
+  protectionMode?: boolean;
+  warning?: string;
+  risk?: RiskAnalysis;
+}
+
 export function buildQueueList(current: QueueOutcome, nextFive: QueueOutcome[]): QueueOutcome[] {
   return [current, ...nextFive];
 }
 
+export function parseAdminRiskError(error: unknown): AdminRiskErrorPayload {
+  if (isAxiosError(error)) {
+    const data = error.response?.data as AdminRiskErrorPayload | undefined;
+    return {
+      message: typeof data?.message === "string" ? data.message : getSafeApiErrorMessage(error),
+      protectionMode: data?.protectionMode,
+      warning: data?.warning,
+      risk: data?.risk,
+    };
+  }
+
+  return { message: getSafeApiErrorMessage(error) };
+}
+
+export const getSystemWalletApi = async (): Promise<SystemWallet> => {
+  const response = await api.get<SystemWallet>("/api/admin/system-wallet");
+
+  return response.data;
+};
+
+export const getRiskAnalysisApi = async (): Promise<RiskAnalysis> => {
+  const response = await api.get<RiskAnalysis>("/api/admin/risk-analysis");
+
+  return response.data;
+};
+
 export const getUpcomingResultsApi = async (): Promise<UpcomingResultsResponse> => {
   const response = await api.get<UpcomingResultsResponse>("/api/admin/upcoming-results");
+
+  return response.data;
+};
+
+export const applyRiskToQueueApi = async (): Promise<ApplyRiskResponse> => {
+  const response = await api.post<ApplyRiskResponse>("/api/admin/risk-analysis/apply");
 
   return response.data;
 };
@@ -26,6 +71,7 @@ export const editUpcomingResultApi = async (data: {
   index: number;
   number: number;
   colors?: string[];
+  color?: string;
 }): Promise<EditResultResponse> => {
   const response = await api.put<EditResultResponse>("/api/admin/edit-result", data);
 
@@ -86,3 +132,5 @@ export function queueColorsToUi(color: string): "red" | "green" | "violet" {
   }
   return "red";
 }
+
+export type { ProtectionModePayload };

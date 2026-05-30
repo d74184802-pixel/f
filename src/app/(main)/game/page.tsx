@@ -72,7 +72,7 @@ export default function GamePage() {
 
   useEffect(() => {
     if (!currentRound) {
-      void hydrateRound();
+      void hydrateRound().catch(() => undefined);
     }
   }, [currentRound, hydrateRound]);
 
@@ -91,7 +91,7 @@ export default function GamePage() {
 
     settledRoundRef.current = currentRound.id;
 
-    void settleRound();
+    void settleRound().catch(() => undefined);
   }, [currentRound, isComplete, settleRound]);
 
   useEffect(() => {
@@ -100,7 +100,7 @@ export default function GamePage() {
     }
 
     const timer = window.setTimeout(() => {
-      void startNextRound();
+      void startNextRound().catch(() => undefined);
       settledRoundRef.current = null;
     }, 2600);
 
@@ -341,7 +341,7 @@ export default function GamePage() {
         outcome={lastOutcome}
         onDone={() => {
           clearOutcome();
-          void startNextRound();
+          void startNextRound().catch(() => undefined);
           settledRoundRef.current = null;
         }}
       />

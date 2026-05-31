@@ -3,6 +3,7 @@ import type { PaymentMethod } from "@/src/types/wallet.types";
 
 export const ROUND_DURATION_SECONDS = 30;
 export const LOCK_BEFORE_END_SECONDS = 5;
+export const RESULT_DISPLAY_MS = 1000;
 export const MIN_BET_AMOUNT = 10;
 export const MAX_BET_AMOUNT = 50_000;
 export const NUMBER_MULTIPLIER = 9;

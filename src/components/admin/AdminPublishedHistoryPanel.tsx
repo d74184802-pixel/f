@@ -28,8 +28,8 @@ export function AdminPublishedHistoryPanel({ limit = 20 }: AdminPublishedHistory
       }
       setError(null);
       try {
-        const items = await getResultsHistoryApi(limit);
-        setHistory(items);
+        const page = await getResultsHistoryApi({ limit, offset: 0 });
+        setHistory(page.items);
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "Failed to load history");
         if (!silent) {
@@ -96,7 +96,7 @@ export function AdminPublishedHistoryPanel({ limit = 20 }: AdminPublishedHistory
             </div>
             <p className="text-lg font-black">{item.number}</p>
             <ColorSwatchRow
-              colors={item.colors.map((color) => color.toUpperCase())}
+              colors={[item.color.toUpperCase()]}
               size="xs"
             />
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
@@ -94,6 +94,12 @@ function BetRow({ bet }: { bet: Bet }) {
 export default function HistoryPage() {
   const results = useGameStore((state) => state.results);
   const hydrateResults = useGameStore((state) => state.hydrateResults);
+  const loadMoreResults = useGameStore((state) => state.loadMoreResults);
+  const hasMoreResults = useGameStore((state) => state.hasMoreResults);
+  const isLoadingResults = useGameStore((state) => state.isLoadingResults);
+  const isLoadingMoreResults = useGameStore((state) => state.isLoadingMoreResults);
+
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const [bets, setBets] = useState<Bet[]>([]);
   const [pagination, setPagination] = useState<BetHistoryPagination | null>(null);
@@ -133,6 +139,28 @@ export default function HistoryPage() {
   useEffect(() => {
     void hydrateResults().catch(() => undefined);
   }, [hydrateResults]);
+
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    if (!node) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry?.isIntersecting) {
+          void loadMoreResults().catch(() => undefined);
+        }
+      },
+      { rootMargin: "120px" },
+    );
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+    };
+  }, [loadMoreResults, results.length, hasMoreResults]);
 
   return (
     <AppShell>
@@ -229,37 +257,54 @@ export default function HistoryPage() {
           </div>
 
           <div className="glass-card rounded-xl p-3">
-            <h2 className="mb-3 text-base font-bold">Round Results</h2>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold">Round Results</h2>
+              <p className="text-[10px] text-slate-400">Showing up to 100 rounds</p>
+            </div>
+
+            {isLoadingResults && results.length === 0 ? (
+              <div className="flex justify-center py-6">
+                <Loader />
+              </div>
+            ) : null}
+
             <div className="flex flex-col gap-2">
-              {results.length === 0 ? (
+              {results.length === 0 && !isLoadingResults ? (
                 <p className="text-xs text-slate-400">Results start streaming after completed rounds.</p>
               ) : null}
-              {results.map((result) => (
-                <div key={result.roundId} className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
-                  {(() => {
-                    const displayColor = getDisplayColorForNumber(result.number);
-                    return (
-                      <>
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold">
-                            {formatRoundLabel({ roundId: result.roundId })}
-                          </p>
-                          <span
-                            className={`rounded-full bg-gradient-to-r px-3 py-1 text-sm font-black ${COLOR_META[displayColor].className}`}
-                          >
-                            {result.number}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[10px] text-slate-400">
-                          <span className="font-semibold">{COLOR_META[displayColor].label}</span> ·{" "}
-                          {new Date(result.settledAt).toLocaleString()}
-                        </p>
-                      </>
-                    );
-                  })()}
-                </div>
-              ))}
+              {results.map((result) => {
+                const displayColor = result.color;
+
+                return (
+                  <div key={`${result.roundNumber ?? result.roundId}`} className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold">
+                        {formatRoundLabel({ roundId: result.roundId })}
+                      </p>
+                      <span
+                        className={`rounded-full bg-gradient-to-r px-3 py-1 text-sm font-black ${COLOR_META[displayColor].className}`}
+                      >
+                        {result.number}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[10px] text-slate-400">
+                      <span className="font-semibold">{COLOR_META[displayColor].label}</span> ·{" "}
+                      {new Date(result.settledAt).toLocaleString()}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
+
+            {hasMoreResults ? (
+              <div ref={loadMoreRef} className="flex justify-center py-4">
+                {isLoadingMoreResults ? <Loader /> : <p className="text-[10px] text-slate-500">Scroll for more</p>}
+              </div>
+            ) : results.length > 0 ? (
+              <p className="pt-2 text-center text-[10px] text-slate-500">
+                {results.length >= 100 ? "Showing latest 100 rounds" : "All recent rounds loaded"}
+              </p>
+            ) : null}
           </div>
         </section>
       </div>

@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { COLOR_META } from "@/src/utils/constants";
-import { getDisplayColorForNumber } from "@/src/utils/payout";
 import { formatRoundLabel } from "@/src/utils/round";
 import type { GameResult } from "@/src/types/game.types";
 
@@ -15,7 +14,7 @@ interface ResultPopupProps {
 const confetti = Array.from({ length: 16 }, (_, index) => index);
 
 export function ResultPopup({ result, outcome, onDone }: ResultPopupProps) {
-  const displayColor = result ? getDisplayColorForNumber(result.number) : null;
+  const displayColor = result ? result.color : null;
 
   return (
     <AnimatePresence>

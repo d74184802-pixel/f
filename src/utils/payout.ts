@@ -10,12 +10,8 @@ export interface PayoutBreakdown {
 }
 
 export function deriveColorsFromNumber(number: NumberChoice): ColorChoice[] {
-  if (number === 0) {
-    return ["red", "violet"];
-  }
-
-  if (number === 5) {
-    return ["green", "violet"];
+  if (number === 0 || number === 5) {
+    return ["violet"];
   }
 
   return number % 2 === 0 ? ["red"] : ["green"];
@@ -35,7 +31,7 @@ export function getNumberMultiplier(number: NumberChoice): number {
 }
 
 export function calculatePayout(bet: Bet, result: GameResult): PayoutBreakdown {
-  const colorWin = bet.color ? result.colors.includes(bet.color) : false;
+  const colorWin = bet.color ? bet.color === result.color : false;
   const numberWin = bet.number !== null ? bet.number === result.number : false;
   const colorPayout = colorWin && bet.color ? Math.round(bet.amount * COLOR_META[bet.color].multiplier) : 0;
   const numberPayout = numberWin ? Math.round(bet.amount * getNumberMultiplier(result.number)) : 0;

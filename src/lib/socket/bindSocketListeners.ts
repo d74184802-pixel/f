@@ -21,7 +21,15 @@ import type { GameRound } from "@/src/types/game.types";
 import type { UserRole } from "@/src/types/auth.types";
 
 interface ResultPublishedPayload {
-  result?: { number: number; colors: string[] };
+  roundId?: string;
+  roundNumber?: number;
+  settledAt?: string;
+  result?: {
+    number: number;
+    color?: string;
+    result?: string;
+    colors?: string[];
+  };
   won?: boolean;
   winAmount?: number;
   updatedBalance?: number;
@@ -115,26 +123,39 @@ function onSocketConnect(): void {
   if (useAuthStore.getState().role === "agent") {
     socket.emit("agent:join");
   }
+  void useGameStore.getState().hydrateRound().catch(() => undefined);
+  void useGameStore.getState().hydrateResults(5).catch(() => undefined);
   joinCurrentRound();
 }
 
 function onRoundUpdate(round: GameRound & { roundId?: string }): void {
-  useGameStore.getState().syncRound(
-    normalizeGameRound({
-      id: round.roundId ?? round.id,
-      roundId: round.roundId ?? round.id,
-      roundNumber: round.roundNumber,
-      startsAt: round.startsAt,
-      endsAt: round.endsAt,
-      phase: round.phase,
-    }),
-  );
+  const normalized = normalizeGameRound({
+    id: round.roundId ?? round.id,
+    roundId: round.roundId ?? round.id,
+    roundNumber: round.roundNumber,
+    startsAt: round.startsAt,
+    endsAt: round.endsAt,
+    phase: round.phase,
+    timer: round.timer,
+  });
+
+  useGameStore.getState().syncRound(normalized);
+
+  if (typeof round.timer === "number") {
+    useGameStore.getState().setTimer(round.timer);
+  }
+
   joinCurrentRound();
 }
 
 function onResultPublished(data: ResultPublishedPayload): void {
   if (data.result) {
-    useGameStore.getState().handlePublishedResult(data.result);
+    useGameStore.getState().handlePublishedResult({
+      ...data.result,
+      roundId: data.roundId,
+      roundNumber: data.roundNumber,
+      settledAt: data.settledAt,
+    });
   }
 
   if (typeof data.updatedBalance === "number") {
@@ -146,6 +167,7 @@ function onResultPublished(data: ResultPublishedPayload): void {
   }
 
   void useGameStore.getState().hydrateResults(5).catch(() => undefined);
+
   useAdminStore.getState().bumpHistoryRefresh();
   useAdminStore.getState().bumpAnalyticsRefresh();
 }

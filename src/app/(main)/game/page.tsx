@@ -10,7 +10,6 @@ import { NumberGrid } from "@/src/components/game/NumberGrid";
 import { ResultPopup } from "@/src/components/game/ResultPopup";
 import { Timer } from "@/src/components/game/Timer";
 import { useSocket } from "@/src/hooks/useSocket";
-import { useTimer } from "@/src/hooks/useTimer";
 import { useRoundSync } from "@/src/hooks/useRoundSync";
 import { useGameStore } from "@/src/store/useGameStore";
 import {
@@ -19,8 +18,8 @@ import {
   ROUND_DURATION_SECONDS,
 } from "@/src/utils/constants";
 import { formatCurrency } from "@/src/utils/formatCurrency";
-import { getDisplayColorForNumber } from "@/src/utils/payout";
 import { formatRoundLabel } from "@/src/utils/round";
+import { selectLatestCompletedResult } from "@/src/utils/selectLatestResult";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import type { ColorChoice } from "@/src/types/game.types";
 
@@ -43,56 +42,52 @@ export default function GamePage() {
   const confirmBet = useGameStore((state) => state.confirmBet);
   const hydrateRound = useGameStore((state) => state.hydrateRound);
   const hydrateResults = useGameStore((state) => state.hydrateResults);
-  const settleRound = useGameStore((state) => state.settleRound);
   const startNextRound = useGameStore((state) => state.startNextRound);
   const clearOutcome = useGameStore((state) => state.clearOutcome);
 
   const bets = useGameStore((state) => state.bets);
   const results = useGameStore((state) => state.results);
+  const serverTimer = useGameStore((state) => state.timer);
   const isPlacingBet = useGameStore((state) => state.isPlacingBet);
   const lastOutcome = useGameStore((state) => state.lastOutcome);
   const currentResult = useGameStore((state) => state.currentResult);
 
   const settledRoundRef = useRef<string | null>(null);
 
-  const { secondsLeft, progress, isComplete } = useTimer(
-    currentRound?.endsAt,
-    ROUND_DURATION_SECONDS,
-  );
-
+  const secondsLeft = Math.max(0, serverTimer);
+  const progress = Math.max(0, Math.min(1, secondsLeft / ROUND_DURATION_SECONDS));
   const isLocked = secondsLeft <= LOCK_BEFORE_END_SECONDS;
 
-  const latestResult = results[0] ?? null;
+  const latestResult = useMemo(
+    () => selectLatestCompletedResult(results, currentRound),
+    [results, currentRound],
+  );
 
   const isBetModalOpen = activeBetType !== null;
 
-  const latestDisplayColor = latestResult
-    ? getDisplayColorForNumber(latestResult.number)
-    : null;
+  const latestDisplayColor = latestResult?.color ?? null;
 
   useEffect(() => {
-    if (!currentRound) {
-      void hydrateRound().catch(() => undefined);
-    }
-  }, [currentRound, hydrateRound]);
+    void hydrateRound().catch(() => undefined);
+  }, [hydrateRound]);
 
   useEffect(() => {
     void hydrateResults(5).catch(() => undefined);
   }, [hydrateResults]);
 
   useEffect(() => {
-    if (
-      !currentRound ||
-      !isComplete ||
-      settledRoundRef.current === currentRound.id
-    ) {
+    if (!isConnected || isMocked) {
       return;
     }
 
-    settledRoundRef.current = currentRound.id;
+    const interval = window.setInterval(() => {
+      void hydrateRound().catch(() => undefined);
+    }, 45_000);
 
-    void settleRound().catch(() => undefined);
-  }, [currentRound, isComplete, settleRound]);
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [hydrateRound, isConnected, isMocked]);
 
   useEffect(() => {
     if (!currentResult || !lastOutcome) {
@@ -286,13 +281,11 @@ export default function GamePage() {
             ) : null}
 
             {results.map((result) => {
-              const displayColor = getDisplayColorForNumber(
-                result.number,
-              );
+              const displayColor = result.color;
 
               return (
                 <div
-                  key={result.roundId}
+                  key={`${result.roundNumber ?? result.roundId}`}
                   className="rounded-lg border border-white/10 bg-white/[0.04] p-2"
                 >
                   <div className="flex items-center justify-between">

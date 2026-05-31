@@ -2,19 +2,24 @@ import { create } from "zustand";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { betSchema } from "@/src/utils/validators";
 import { placeBetApi } from "@/src/api/bet.api";
-import { getCurrentRoundApi, getResultsHistoryApi } from "@/src/api/results.api";
+import { getCurrentRoundApi, getResultsHistoryApi, RESULTS_PAGE_SIZE } from "@/src/api/results.api";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useWalletStore } from "@/src/store/useWalletStore";
 import {
   LOCK_BEFORE_END_SECONDS,
   ROUND_DURATION_SECONDS,
 } from "@/src/utils/constants";
-import { calculatePayout, deriveColorsFromNumber, getDisplayColorForNumber } from "@/src/utils/payout";
+import { calculatePayout, deriveColorsFromNumber } from "@/src/utils/payout";
 import type { Bet, ColorChoice, GameResult, GameRound, NumberChoice } from "@/src/types/game.types";
 
 export type PublishedOutcome = {
   number: number;
-  colors: string[];
+  color?: string;
+  result?: string;
+  colors?: string[];
+  roundId?: string;
+  roundNumber?: number;
+  settledAt?: string;
 };
 
 export type ActiveBetType = "color" | "number" | null;
@@ -31,12 +36,16 @@ interface GameState {
   walletBalance: number;
   bets: Bet[];
   results: GameResult[];
+  resultsOffset: number;
+  hasMoreResults: boolean;
   isPlacingBet: boolean;
   isLoadingResults: boolean;
+  isLoadingMoreResults: boolean;
   error: string | null;
   lastOutcome: "won" | "lost" | null;
   hydrateRound: () => Promise<void>;
   hydrateResults: (limit?: number) => Promise<void>;
+  loadMoreResults: () => Promise<void>;
   syncRound: (round: GameRound | null) => void;
   setTimer: (timer: number) => void;
   applyWalletBalanceFromBackend: (balance: number) => void;
@@ -65,17 +74,21 @@ function normalizeOutcomeColor(color: string): ColorChoice {
 
 function outcomeToGameResult(outcome: PublishedOutcome, roundId: string): GameResult {
   const number = outcome.number as NumberChoice;
+  const color = normalizeOutcomeColor(
+    outcome.color ?? outcome.result ?? deriveColorsFromNumber(number)[0],
+  );
   const colors =
-    outcome.colors.length > 0
+    outcome.colors && outcome.colors.length > 0
       ? outcome.colors.map(normalizeOutcomeColor)
-      : deriveColorsFromNumber(number);
+      : [color];
 
   return {
     roundId,
+    roundNumber: outcome.roundNumber,
     number,
     colors,
-    color: getDisplayColorForNumber(number),
-    settledAt: new Date().toISOString(),
+    color,
+    settledAt: outcome.settledAt ?? new Date().toISOString(),
   };
 }
 
@@ -86,26 +99,6 @@ function computeRoundOutcome(bets: Bet[], result: GameResult, roundId: string): 
   }
 
   return roundBets.some((bet) => calculatePayout(bet, result).totalPayout > 0) ? "won" : "lost";
-}
-
-function readStoredRound(): GameRound | null {
-  if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(CURRENT_ROUND_STORAGE_KEY);
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as GameRound;
-    if (
-      !parsed?.id ||
-      !parsed?.startsAt ||
-      !parsed?.endsAt ||
-      !parsed?.phase
-    ) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
 }
 
 function writeStoredRound(round: GameRound): void {
@@ -125,50 +118,74 @@ export const useGameStore = create<GameState>((set, get) => ({
   walletBalance: 0,
   bets: [],
   results: [],
+  resultsOffset: 0,
+  hasMoreResults: false,
   isPlacingBet: false,
   isLoadingResults: false,
+  isLoadingMoreResults: false,
   error: null,
   lastOutcome: null,
   hydrateRound: async () => {
     try {
       const apiRound = await getCurrentRoundApi();
-      const stored = readStoredRound();
-      const endsAt = stored ? new Date(stored.endsAt).getTime() : 0;
-      const round =
-        stored &&
-        stored.id === apiRound.id &&
-        Number.isFinite(endsAt) &&
-        endsAt > Date.now()
-          ? stored
-          : apiRound;
 
-      writeStoredRound(round);
+      writeStoredRound(apiRound);
       set({
-        currentRound: round,
+        currentRound: apiRound,
+        timer: apiRound.timer ?? ROUND_DURATION_SECONDS,
         activeBetType: null,
         selectedColor: null,
         selectedNumber: null,
-        result: null,
-        currentResult: null,
         lastOutcome: null,
       });
     } catch (error) {
       set({ error: getSafeApiErrorMessage(error) });
     }
   },
-  hydrateResults: async (limit) => {
+  hydrateResults: async (limit = RESULTS_PAGE_SIZE) => {
     set({ isLoadingResults: true, error: null });
     try {
-      const results = await getResultsHistoryApi(limit);
+      const page = await getResultsHistoryApi({ limit, offset: 0 });
       set({
-        results,
-        result: results[0] ?? null,
-        currentResult: results[0] ?? null,
+        results: page.items,
+        resultsOffset: page.items.length,
+        hasMoreResults: page.pagination.hasMore,
         isLoadingResults: false,
         error: null,
       });
     } catch (error) {
       set({ isLoadingResults: false, error: getSafeApiErrorMessage(error) });
+    }
+  },
+  loadMoreResults: async () => {
+    const { isLoadingMoreResults, hasMoreResults, resultsOffset, results } = get();
+
+    if (isLoadingMoreResults || !hasMoreResults) {
+      return;
+    }
+
+    set({ isLoadingMoreResults: true, error: null });
+    try {
+      const page = await getResultsHistoryApi({
+        limit: RESULTS_PAGE_SIZE,
+        offset: resultsOffset,
+      });
+
+      const merged = [...results];
+      for (const item of page.items) {
+        if (!merged.some((existing) => existing.roundId === item.roundId)) {
+          merged.push(item);
+        }
+      }
+
+      set({
+        results: merged,
+        resultsOffset: resultsOffset + page.items.length,
+        hasMoreResults: page.pagination.hasMore,
+        isLoadingMoreResults: false,
+      });
+    } catch (error) {
+      set({ isLoadingMoreResults: false, error: getSafeApiErrorMessage(error) });
     }
   },
   syncRound: (round) => {
@@ -183,15 +200,29 @@ export const useGameStore = create<GameState>((set, get) => ({
     };
 
     writeStoredRound(normalized);
-    set({ currentRound: normalized });
+    set((state) => ({
+      currentRound: normalized,
+      timer: round.timer ?? state.timer,
+    }));
   },
   setTimer: (timer) => {
-    set({ timer });
     const { currentRound } = get();
-    if (!currentRound) return;
-    const endsAt = new Date(Date.now() + timer * 1000).toISOString();
-    const phase = timer <= LOCK_BEFORE_END_SECONDS ? "locked" : "betting";
-    const round = { ...currentRound, endsAt, phase } satisfies GameRound;
+    const phase =
+      currentRound?.phase === "result"
+        ? "result"
+        : timer <= 0
+          ? "locked"
+          : timer <= LOCK_BEFORE_END_SECONDS
+            ? "locked"
+            : "betting";
+
+    set({ timer });
+
+    if (!currentRound) {
+      return;
+    }
+
+    const round = { ...currentRound, phase } satisfies GameRound;
     writeStoredRound(round);
     set({ currentRound: round });
   },
@@ -212,21 +243,28 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
   handlePublishedResult: (outcome) => {
     const { currentRound, bets } = get();
-    if (!currentRound) {
+    const completedRoundId = outcome.roundId ?? currentRound?.id;
+
+    if (!completedRoundId) {
       return;
     }
 
     const result: GameResult = {
-      ...outcomeToGameResult(outcome, currentRound.id),
-      roundNumber: currentRound.roundNumber,
+      ...outcomeToGameResult(outcome, completedRoundId),
+      roundNumber: outcome.roundNumber ?? currentRound?.roundNumber,
     };
-    const lastOutcome = computeRoundOutcome(bets, result, currentRound.id);
+    const lastOutcome = computeRoundOutcome(bets, result, completedRoundId);
 
     set((state) => ({
-      currentRound: { ...currentRound, phase: "result" },
+      currentRound: currentRound
+        ? { ...currentRound, phase: "result" }
+        : currentRound,
       result,
       currentResult: result,
-      results: [result, ...state.results.filter((item) => item.roundId !== result.roundId)].slice(0, 12),
+      results: [
+        result,
+        ...state.results.filter((item) => item.roundId !== result.roundId),
+      ].slice(0, 12),
       lastOutcome,
     }));
 
@@ -356,9 +394,15 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
 
     try {
-      const results = await getResultsHistoryApi(5);
+      const page = await getResultsHistoryApi({ limit: 5, offset: 0 });
+      const results = page.items;
       const latest =
-        results.find((item) => item.roundId === currentRound.id) ?? results[0] ?? null;
+        results.find(
+          (item) =>
+            item.roundId === currentRound.id ||
+            (item.roundNumber !== undefined &&
+              item.roundNumber === currentRound.roundNumber),
+        ) ?? null;
       if (!latest) {
         return null;
       }

@@ -10,6 +10,7 @@ export interface GameRound {
   startsAt: string;
   endsAt: string;
   phase: RoundPhase;
+  timer?: number;
 }
 
 export interface Bet {

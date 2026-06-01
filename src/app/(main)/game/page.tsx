@@ -135,7 +135,7 @@ export default function GamePage() {
                 {isMocked
                   ? "Mock live mode"
                   : isConnected
-                    ? "Socket connected"
+                    ? "Live Mode"
                     : "Connecting"}
               </p>
 

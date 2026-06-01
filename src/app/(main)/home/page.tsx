@@ -154,7 +154,7 @@ export default function HomePage() {
         </section>
 
         {/* BALANCE + STREAM */}
-        <div className="flex flex-col gap-3">
+        {/* <div className="flex flex-col gap-3">
           <BalanceCard />
 
           <section className="glass-card rounded-xl p-3">
@@ -190,7 +190,7 @@ export default function HomePage() {
               )}
             </div>
           </section>
-        </div>
+        </div> */}
 
         {/* TRANSACTIONS */}
         <TransactionList

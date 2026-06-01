@@ -8,6 +8,7 @@ import { AdminProtectionBanner } from "@/src/components/admin/AdminProtectionBan
 import { Loader } from "@/src/components/common/Loader";
 import { useAdminStore } from "@/src/store/useAdminStore";
 import { formatCurrency } from "@/src/utils/formatCurrency";
+import { outcomeColorsFromApi } from "@/src/utils/adminQueue";
 import type { OutcomeRisk } from "@/src/types/admin.types";
 
 function OutcomeRow({
@@ -29,7 +30,7 @@ function OutcomeRow({
     >
       <td className="px-2 py-2 font-black text-white">{outcome.number}</td>
       <td className="px-2 py-2">
-        <AdminColorChips colors={outcome.colors} />
+        <AdminColorChips colors={outcomeColorsFromApi(outcome)} />
       </td>
       <td className="px-2 py-2 text-right text-xs text-slate-300">{formatCurrency(outcome.winningPayout)}</td>
       <td className="px-2 py-2 text-right text-xs text-slate-300">{formatCurrency(outcome.losingBets)}</td>
@@ -128,7 +129,7 @@ export function AdminRiskCommandCenter() {
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-3xl font-black text-white">{recommended.number}</span>
-            <AdminColorChips colors={recommended.colors} size="md" />
+            <AdminColorChips colors={outcomeColorsFromApi(recommended)} size="md" />
           </div>
           <p className="mt-2 text-xs text-slate-400">
             Remaining after outcome:{" "}
@@ -149,7 +150,7 @@ export function AdminRiskCommandCenter() {
         </div>
         <p className="mb-1 mt-3 text-[10px] font-bold uppercase text-slate-500">Numbers 0–9</p>
         <div className="grid grid-cols-5 gap-1">
-          {risk.betTotals.numbers.map((amount, number) => (
+          {(risk.betTotals?.numbers ?? []).map((amount, number) => (
             <div
               key={number}
               className="rounded-lg border border-white/10 bg-slate-950/40 px-1 py-1.5 text-center"
@@ -179,7 +180,7 @@ export function AdminRiskCommandCenter() {
               </tr>
             </thead>
             <tbody>
-              {risk.outcomes.map((outcome) => (
+              {(risk.outcomes ?? []).map((outcome) => (
                 <OutcomeRow
                   key={outcome.number}
                   outcome={outcome}

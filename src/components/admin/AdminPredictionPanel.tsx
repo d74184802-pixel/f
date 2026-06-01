@@ -16,7 +16,7 @@ import {
   colorsEqual,
   defaultApiColorsForNumber,
   isDualColorNumber,
-  normalizeApiColors,
+  outcomeColorsFromApi,
   toggleDualColor,
   uiColorToApi,
   type ApiColor,
@@ -40,7 +40,7 @@ interface PendingUnsafeSave {
 function draftFromOutcome(outcome: QueueOutcome): QueueSlotDraft {
   return {
     number: outcome.number,
-    colors: normalizeApiColors(outcome.colors),
+    colors: outcomeColorsFromApi(outcome),
   };
 }
 
@@ -129,7 +129,7 @@ function QueueSlotFields({ index, draft, isEditing, disabled, onDraftChange, onS
       )}
     >
       <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-        {isCurrent ? "Current (index 0)" : `Index ${index}`}
+        {isCurrent ? "Slot 0 · current upcoming" : `Slot ${index} · up next`}
       </p>
 
       <label className="mt-2 block">
@@ -200,7 +200,7 @@ export function AdminPredictionPanel() {
   }, [currentPrediction]);
 
   useEffect(() => {
-    setQueueDrafts(nextFive.map(draftFromOutcome));
+    setQueueDrafts((nextFive ?? []).map(draftFromOutcome));
   }, [nextFive]);
 
   const performSave = async (index: number, draft: QueueSlotDraft, skipUnsafeAck = false): Promise<void> => {
@@ -273,7 +273,7 @@ export function AdminPredictionPanel() {
         <div className="mb-3 flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="text-amber-300" size={16} />
-            <h2 className="text-base font-black">Result queue</h2>
+            <h2 className="text-base font-black">Edit queue</h2>
           </div>
           <Button type="button" variant="ghost" size="sm" onClick={() => void fetchUpcomingQueue()}>
             Refresh
@@ -283,6 +283,13 @@ export function AdminPredictionPanel() {
         <AdminProtectionBanner />
 
         {error ? <p className="mb-3 text-sm text-red-300">{error}</p> : null}
+
+        {!isLoading && currentPrediction ? (
+          <p className="mb-3 rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-[11px] text-slate-400">
+            Change the current or upcoming slots below, then <span className="font-semibold text-white">Publish now</span>{" "}
+            to release the current upcoming result to players.
+          </p>
+        ) : null}
 
         {isLoading && !currentPrediction ? (
           <div className="flex justify-center py-10">
@@ -302,7 +309,10 @@ export function AdminPredictionPanel() {
               Apply safest outcome to queue
             </Button>
 
-            <div className="rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-400/10 to-slate-950/60 p-4">
+            <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+                Edit current upcoming (index 0)
+              </p>
               <QueueSlotFields
                 index={0}
                 draft={currentDraft}
@@ -344,14 +354,14 @@ export function AdminPredictionPanel() {
                 <p className="text-sm font-bold text-slate-200">Next in queue</p>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {nextFive.map((item, offset) => {
+                {(nextFive ?? []).map((item, offset) => {
                   const index = offset + 1;
                   const draft = queueDrafts[offset] ?? draftFromOutcome(item);
                   const hasChanges = draftChanged(draft, item);
 
                   return (
                     <QueueSlotFields
-                      key={`${index}-${item.number}-${item.colors.join("-")}`}
+                      key={`${index}-${item.number}-${outcomeColorsFromApi(item).join("-")}`}
                       index={index}
                       draft={draft}
                       isEditing={editingIndex === index}

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { AdminPredictionPanel } from "@/src/components/admin/AdminPredictionPanel";
+import { AdminUpcomingResultBoard } from "@/src/components/admin/AdminUpcomingResultBoard";
 import { AdminQueueRiskSummary } from "@/src/components/admin/AdminQueueRiskSummary";
 import { AdminShell } from "@/src/components/admin/AdminShell";
 import { useAdminRiskPolling } from "@/src/hooks/useAdminRisk";
@@ -21,6 +22,7 @@ export default function AdminResultsPage() {
   return (
     <AdminShell title="Result Queue">
       <div className="space-y-4">
+        <AdminUpcomingResultBoard />
         <AdminQueueRiskSummary />
         <AdminPredictionPanel />
       </div>

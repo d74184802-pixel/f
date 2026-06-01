@@ -9,6 +9,7 @@ import {
   resetAgentPendingSeen,
 } from "@/src/lib/notifications/agentPaymentSync";
 import { pushPaymentStatusNotification } from "@/src/lib/notifications/pushAppNotification";
+import { bindAviatorSocketListeners, clearAviatorSocketListeners, joinAviatorRoom } from "@/src/lib/socket/aviatorSocket";
 import { getSocket } from "@/src/services/socket";
 import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
 import { useAdminStore } from "@/src/store/useAdminStore";
@@ -120,6 +121,7 @@ function refreshWalletSurfaces(): void {
 function onSocketConnect(): void {
   const socket = getSocket();
   socket.emit("wallet:join");
+  joinAviatorRoom();
   if (useAuthStore.getState().role === "agent") {
     socket.emit("agent:join");
   }
@@ -285,7 +287,9 @@ export function syncSocketListeners(role: UserRole): void {
   const socket = getSocket();
 
   clearListenerChannels(socket);
+  clearAviatorSocketListeners();
   bindSharedListeners(socket);
+  bindAviatorSocketListeners();
   bindRoleListeners(socket, role);
   listenersBound = true;
 
@@ -300,6 +304,7 @@ export function clearSocketListeners(): void {
   }
 
   clearListenerChannels(getSocket());
+  clearAviatorSocketListeners();
   listenersBound = false;
   recentPaymentEvents.clear();
 }

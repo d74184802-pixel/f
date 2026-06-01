@@ -11,6 +11,7 @@ export const routes = {
   adminUsers: "/admin/users",
   adminAgents: "/admin/agents",
   game: "/game",
+  aviator: "/aviator",
   wallet: "/wallet",
   addMoney: "/add-money",
   withdraw: "/withdraw",

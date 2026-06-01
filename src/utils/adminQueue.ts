@@ -25,10 +25,41 @@ export function apiColorToUi(color: string): ColorChoice {
   return "red";
 }
 
-export function normalizeApiColors(colors: string[]): ApiColor[] {
+export function normalizeApiColors(colors: string[] | undefined | null): ApiColor[] {
+  if (!colors?.length) {
+    return [];
+  }
+
   return colors
     .map((color) => color.toUpperCase())
     .filter((color): color is ApiColor => API_COLORS.includes(color as ApiColor));
+}
+
+/** API may send `color` (string) or `colors` (string[]) — normalize for admin UI. */
+export function outcomeColorsFromApi(outcome: {
+  colors?: string[] | null;
+  color?: string | null;
+  number: number;
+}): ApiColor[] {
+  const fromList = normalizeApiColors(outcome.colors);
+  if (fromList.length > 0) {
+    return fromList;
+  }
+
+  if (outcome.color) {
+    const single = outcome.color.toUpperCase() as ApiColor;
+    if (API_COLORS.includes(single)) {
+      if (outcome.number === 0) {
+        return ["RED", "VIOLET"];
+      }
+      if (outcome.number === 5) {
+        return ["GREEN", "VIOLET"];
+      }
+      return [single];
+    }
+  }
+
+  return defaultApiColorsForNumber(outcome.number);
 }
 
 export function isDualColorNumber(number: number): boolean {

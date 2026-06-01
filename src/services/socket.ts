@@ -8,6 +8,7 @@ import type {
   QueueOutcome,
 } from "@/src/types/admin.types";
 import type { AgentPendingRequest } from "@/src/types/agent.types";
+import type { AviatorBet, AviatorPhase, AviatorPublicCashout, AviatorRound } from "@/src/types/aviator.types";
 import type { GameRound } from "@/src/types/game.types";
 
 export interface ServerToClientEvents {
@@ -42,6 +43,11 @@ export interface ServerToClientEvents {
   "admin:protectionMode": (payload: ProtectionModePayload) => void;
   "admin:publish-result": (payload: PublishedResultPayload) => void;
   "admin:round-sync": (roundId: string | null) => void;
+  "aviator:round": (round: AviatorRound) => void;
+  "aviator:tick": (data: { roundId: string; multiplier: number; phase?: AviatorPhase }) => void;
+  "aviator:crash": (data: { roundId: string; crashPoint: number }) => void;
+  "aviator:settled": (data: { bet: AviatorBet; updatedBalance?: number; winAmount?: number }) => void;
+  "aviator:cashout": (item: AviatorPublicCashout) => void;
 }
 
 export interface ClientToServerEvents {
@@ -52,6 +58,7 @@ export interface ClientToServerEvents {
   "admin:bet-placed": (payload: BetPlacedPayload) => void;
   "admin:publish-result": (payload: PublishedResultPayload) => void;
   "admin:round-sync": (roundId: string | null) => void;
+  "aviator:join": () => void;
 }
 
 export type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;

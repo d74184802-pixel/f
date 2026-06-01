@@ -4,6 +4,7 @@ import { routes } from "@/src/config/routes";
 export const PROTECTED_PATH_PREFIXES = [
   routes.home,
   routes.game,
+  routes.aviator,
   routes.wallet,
   routes.withdraw,
   routes.history,

@@ -71,6 +71,55 @@ textarea {
     0 0 28px rgba(16, 185, 129, 0.14);
 }
 
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes aviator-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.aviator-propeller {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aviator-spin 0.1s linear infinite;
+}
+
+@keyframes aviator-plane-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes aviator-plane-idle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+
+.aviator-plane-idle-wrap {
+  animation: aviator-plane-idle 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+
 @keyframes soft-pulse {
   0%,
   100% {

@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminColorChips } from "@/src/components/admin/AdminColorChips";
+import { outcomeColorsFromApi } from "@/src/utils/adminQueue";
 import { AdminProtectionBanner } from "@/src/components/admin/AdminProtectionBanner";
 import { useAdminStore } from "@/src/store/useAdminStore";
 import { formatCurrency } from "@/src/utils/formatCurrency";
@@ -23,11 +24,12 @@ export function AdminQueueRiskSummary() {
       <AdminProtectionBanner />
       {risk ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Queue slot risk</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+            Risk for current upcoming · #{current?.number ?? "—"}
+          </p>
           {current ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="text-2xl font-black">{current.number}</span>
-              <AdminColorChips colors={current.colors} size="md" />
+              <AdminColorChips colors={outcomeColorsFromApi(current)} size="sm" />
             </div>
           ) : null}
           {slotRisk ? (

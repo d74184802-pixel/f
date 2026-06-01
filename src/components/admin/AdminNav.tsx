@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { ArrowLeftRight, LayoutDashboard, ListOrdered, ShieldAlert, UserCog, Users } from "lucide-react";
+import { ArrowLeftRight, LayoutDashboard, ListOrdered, Plane, ShieldAlert, UserCog, Users } from "lucide-react";
 import { routes } from "@/src/config/routes";
 
 const links = [
@@ -13,6 +13,7 @@ const links = [
   { href: routes.adminUsers, label: "Users", icon: Users, exact: false },
   { href: routes.adminAgents, label: "Agents", icon: UserCog, exact: false },
   { href: routes.adminTransferSettings, label: "Xfer", icon: ArrowLeftRight, exact: false },
+  { href: routes.aviator, label: "Aviator", icon: Plane, exact: false },
 ] as const;
 
 export function AdminNav() {

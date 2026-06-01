@@ -64,6 +64,7 @@ export const config = {
     "/admin/:path*",
     "/home",
     "/game",
+    "/aviator",
     "/wallet",
     "/withdraw",
     "/history",

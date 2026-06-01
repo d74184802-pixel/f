@@ -5,6 +5,7 @@ import { ArrowLeft, Gift, Target, Users } from "lucide-react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { ReferralCard } from "@/src/components/profile/ReferralCard";
+import { ReferralCommissionSection } from "@/src/components/profile/ReferralCommissionSection";
 import { useReferral } from "@/src/hooks/useReferral";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 
@@ -28,6 +29,8 @@ export default function ProfileReferralPage() {
         </div>
 
         <ReferralCard status={status} isLoading={isLoading} />
+
+        {status ? <ReferralCommissionSection status={status} /> : null}
 
         <section className="glass-card rounded-2xl p-4">
           <div className="mb-4 flex items-center gap-2">

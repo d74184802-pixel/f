@@ -8,6 +8,7 @@ import { Button } from "@/src/components/common/Button";
 import { Loader } from "@/src/components/common/Loader";
 import type { ReferralStatus } from "@/src/types/referral.types";
 import { formatCurrency } from "@/src/utils/formatCurrency";
+import { ReferralCommissionSection } from "@/src/components/profile/ReferralCommissionSection";
 
 interface ReferralCardProps {
   status: ReferralStatus | null;
@@ -149,10 +150,19 @@ export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardPro
               {status.invitedCount} friend{status.invitedCount === 1 ? "" : "s"} joined with your code
             </p>
           ) : null}
+          {status.earnings.totalEarned > 0 ? (
+            <p className="mt-2 text-sm font-semibold text-emerald-600 dark:text-emerald-300">
+              Referral earnings: {formatCurrency(status.earnings.totalEarned)}
+            </p>
+          ) : null}
         </>
       ) : (
         <ActivationProgress status={status} />
       )}
+
+      <div className="mt-4">
+        <ReferralCommissionSection status={status} compact />
+      </div>
 
       {detailsHref ? (
         <Button type="button" className="mt-3 w-full rounded-xl" variant="ghost" onClick={() => router.push(detailsHref)}>

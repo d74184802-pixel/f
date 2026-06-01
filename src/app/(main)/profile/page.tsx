@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BadgePercent, Edit3, LogOut, Phone, ShieldCheck, UserRound, UserSquare2 } from "lucide-react";
+import { BadgePercent, Copy, Edit3, LogOut, Phone, ShieldCheck, UserRound, UserSquare2 } from "lucide-react";
+import toast from "react-hot-toast";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { ThemeSwitcher } from "@/src/components/common/ThemeSwitcher";
@@ -17,6 +18,12 @@ export default function ProfilePage() {
   const isLoading = useAuthStore((state) => state.isLoading);
   const { status: referralStatus, isLoading: isReferralLoading } = useReferral();
 
+  async function copyUserId(): Promise<void> {
+    if (!user?.id) return;
+    await navigator.clipboard.writeText(user.id);
+    toast.success("User ID copied");
+  }
+
   return (
     <AppShell>
       <div className="space-y-5">
@@ -26,17 +33,29 @@ export default function ProfilePage() {
         </div>
         <section className="glass-card rounded-2xl p-4">
           <div className="flex items-center gap-4">
-            <div className="relative grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-300 to-violet-400 text-slate-950 shadow-[0_0_32px_rgba(16,185,129,0.2)]">
+            <div className="relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-300 to-violet-400 text-slate-950 shadow-[0_0_32px_rgba(16,185,129,0.2)]">
               <UserRound size={34} />
-              <span className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-white bg-slate-950 text-white dark:border-slate-900">
-                <Edit3 size={14} />
-              </span>
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="truncate text-xl font-black text-slate-950 dark:text-white">{user?.name ?? "Player"}</h2>
               <p className="mt-1 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
                 <Phone size={15} />
                 {user?.phone ?? "Add phone number"}
+              </p>
+              <p className="mt-1 flex min-w-0 items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                <span className="truncate">
+                  user ID: <span className="font-mono text-xs">{user?.id ?? "—"}</span>
+                </span>
+                {user?.id ? (
+                  <button
+                    type="button"
+                    onClick={() => void copyUserId()}
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-white/10 dark:hover:text-white"
+                    aria-label="Copy user ID"
+                  >
+                    <Copy size={14} />
+                  </button>
+                ) : null}
               </p>
               <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-300">
                 <ShieldCheck size={16} />

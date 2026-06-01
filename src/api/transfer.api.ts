@@ -27,6 +27,16 @@ export const getTransferUsersApi = async (): Promise<{
   return response.data;
 };
 
+export const lookupTransferRecipientApi = async (
+  userId: string,
+): Promise<{ user: TransferUser }> => {
+  const response = await api.get<{ user: TransferUser }>(
+    `/api/transfers/recipient/${encodeURIComponent(userId.trim())}`,
+  );
+
+  return response.data;
+};
+
 export const createTransferApi = async (data: {
   fromUserId: string;
   toUserId: string;

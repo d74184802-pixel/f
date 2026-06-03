@@ -22,10 +22,13 @@ export function AppShell({ children }: AppShellProps) {
         <Navbar />
         <motion.main
           key={pathname}
-          className="flex-1 overflow-y-auto px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
+          className="flex w-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          onAnimationComplete={() => {
+            window.dispatchEvent(new Event("bigwin:layout-settle"));
+          }}
         >
           {children}
         </motion.main>

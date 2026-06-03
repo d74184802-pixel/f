@@ -143,7 +143,16 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
   },
   hydrateResults: async (limit = RESULTS_PAGE_SIZE) => {
-    set({ isLoadingResults: true, error: null });
+    if (get().isLoadingResults) {
+      return;
+    }
+
+    const hasExistingResults = get().results.length > 0;
+
+    if (!hasExistingResults) {
+      set({ isLoadingResults: true, error: null });
+    }
+
     try {
       const page = await getResultsHistoryApi({ limit, offset: 0 });
       set({

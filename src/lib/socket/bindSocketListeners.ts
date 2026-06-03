@@ -74,7 +74,6 @@ const SHARED_EVENTS = [
   "timer:update",
   "result:published",
   "round:update",
-  "round:result",
   "wallet:update",
   "payment-confirmed",
   "payment-rejected",
@@ -126,7 +125,11 @@ function onSocketConnect(): void {
     socket.emit("agent:join");
   }
   void useGameStore.getState().hydrateRound().catch(() => undefined);
-  void useGameStore.getState().hydrateResults(5).catch(() => undefined);
+
+  if (useGameStore.getState().results.length === 0) {
+    void useGameStore.getState().hydrateResults(12).catch(() => undefined);
+  }
+
   joinCurrentRound();
 }
 
@@ -167,8 +170,6 @@ function onResultPublished(data: ResultPublishedPayload): void {
   if (typeof data.won === "boolean") {
     useGameStore.setState({ lastOutcome: data.won ? "won" : "lost" });
   }
-
-  void useGameStore.getState().hydrateResults(5).catch(() => undefined);
 
   useAdminStore.getState().bumpHistoryRefresh();
   useAdminStore.getState().bumpAnalyticsRefresh();
@@ -248,16 +249,11 @@ function onTimerUpdate(data: { timer: number }): void {
   useGameStore.getState().setTimer(data.timer);
 }
 
-function onRoundResult(): void {
-  void useGameStore.getState().hydrateResults(5).catch(() => undefined);
-}
-
 function bindSharedListeners(socket: ReturnType<typeof getSocket>): void {
   socket.on("connect", onSocketConnect);
   socket.on("timer:update", onTimerUpdate);
   socket.on("result:published", onResultPublished);
   socket.on("round:update", onRoundUpdate);
-  socket.on("round:result", onRoundResult);
   socket.on("wallet:update", onWalletUpdate);
   socket.on("payment-confirmed", onPaymentConfirmed);
   socket.on("payment-rejected", onPaymentRejected);

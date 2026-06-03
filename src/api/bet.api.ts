@@ -1,6 +1,7 @@
 import { api } from "./axios";
 import { ENV } from "@/src/config/env";
 import type { Bet, ColorChoice, NumberChoice } from "@/src/types/game.types";
+import type { RoundOrderBet } from "@/src/types/roundOrder.types";
 
 type PlaceBetRequest =
   | {
@@ -207,6 +208,14 @@ export const getAdminBetHistoryApi = async (
     bets: response.data.bets.map(normalizeAdminBet),
     pagination: response.data.pagination,
   };
+};
+
+export const getRoundBetsApi = async (roundId: string): Promise<RoundOrderBet[]> => {
+  const response = await api.get<{ roundId: string; bets: RoundOrderBet[] }>(
+    `/api/bets/round/${encodeURIComponent(roundId)}`,
+  );
+
+  return response.data.bets ?? [];
 };
 
 export const placeBetApi = async (data: {

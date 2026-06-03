@@ -10,6 +10,7 @@ import type {
 import type { AgentPendingRequest } from "@/src/types/agent.types";
 import type { AviatorBet, AviatorPhase, AviatorPublicCashout, AviatorRound } from "@/src/types/aviator.types";
 import type { GameRound } from "@/src/types/game.types";
+import type { RoundOrderBet } from "@/src/types/roundOrder.types";
 
 export interface ServerToClientEvents {
   "timer:update": (data: { timer: number }) => void;
@@ -23,6 +24,7 @@ export interface ServerToClientEvents {
     data: QueueOutcome[] | { current?: QueueOutcome; nextFive?: QueueOutcome[]; queue?: QueueOutcome[] },
   ) => void;
   "round:update": (round: GameRound) => void;
+  "round:bet": (bet: RoundOrderBet) => void;
   "round:result": (result: unknown) => void;
   "wallet:update": (data: number | { balance?: number; updatedBalance?: number }) => void;
   "payment-confirmed": (payload?: {

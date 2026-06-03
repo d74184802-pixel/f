@@ -2,16 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Flame, Palette, Plane, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { Flame, Palette, PlaneTakeoff, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 
 import { AppShell } from "@/src/components/layout/AppShell";
 import { GameHighlightCard } from "@/src/components/home/GameHighlightCard";
-import { TransactionList } from "@/src/components/wallet/TransactionList";
 
 import { routes } from "@/src/config/routes";
 
 import { useAuthStore } from "@/src/store/useAuthStore";
-import { useWalletStore } from "@/src/store/useWalletStore";
 
 import { MOCK_LEADERBOARD } from "@/src/utils/constants";
 import { formatCurrency } from "@/src/utils/formatCurrency";
@@ -23,9 +21,11 @@ const GAME_CARDS = [
     description: "Pick red, green, or violet. Lock your stake before the timer ends.",
     badge: "Popular",
     icon: Palette,
-    accentClass: "border-emerald-400/30 bg-emerald-400/15 text-emerald-200",
-    gradientClass: "from-red-500/25 via-emerald-500/20 to-violet-500/30",
-    glowClass: "shadow-[0_0_40px_rgba(16,185,129,0.12)]",
+    accentClass: "border-emerald-300/50 bg-emerald-400/25 text-emerald-100",
+    borderClass: "border-emerald-400/35 hover:border-emerald-300/55",
+    gradientClass: "from-red-600/45 via-emerald-600/35 to-violet-600/40",
+    glowClass: "shadow-[0_8px_32px_rgba(16,185,129,0.22)]",
+    iconClass: "border-emerald-300/40 bg-emerald-500/30 text-emerald-100",
     href: routes.game,
   },
   {
@@ -33,10 +33,12 @@ const GAME_CARDS = [
     subtitle: "Crash multiplier",
     description: "Ride the multiplier and cash out before the plane flies away.",
     badge: "Hot",
-    icon: Plane,
-    accentClass: "border-red-400/35 bg-red-500/20 text-red-100",
-    gradientClass: "from-red-600/35 via-orange-500/15 to-slate-950/80",
-    glowClass: "shadow-[0_0_40px_rgba(239,68,68,0.15)]",
+    icon: PlaneTakeoff,
+    accentClass: "border-orange-300/50 bg-orange-500/30 text-orange-50",
+    borderClass: "border-orange-400/40 hover:border-orange-300/60",
+    gradientClass: "from-red-600/50 via-orange-500/40 to-amber-600/25",
+    glowClass: "shadow-[0_8px_32px_rgba(249,115,22,0.25)]",
+    iconClass: "border-orange-300/45 bg-orange-500/35 text-orange-50",
     href: routes.aviator,
   },
 ] as const;
@@ -45,8 +47,6 @@ export default function HomePage() {
   const router = useRouter();
 
   const user = useAuthStore((state) => state.user);
-
-  const transactions = useWalletStore((state) => state.transactions);
 
   return (
     <AppShell>
@@ -65,7 +65,7 @@ export default function HomePage() {
           <p className="mt-1.5 text-sm text-slate-400">Choose a game to start playing.</p>
         </motion.header>
 
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <section className="grid grid-cols-2 gap-2.5">
           {GAME_CARDS.map((game, index) => (
             <GameHighlightCard
               key={game.href}
@@ -75,8 +75,11 @@ export default function HomePage() {
               badge={game.badge}
               icon={game.icon}
               accentClass={game.accentClass}
+              borderClass={game.borderClass}
               gradientClass={game.gradientClass}
               glowClass={game.glowClass}
+              iconClass={game.iconClass}
+              compact
               delay={0.08 + index * 0.08}
               onClick={() => router.push(game.href)}
             />
@@ -130,8 +133,6 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-
-        <TransactionList transactions={transactions.slice(0, 4)} />
       </div>
     </AppShell>
   );

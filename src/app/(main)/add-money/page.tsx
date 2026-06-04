@@ -20,10 +20,6 @@ import type { AddMoneyAgent } from "@/src/types/add-money.types";
 
 type Step = 1 | 2 | 3 | 4;
 
-function isAgentSelectable(agent: AddMoneyAgent): boolean {
-  return agent.isActive && agent.isOnline;
-}
-
 function StepPill({ value, label, active, done }: { value: number; label: string; active: boolean; done: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -55,30 +51,20 @@ function AgentRow({
   selected: boolean;
   onSelect: (agent: AddMoneyAgent) => void;
 }) {
-  const selectable = isAgentSelectable(agent);
-
   return (
     <button
       type="button"
-      disabled={!selectable}
       onClick={() => onSelect(agent)}
       className={clsx(
         "w-full rounded-xl border p-3 text-left transition",
-        !selectable && "cursor-not-allowed opacity-60",
         selected
           ? "border-emerald-400 bg-emerald-400/10"
           : "border-slate-200 bg-white hover:border-emerald-300 dark:border-white/10 dark:bg-white/[0.04]",
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-black">{agent.name}</p>
-          <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">{agent.upiId}</p>
-        </div>
-        <span className="flex shrink-0 items-center gap-1 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
-          <span className={clsx("h-2 w-2 rounded-full", agent.isOnline ? "bg-emerald-500" : "bg-red-500")} />
-          {agent.isOnline ? "Active" : "Inactive"}
-        </span>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-black">{agent.name}</p>
+        <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">{agent.upiId}</p>
       </div>
     </button>
   );
@@ -130,10 +116,6 @@ export default function AddMoneyPage() {
     if (targetStep >= 3) {
       if (!selectedAgentId) {
         nextErrors.agentId = "Select an agent";
-      } else if (selectedAgent && !selectedAgent.isActive) {
-        nextErrors.agentId = "Selected agent is disabled";
-      } else if (selectedAgent && !selectedAgent.isOnline) {
-        nextErrors.agentId = "Selected agent is offline";
       }
     }
 
@@ -184,18 +166,6 @@ export default function AddMoneyPage() {
       return;
     }
 
-    if (!selectedAgent?.isActive) {
-      setErrors({ agentId: "Selected agent is disabled" });
-      setStep(2);
-      return;
-    }
-
-    if (!selectedAgent.isOnline) {
-      setErrors({ agentId: "Selected agent is offline" });
-      setStep(2);
-      return;
-    }
-
     try {
       await submitRequest(parsed.data);
       setSubmitted(true);
@@ -206,13 +176,7 @@ export default function AddMoneyPage() {
     }
   };
 
-  const canContinueAgent = Boolean(selectedAgentId && selectedAgent && isAgentSelectable(selectedAgent));
-
-  useEffect(() => {
-    if (selectedAgent && !isAgentSelectable(selectedAgent)) {
-      setSelectedAgentId("");
-    }
-  }, [selectedAgent, agents]);
+  const canContinueAgent = Boolean(selectedAgentId && selectedAgent);
 
   return (
     <AppShell>
@@ -269,7 +233,7 @@ export default function AddMoneyPage() {
                   <span className="min-w-0">
                     <span className="block text-sm font-black">{selectedAgent?.name ?? "Select Agent"}</span>
                     <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
-                      {selectedAgent?.upiId ?? "Name, UPI ID and active status"}
+                      {selectedAgent?.upiId ?? "Choose an agent to pay via UPI"}
                     </span>
                   </span>
                 </span>

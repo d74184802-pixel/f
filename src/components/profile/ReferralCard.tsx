@@ -9,6 +9,7 @@ import { Loader } from "@/src/components/common/Loader";
 import type { ReferralStatus } from "@/src/types/referral.types";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 import { ReferralCommissionSection } from "@/src/components/profile/ReferralCommissionSection";
+import { routes } from "@/src/config/routes";
 
 interface ReferralCardProps {
   status: ReferralStatus | null;
@@ -70,12 +71,18 @@ function ActivationProgress({ status }: { status: ReferralStatus }) {
   );
 }
 
-function InviteCodeBlock({ code }: { code: string }) {
-  const inviteMessage = `Join me on BigWin Color Trading. Use referral code ${code} to start playing.`;
+function buildReferralSignupLink(code: string): string {
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  return `${origin}${routes.signup}?ref=${encodeURIComponent(code)}`;
+}
 
-  async function copyCode(): Promise<void> {
-    await navigator.clipboard.writeText(code);
-    toast.success("Referral code copied");
+function InviteCodeBlock({ code }: { code: string }) {
+  const inviteLink = buildReferralSignupLink(code);
+  const inviteMessage = `Join me on BigWin Color Trading. Sign up with my referral link: ${inviteLink}`;
+
+  async function copyInviteLink(): Promise<void> {
+    await navigator.clipboard.writeText(inviteLink);
+    toast.success("Referral link copied");
   }
 
   async function shareInvite(): Promise<void> {
@@ -83,12 +90,13 @@ function InviteCodeBlock({ code }: { code: string }) {
       await navigator.share({
         title: "BigWin Referral",
         text: inviteMessage,
+        url: inviteLink,
       });
       return;
     }
 
-    await navigator.clipboard.writeText(inviteMessage);
-    toast.success("Invite message copied");
+    await navigator.clipboard.writeText(inviteLink);
+    toast.success("Referral link copied");
   }
 
   return (
@@ -102,7 +110,7 @@ function InviteCodeBlock({ code }: { code: string }) {
       </motion.div>
       <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{inviteMessage}</p>
       <div className="mt-4 flex gap-2">
-        <Button type="button" className="flex-1 rounded-xl" variant="secondary" icon={<Copy size={18} />} onClick={copyCode}>
+        <Button type="button" className="flex-1 rounded-xl" variant="secondary" icon={<Copy size={18} />} onClick={copyInviteLink}>
           Copy
         </Button>
         <Button type="button" className="flex-1 rounded-xl" icon={<Share2 size={18} />} onClick={shareInvite}>

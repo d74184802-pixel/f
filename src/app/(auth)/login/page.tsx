@@ -108,7 +108,7 @@ function LoginPageContent() {
         {show2FA ? (
           <form className="space-y-4" onSubmit={submit2fa}>
             <Input
-              label="6-digit passcode"
+              label="10-digit passcode"
               inputMode="numeric"
               autoComplete="one-time-code"
               leftIcon={<KeyRound size={16} />}

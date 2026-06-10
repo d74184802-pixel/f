@@ -101,7 +101,7 @@ function LoginPageContent() {
           <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-400 text-xl font-black text-slate-950">B</div>
           <h1 className="text-3xl font-black">{show2FA ? "Admin Verification" : "Login"}</h1>
           <p className="mt-2 text-sm text-slate-400">
-            {show2FA ? "Enter the 6-digit passcode to access Admin Dashboard." : "Sign in with your phone and password."}
+            {show2FA ? "Enter the passcode to access Admin Dashboard." : "Sign in with your phone and password."}
           </p>
         </div>
 

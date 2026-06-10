@@ -75,7 +75,10 @@ export function AviatorBetPanel({
   const potentialWin = Math.floor(amount * displayMultiplier);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#1a1a1f]">
+    <div
+      className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#1a1a1f]"
+      aria-label={`Aviator bet panel ${slot}`}
+    >
       <div className="flex border-b border-white/[0.06]">
         {(["bet", "auto"] as const).map((key) => (
           <button
@@ -95,8 +98,8 @@ export function AviatorBetPanel({
         ))}
       </div>
 
-      <div className="flex gap-2 p-2.5">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex gap-2 p-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           {activeBet ? (
             <div className="rounded-lg bg-black/30 px-2.5 py-2 text-xs">
               <p className="font-semibold text-white/80">
@@ -144,7 +147,7 @@ export function AviatorBetPanel({
                   <Plus size={16} />
                 </button>
               </div>
-              <div className="grid grid-cols-4 gap-1">
+              <div className="grid grid-cols-5 gap-1">
                 {AVIATOR_QUICK_AMOUNTS.map((quick) => (
                   <button
                     key={quick}
@@ -219,13 +222,13 @@ export function AviatorBetPanel({
           )}
         </div>
 
-        <div className="flex w-[42%] max-w-[140px] flex-col justify-end">
+        <div className="flex w-[34%] min-w-[6.75rem] max-w-[8.75rem] shrink-0 flex-col justify-end">
           {canCashOut ? (
             <button
               type="button"
               disabled={disabled}
               onClick={onCashOut}
-              className="flex h-full min-h-[88px] w-full flex-col items-center justify-center rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 px-2 text-center shadow-[0_4px_20px_rgba(251,146,60,0.35)] transition active:scale-[0.98] disabled:opacity-50"
+              className="flex min-h-[4.25rem] w-full flex-col items-center justify-center rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 px-1.5 py-2 text-center shadow-[0_4px_20px_rgba(251,146,60,0.35)] transition active:scale-[0.98] disabled:opacity-50"
             >
               {isCashingOut ? (
                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -247,7 +250,7 @@ export function AviatorBetPanel({
               disabled={disabled || !canBet || settled}
               onClick={onPlace}
               className={clsx(
-                "flex h-full min-h-[88px] w-full flex-col items-center justify-center rounded-xl px-2 text-center transition active:scale-[0.98] disabled:opacity-45",
+                "flex min-h-[4.25rem] w-full flex-col items-center justify-center rounded-xl px-1.5 py-2 text-center transition active:scale-[0.98] disabled:opacity-45",
                 canBet
                   ? "bg-gradient-to-b from-emerald-400 to-emerald-600 shadow-[0_4px_20px_rgba(16,185,129,0.35)]"
                   : "bg-[#2a2a32] text-white/40",
@@ -271,10 +274,6 @@ export function AviatorBetPanel({
           )}
         </div>
       </div>
-
-      <p className="border-t border-white/[0.04] px-2.5 py-1 text-center text-[9px] text-white/25">
-        Panel {slot}
-      </p>
     </div>
   );
 }

@@ -58,15 +58,17 @@ export function AviatorMultiplierHud({ targetMultiplier, phase }: AviatorMultipl
   return (
     <div
       className={clsx(
-        "pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center transition-[top] duration-500 ease-out",
-        isFlying ? "top-[14%]" : "top-1/2 -translate-y-1/2",
+        "pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center px-2 transition-[top] duration-500 ease-out",
+        isFlying ? "top-[12%]" : "top-1/2 -translate-y-1/2",
       )}
     >
       <p
         className={clsx(
-          "font-black tabular-nums tracking-tight transition-colors duration-300",
+          "max-w-full truncate font-black tabular-nums tracking-tight transition-colors duration-300",
           "drop-shadow-[0_2px_28px_rgba(0,0,0,0.95)]",
-          isFlying ? "text-[2.75rem] sm:text-5xl" : "text-5xl sm:text-6xl",
+          isFlying
+            ? "text-[clamp(2rem,9vw,3rem)]"
+            : "text-[clamp(2.25rem,11vw,3.5rem)]",
           isCrashed ? "text-red-400" : "text-white",
         )}
       >

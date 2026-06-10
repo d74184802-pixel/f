@@ -76,12 +76,12 @@ export default function AviatorPage() {
     }
   }
 
-  const slots: AviatorBetSlot[] = [1, 2];
+  const slot: AviatorBetSlot = 1;
   const statusLabel = isMocked ? "Demo" : isConnected ? "Live" : "…";
 
   return (
     <AppShell>
-      <div className="-mx-1 flex min-h-[calc(100dvh-5rem)] flex-col bg-[#0b0b0d] sm:mx-0 sm:rounded-2xl sm:border sm:border-white/[0.06]">
+      <div className="flex h-full min-h-0 flex-1 flex-col bg-[#0b0b0d]">
         {/* Header */}
         <header className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2.5">
           <div className="flex items-center gap-2">
@@ -129,12 +129,16 @@ export default function AviatorPage() {
         )}
 
         {/* Game stage */}
-        <section className="relative shrink-0 overflow-hidden rounded-t-2xl">
+        <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
           <AviatorHistoryStrip
             items={recentCrashes}
             onOpenHistory={() => router.push(`${routes.history}?tab=aviator`)}
           />
-          <AviatorFlightGraph multiplier={displayMultiplier} phase={phase} />
+          <AviatorFlightGraph
+            multiplier={displayMultiplier}
+            phase={phase}
+            className="min-h-[140px] flex-1"
+          />
           {isHydrating ? (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
               <span className="h-8 w-8 animate-spin rounded-full border-2 border-red-500 border-t-transparent" />
@@ -142,27 +146,24 @@ export default function AviatorPage() {
           ) : null}
         </section>
 
-        <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-2 pb-4">
-          {slots.map((slot) => (
-            <AviatorBetPanel
-              key={slot}
-              slot={slot}
-              phase={phase}
-              amount={slotDrafts[slot].amount}
-              autoCashOut={slotDrafts[slot].autoCashOut}
-              autoEnabled={slotDrafts[slot].autoEnabled}
-              activeBet={getBetForSlot(slot)}
-              displayMultiplier={displayMultiplier}
-              disabled={isHydrating || isPaused}
-              isPlacing={isPlacingBet[slot]}
-              isCashingOut={isCashingOut[slot]}
-              onAmountChange={(value) => setSlotAmount(slot, value)}
-              onAutoChange={(value) => setSlotAutoCashOut(slot, value)}
-              onAutoEnabledChange={(enabled) => setSlotAutoEnabled(slot, enabled)}
-              onPlace={() => void handlePlace(slot)}
-              onCashOut={() => void handleCashOut(slot)}
-            />
-          ))}
+        <div className="shrink-0 border-t border-white/[0.06] p-2 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+          <AviatorBetPanel
+            slot={slot}
+            phase={phase}
+            amount={slotDrafts[slot].amount}
+            autoCashOut={slotDrafts[slot].autoCashOut}
+            autoEnabled={slotDrafts[slot].autoEnabled}
+            activeBet={getBetForSlot(slot)}
+            displayMultiplier={displayMultiplier}
+            disabled={isHydrating || isPaused}
+            isPlacing={isPlacingBet[slot]}
+            isCashingOut={isCashingOut[slot]}
+            onAmountChange={(value) => setSlotAmount(slot, value)}
+            onAutoChange={(value) => setSlotAutoCashOut(slot, value)}
+            onAutoEnabledChange={(enabled) => setSlotAutoEnabled(slot, enabled)}
+            onPlace={() => void handlePlace(slot)}
+            onCashOut={() => void handleCashOut(slot)}
+          />
         </div>
       </div>
     </AppShell>

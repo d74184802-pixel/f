@@ -5,6 +5,16 @@ export const AVIATOR_GRAPH_CURVE_POWER = 2.65;
 
 export type GraphPoint = { x: number; y: number };
 
+/** Scales padding with canvas size so the origin stays aligned on all screens. */
+export function getGraphPad(width: number, height: number): number {
+  const base = Math.min(width, height);
+  return Math.max(10, Math.min(AVIATOR_GRAPH_PAD, Math.round(base * 0.085)));
+}
+
+export function graphOrigin(width: number, height: number, pad = getGraphPad(width, height)): GraphPoint {
+  return { x: pad, y: height - pad };
+}
+
 export function multiplierToCurveProgress(multiplier: number, cap = 12): number {
   if (multiplier <= 1) return 0;
   const clamped = Math.min(multiplier, cap);
@@ -15,7 +25,7 @@ export function curvePointAt(
   t: number,
   width: number,
   height: number,
-  pad = AVIATOR_GRAPH_PAD,
+  pad = getGraphPad(width, height),
 ): GraphPoint {
   const clamped = Math.max(0, Math.min(1, t));
   const innerW = Math.max(1, width - pad * 2);
@@ -26,7 +36,7 @@ export function curvePointAt(
   return { x, y };
 }
 
-export const AVIATOR_CURVE_STEPS = 96;
+export const AVIATOR_CURVE_STEPS = 128;
 
 export function buildCurveSamples(
   progress: number,
@@ -34,12 +44,20 @@ export function buildCurveSamples(
   height: number,
   steps = AVIATOR_CURVE_STEPS,
 ): GraphPoint[] {
-  const clampedProgress = Math.max(0.008, Math.min(1, progress));
-  const endIndex = Math.max(2, Math.ceil(steps * clampedProgress));
-  const points: GraphPoint[] = [];
+  const origin = graphOrigin(width, height);
+  const clampedProgress = Math.max(0, Math.min(1, progress));
 
-  for (let i = 0; i <= endIndex; i += 1) {
-    const t = (i / steps) * clampedProgress;
+  if (clampedProgress <= 0) {
+    const tip = curvePointAt(0.002, width, height, getGraphPad(width, height));
+    return [origin, tip];
+  }
+
+  const endIndex = Math.max(3, Math.ceil(steps * clampedProgress));
+  const points: GraphPoint[] = [origin];
+
+  for (let i = 1; i <= endIndex; i += 1) {
+    const linear = i / endIndex;
+    const t = clampedProgress * linear * linear;
     points.push(curvePointAt(t, width, height));
   }
 
@@ -53,6 +71,12 @@ export function strokeSmoothCurve(ctx: CanvasRenderingContext2D, points: GraphPo
   ctx.beginPath();
   ctx.moveTo(points[0]!.x, points[0]!.y);
 
+  if (points.length === 2) {
+    ctx.lineTo(points[1]!.x, points[1]!.y);
+    ctx.stroke();
+    return;
+  }
+
   for (let i = 1; i < points.length - 1; i += 1) {
     const current = points[i]!;
     const next = points[i + 1]!;
@@ -62,7 +86,8 @@ export function strokeSmoothCurve(ctx: CanvasRenderingContext2D, points: GraphPo
   }
 
   const last = points[points.length - 1]!;
-  ctx.lineTo(last.x, last.y);
+  const prev = points[points.length - 2]!;
+  ctx.quadraticCurveTo(prev.x, prev.y, last.x, last.y);
   ctx.stroke();
 }
 
@@ -87,7 +112,8 @@ export function fillUnderCurve(
   }
 
   const last = points[points.length - 1]!;
-  ctx.lineTo(last.x, last.y);
+  const prev = points[points.length - 2]!;
+  ctx.quadraticCurveTo(prev.x, prev.y, last.x, last.y);
   ctx.lineTo(last.x, floorY);
   ctx.closePath();
   ctx.fill();

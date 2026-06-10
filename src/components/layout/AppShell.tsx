@@ -1,10 +1,14 @@
 "use client";
 
+import clsx from "clsx";
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/src/components/layout/BottomNav";
 import { Navbar } from "@/src/components/layout/Navbar";
+import { routes } from "@/src/config/routes";
 import { useRequireAuth, useSessionSync, useTransferAccess } from "@/src/hooks/useAuth";
+
+const IMMERSIVE_PATHS = new Set<string>([routes.aviator]);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -15,6 +19,7 @@ export function AppShell({ children }: AppShellProps) {
   useSessionSync();
   useTransferAccess();
   const pathname = usePathname();
+  const immersive = IMMERSIVE_PATHS.has(pathname);
 
   return (
     <div className="h-dvh bg-slate-100 text-slate-950 transition-colors dark:bg-slate-950 dark:text-white">
@@ -22,7 +27,12 @@ export function AppShell({ children }: AppShellProps) {
         <Navbar />
         <motion.main
           key={pathname}
-          className="flex w-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3"
+          className={clsx(
+            "flex w-full min-w-0 flex-1 flex-col overflow-x-hidden",
+            immersive
+              ? "min-h-0 overflow-hidden px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-0"
+              : "overflow-y-auto px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3",
+          )}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2 }}

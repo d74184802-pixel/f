@@ -6,6 +6,7 @@ import { Flame, Palette, PlaneTakeoff, ShieldCheck, Sparkles, Trophy } from "luc
 
 import { AppShell } from "@/src/components/layout/AppShell";
 import { GameHighlightCard } from "@/src/components/home/GameHighlightCard";
+import { TelegramCommunityCard } from "@/src/components/home/TelegramCommunityCard";
 
 import { routes } from "@/src/config/routes";
 
@@ -93,6 +94,8 @@ export default function HomePage() {
         {role !== "admin" ? (
           <ReferralCard status={referralStatus} isLoading={isReferralLoading} detailsHref={routes.profileReferral} />
         ) : null}
+
+        <TelegramCommunityCard />
 
         <div className="glass-card rounded-xl p-3">
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">

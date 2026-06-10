@@ -9,6 +9,11 @@ import "@/src/styles/globals.css";
 export const metadata: Metadata = {
   title: "BigWin Color Trading",
   description: "Real-time color trading game interface",
+  icons: {
+    icon: "/icons/bigwin_round_logo.png",
+    shortcut: "/icons/bigwin_round_logo.png",
+    apple: "/icons/bigwin_round_logo.png",
+  },
 };
 
 export default function RootLayout({

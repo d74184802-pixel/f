@@ -1,7 +1,8 @@
 "use client";
 
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
+import { Eye, EyeOff } from "lucide-react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -11,8 +12,10 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, leftIcon, className, id, ...props }, ref) => {
+  ({ label, error, helperText, leftIcon, className, id, type, ...props }, ref) => {
+    const [showPassword, setShowPassword] = useState(false);
     const inputId = id ?? props.name ?? label.toLowerCase().replaceAll(" ", "-");
+    const isPasswordField = type === "password";
 
     return (
       <label className="block" htmlFor={inputId}>
@@ -22,15 +25,28 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={inputId}
+            type={isPasswordField && showPassword ? "text" : type}
             className={clsx(
               "min-h-12 w-full rounded-xl border bg-white px-4 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-300/15 dark:bg-slate-950/60 dark:text-white dark:placeholder:text-slate-500",
               leftIcon && "pl-10",
+              isPasswordField && "pr-10",
               error ? "border-red-400/70" : "border-slate-200 dark:border-white/10",
               className,
             )}
             aria-invalid={Boolean(error)}
             {...props}
           />
+          {isPasswordField ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => setShowPassword((value) => !value)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-200"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          ) : null}
         </span>
         {error ? <span className="mt-2 block text-sm text-red-300">{error}</span> : null}
         {!error && helperText ? <span className="mt-2 block text-sm text-slate-500 dark:text-slate-400">{helperText}</span> : null}

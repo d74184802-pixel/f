@@ -1,5 +1,5 @@
 import { api } from "./axios";
-import type { AuthSession, MeResponse, SignupPayload, User } from "@/src/types/auth.types";
+import type { AuthSession, LoginPayload, MeResponse, SignupPayload, User } from "@/src/types/auth.types";
 import type { ReferralStatus } from "@/src/types/referral.types";
 
 type RawUser = Partial<User> & {
@@ -51,14 +51,29 @@ type LoginResponse = {
   adminVerified?: boolean;
 };
 
-export const loginApi = async (data: {
-  phone: string;
-  otp: string;
-}): Promise<AuthSession> => {
-  const response = await api.post<LoginResponse>("/api/auth/verify-login-otp", {
+export const loginApi = async (data: LoginPayload): Promise<AuthSession> => {
+  const response = await api.post<LoginResponse>("/api/auth/login", data);
+
+  return {
+    token: response.data.token,
+    user: normalizeUser(response.data.user),
+    requiresAdminPasscode: response.data.requiresAdminPasscode,
+    adminVerified: response.data.adminVerified,
+  };
+};
+
+export const registerApi = async (data: SignupPayload): Promise<AuthSession> => {
+  const body: Record<string, string> = {
+    name: data.name,
     phone: data.phone,
-    otp: data.otp,
-  });
+    password: data.password,
+  };
+
+  if (data.referralCode) {
+    body.referralCode = data.referralCode;
+  }
+
+  const response = await api.post<LoginResponse>("/api/auth/register", body);
 
   return {
     token: response.data.token,

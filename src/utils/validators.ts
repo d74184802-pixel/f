@@ -5,13 +5,24 @@ const phoneRegex = /^[6-9]\d{9}$/;
 const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 const upiRegex = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/;
 
+export const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(128, "Password is too long")
+  .regex(/[a-z]/, "Password must include a lowercase letter")
+  .regex(/[A-Z]/, "Password must include an uppercase letter")
+  .regex(/[0-9]/, "Password must include a number")
+  .regex(/[^A-Za-z0-9]/, "Password must include a special character");
+
 export const loginSchema = z.object({
   phone: z.string().regex(phoneRegex, "Enter a valid 10 digit phone number"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export const signupSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80, "Name is too long"),
   phone: z.string().regex(phoneRegex, "Enter a valid 10 digit phone number"),
+  password: passwordSchema,
   referralCode: z
     .string()
     .trim()
@@ -57,15 +68,6 @@ export const addMoneyRequestSchema = z.object({
 export const agentUpiSchema = z.object({
   upiId: z.string().trim().toLowerCase().regex(upiRegex, "Enter a valid UPI ID"),
 });
-
-export const passwordSchema = z
-  .string()
-  .min(8, "Password must be at least 8 characters")
-  .max(128, "Password is too long")
-  .regex(/[a-z]/, "Password must include a lowercase letter")
-  .regex(/[A-Z]/, "Password must include an uppercase letter")
-  .regex(/[0-9]/, "Password must include a number")
-  .regex(/[^A-Za-z0-9]/, "Password must include a special character");
 
 export const adminCreateAgentSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80, "Name is too long"),

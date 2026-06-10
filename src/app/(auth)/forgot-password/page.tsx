@@ -7,7 +7,6 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Lock, Phone } from "lucide-react";
 import { motion } from "framer-motion";
-import { z } from "zod";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { OtpVerificationStep } from "@/src/components/auth/OtpVerificationStep";
@@ -18,14 +17,11 @@ import {
   verifyForgotPasswordOtpApi,
 } from "@/src/api/otp.api";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
+import { loginSchema, passwordSchema } from "@/src/utils/validators";
+import { z } from "zod";
 
-const phoneSchema = z.object({
-  phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10 digit phone number"),
-});
-
-const resetSchema = z.object({
-  newPassword: z.string().min(8, "Password must be at least 8 characters"),
-});
+const phoneSchema = loginSchema.pick({ phone: true });
+const resetSchema = z.object({ newPassword: passwordSchema });
 
 type Step = "phone" | "otp" | "reset";
 

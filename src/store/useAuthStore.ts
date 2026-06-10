@@ -4,13 +4,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import Cookies from "js-cookie";
 import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/safeError";
-import { getMeApi, logoutApi, verifyAdminPasscodeApi } from "@/src/api/auth.api";
-import {
-  sendLoginOtpApi,
-  sendRegistrationOtpApi,
-  verifyLoginOtpApi,
-  verifyRegistrationOtpApi,
-} from "@/src/api/otp.api";
+import { getMeApi, loginApi, logoutApi, registerApi, verifyAdminPasscodeApi } from "@/src/api/auth.api";
 import { clearAuthToken, getAuthToken, setAuthToken } from "@/src/lib/auth/session";
 import { registerUnauthorizedHandler } from "@/src/lib/auth/unauthorized";
 import { routes } from "@/src/config/routes";
@@ -40,10 +34,8 @@ interface AuthState {
   hasHydrated: boolean;
   error: string | null;
   login: (payload: LoginPayload) => Promise<void>;
-  verifyLoginOtp: (phone: string, otp: string) => Promise<void>;
-  sendRegistrationOtp: (phone: string) => Promise<void>;
   verifyAdmin2FA: (code: string) => Promise<void>;
-  signup: (payload: SignupPayload & { otp: string }) => Promise<void>;
+  signup: (payload: SignupPayload) => Promise<void>;
   logout: () => Promise<void>;
   forceLogout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -159,34 +151,12 @@ export const useAuthStore = create<AuthState>()(
       login: async (payload) => {
         set({ isLoading: true, error: null });
         try {
-          await sendLoginOtpApi(payload.phone);
-          set({ isLoading: false, error: null });
-        } catch (error) {
-          const message = getSafeApiErrorMessage(error);
-          set({ isLoading: false, error: message });
-          throw new Error(message);
-        }
-      },
-      verifyLoginOtp: async (phone, otp) => {
-        set({ isLoading: true, error: null });
-        try {
-          const session = await verifyLoginOtpApi(phone, otp);
+          const session = await loginApi(payload);
           applyAuthenticatedSession(set, session, {
             requiresAdmin2FA: session.requiresAdminPasscode === true,
             isAdminVerified: session.adminVerified === true,
           });
           void useTransferStore.getState().fetchAccess();
-        } catch (error) {
-          const message = getSafeApiErrorMessage(error);
-          set({ isLoading: false, error: message });
-          throw new Error(message);
-        }
-      },
-      sendRegistrationOtp: async (phone) => {
-        set({ isLoading: true, error: null });
-        try {
-          await sendRegistrationOtpApi(phone);
-          set({ isLoading: false, error: null });
         } catch (error) {
           const message = getSafeApiErrorMessage(error);
           set({ isLoading: false, error: message });
@@ -227,7 +197,7 @@ export const useAuthStore = create<AuthState>()(
       signup: async (payload) => {
         set({ isLoading: true, error: null });
         try {
-          const session = await verifyRegistrationOtpApi(payload);
+          const session = await registerApi(payload);
           applyAuthenticatedSession(set, session, {
             requiresAdmin2FA: false,
             isAdminVerified: false,

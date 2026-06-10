@@ -9,6 +9,8 @@ import { GameHighlightCard } from "@/src/components/home/GameHighlightCard";
 
 import { routes } from "@/src/config/routes";
 
+import { ReferralCard } from "@/src/components/profile/ReferralCard";
+import { useReferral } from "@/src/hooks/useReferral";
 import { useAuthStore } from "@/src/store/useAuthStore";
 
 import { MOCK_LEADERBOARD } from "@/src/utils/constants";
@@ -47,6 +49,8 @@ export default function HomePage() {
   const router = useRouter();
 
   const user = useAuthStore((state) => state.user);
+  const role = useAuthStore((state) => state.role);
+  const { status: referralStatus, isLoading: isReferralLoading } = useReferral();
 
   return (
     <AppShell>
@@ -85,6 +89,10 @@ export default function HomePage() {
             />
           ))}
         </section>
+
+        {role === "user" || role === "agent" ? (
+          <ReferralCard status={referralStatus} isLoading={isReferralLoading} detailsHref={routes.profileReferral} />
+        ) : null}
 
         <div className="glass-card rounded-xl p-3">
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">

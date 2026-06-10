@@ -116,6 +116,7 @@ export interface AdminUserStats {
   bets: number;
   withdrawalRequests: number;
   assignedWithdrawals: number;
+  referrals: number;
   transfersSent?: number;
   transfersReceived?: number;
 }

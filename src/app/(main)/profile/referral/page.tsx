@@ -1,19 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Gift, Target, Users } from "lucide-react";
+import { ArrowLeft, Gift, Users } from "lucide-react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { ReferralCard } from "@/src/components/profile/ReferralCard";
 import { ReferralCommissionSection } from "@/src/components/profile/ReferralCommissionSection";
+import { ReferralCountBadge } from "@/src/components/profile/ReferralCountBadge";
 import { useReferral } from "@/src/hooks/useReferral";
-import { formatCurrency } from "@/src/utils/formatCurrency";
 
 export default function ProfileReferralPage() {
   const router = useRouter();
   const { status, isLoading } = useReferral();
-
-  const requirements = status?.activationRequirements;
 
   return (
     <AppShell>
@@ -24,9 +22,11 @@ export default function ProfileReferralPage() {
           </Button>
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-black">Referral</h1>
-            <p className="mt-1 text-sm text-slate-400">Invite friends after your code is active.</p>
+            <p className="mt-1 text-sm text-slate-400">Share your code and earn commission when friends play.</p>
           </div>
         </div>
+
+        {status?.canInviteOthers ? <ReferralCountBadge count={status.referredUserCount ?? status.invitedCount} /> : null}
 
         <ReferralCard status={status} isLoading={isLoading} />
 
@@ -39,32 +39,19 @@ export default function ProfileReferralPage() {
           </div>
           <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
             <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-              <Target size={18} className="mt-0.5 text-slate-400" />
-              <div>
-                <p className="font-semibold text-slate-950 dark:text-white">Activate your code</p>
-                <p className="mt-1 leading-6 text-slate-400">
-                  Reach {formatCurrency(requirements?.minBalance ?? 100)} balance or place your first bet above{" "}
-                  {formatCurrency(requirements?.minBetAmount ?? 100)}. Until then, others cannot use your code.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
               <Users size={18} className="mt-0.5 text-slate-400" />
               <div>
                 <p className="font-semibold text-slate-950 dark:text-white">Invite friends</p>
                 <p className="mt-1 leading-6 text-slate-400">
-                  Once active, share your code at signup. Every user gets their own code — it starts inactive until they
-                  meet the same rules.
+                  Your referral code is available as soon as you sign up. Share it at signup so friends join with your
+                  link.
                 </p>
               </div>
             </div>
             {status?.referredBy ? (
               <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3">
                 <p className="font-semibold text-slate-950 dark:text-white">You were referred by</p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">
-                  {status.referredBy.name}
-                  {status.canInviteOthers ? null : " — thank them by playing to unlock your own code."}
-                </p>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">{status.referredBy.name}</p>
               </div>
             ) : null}
           </div>

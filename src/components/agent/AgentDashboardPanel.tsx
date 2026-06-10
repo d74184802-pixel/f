@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
-import { CheckCircle2, Copy, IndianRupee, LinkIcon, Pencil, XCircle } from "lucide-react";
+import { CheckCircle2, Copy, IndianRupee, LinkIcon, Pencil, Users, XCircle } from "lucide-react";
 import { BottomSheet } from "@/src/components/common/BottomSheet";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
@@ -15,8 +15,10 @@ import {
   requestAgentNotificationPermission,
   useNotificationPermission,
 } from "@/src/lib/notifications/agentPaymentAlert";
+import { useReferral } from "@/src/hooks/useReferral";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useAgentStore } from "@/src/store/useAgentStore";
+import { routes } from "@/src/config/routes";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 import { agentUpiSchema } from "@/src/utils/validators";
 import type { AgentPendingRequest } from "@/src/types/agent.types";
@@ -108,6 +110,7 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
   useSocket();
   useAgentPaymentAlerts(true);
   const user = useAuthStore((state) => state.user);
+  const { status: referralStatus } = useReferral();
   const dashboard = useAgentStore((state) => state.dashboard);
   const pendingRequests = useAgentStore((state) => state.pendingRequests);
   const currentUpiId = useAgentStore((state) => state.currentUpiId);
@@ -228,6 +231,38 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
           </>
         )}
       </section>
+
+      {referralStatus?.canInviteOthers ? (
+        <section className="glass-card rounded-xl p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-black">Referral</h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Users who register with your agent referral code.
+              </p>
+              <p className="mt-3 font-mono text-lg font-black tracking-[0.14em]">{referralStatus.referralCode}</p>
+              <p className="mt-2 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                <Users size={15} />
+                {referralStatus.referredUserCount ?? referralStatus.invitedCount} referral signup
+                {(referralStatus.referredUserCount ?? referralStatus.invitedCount) === 1 ? "" : "s"}
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              icon={<Copy size={14} />}
+              onClick={async () => {
+                const link = `${window.location.origin}${routes.signup}?ref=${encodeURIComponent(referralStatus.referralCode)}`;
+                await navigator.clipboard.writeText(link);
+                toast.success("Referral link copied");
+              }}
+            >
+              Copy link
+            </Button>
+          </div>
+        </section>
+      ) : null}
 
       <section className="glass-card rounded-xl p-4">
         <div className="flex items-start justify-between gap-3">

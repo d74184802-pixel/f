@@ -4,13 +4,6 @@ export interface ReferralUserSummary {
   referralCode: string;
 }
 
-export interface ReferralActivationRequirements {
-  minBalance: number;
-  minBetAmount: number;
-  currentBalance: number;
-  hasQualifyingBet: boolean;
-}
-
 export interface ReferralCommissionLevel {
   level: number;
   feeSharePercent: number;
@@ -39,9 +32,10 @@ export interface ReferralStatus {
   referralCode: string;
   referralCodeActive: boolean;
   canInviteOthers: boolean;
+  /** Users who registered with this referral code */
   invitedCount: number;
+  referredUserCount: number;
   referredBy: ReferralUserSummary | null;
-  activationRequirements: ReferralActivationRequirements;
   commissionPlan: ReferralCommissionPlan;
   earnings: ReferralEarnings;
 }

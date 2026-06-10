@@ -24,6 +24,12 @@ export interface WithdrawAgent {
   name: string;
 }
 
+export interface WithdrawalPlayRequirements {
+  minPlayAmount: number;
+  totalPlayed: number;
+  isEligible: boolean;
+}
+
 export interface WithdrawalRequestUser {
   id: string;
   name: string;

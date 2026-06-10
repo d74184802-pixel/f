@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { Building2, IndianRupee, Landmark, Smartphone, UserRound } from "lucide-react";
+import { Building2, IndianRupee, Landmark, Lock, Smartphone, UserRound } from "lucide-react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
@@ -23,6 +23,7 @@ import {
   withdrawRequestSchema,
   type WithdrawRequestFormValues,
 } from "@/src/utils/validators";
+import { formatCurrency } from "@/src/utils/formatCurrency";
 
 function toWithdrawalPayload(
   values: WithdrawRequestFormValues,
@@ -49,6 +50,7 @@ function WithdrawUserForm() {
   const router = useRouter();
   const balance = useAuthStore((state) => state.user?.balance ?? 0);
   const withdrawAgents = useWalletStore((state) => state.withdrawAgents);
+  const withdrawalRequirements = useWalletStore((state) => state.withdrawalRequirements);
   const isLoadingAgents = useWalletStore((state) => state.isLoadingAgents);
   const isLoading = useWalletStore((state) => state.isLoading);
   const fetchWithdrawAgents = useWalletStore((state) => state.fetchWithdrawAgents);
@@ -84,7 +86,13 @@ function WithdrawUserForm() {
     });
   }, [fetchWithdrawAgents]);
 
+  const canWithdraw = withdrawalRequirements?.isEligible ?? false;
+
   const isFormValid = useMemo(() => {
+    if (!canWithdraw) {
+      return false;
+    }
+
     const parsed = withdrawRequestSchema.safeParse(watchedValues);
 
     if (!parsed.success) {
@@ -92,7 +100,7 @@ function WithdrawUserForm() {
     }
 
     return parsed.data.amount <= balance;
-  }, [balance, watchedValues]);
+  }, [balance, canWithdraw, watchedValues]);
 
   const submit = handleSubmit(async (values) => {
     if (isLoading) {
@@ -108,6 +116,13 @@ function WithdrawUserForm() {
           setError(field as keyof WithdrawRequestFormValues, { message: issue.message });
         }
       });
+      return;
+    }
+
+    if (!canWithdraw) {
+      toast.error(
+        `You must play at least ${formatCurrency(withdrawalRequirements?.minPlayAmount ?? 100)} before withdrawing.`,
+      );
       return;
     }
 
@@ -157,6 +172,29 @@ function WithdrawUserForm() {
           <p className="text-sm text-slate-300">Available balance</p>
           <p className="mt-1 text-2xl font-black">₹{balance.toLocaleString("en-IN")}</p>
         </div>
+
+        {withdrawalRequirements && !withdrawalRequirements.isEligible ? (
+          <div className="rounded-2xl border border-amber-400/25 bg-amber-400/10 p-4">
+            <div className="flex items-start gap-2">
+              <Lock className="mt-0.5 shrink-0 text-amber-500" size={18} />
+              <div>
+                <p className="font-semibold text-amber-100">Withdrawal locked</p>
+                <p className="mt-1 text-sm leading-6 text-amber-100/80">
+                  Play at least {formatCurrency(withdrawalRequirements.minPlayAmount)} before withdrawing. You have played{" "}
+                  {formatCurrency(withdrawalRequirements.totalPlayed)} so far.
+                </p>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-amber-950/40">
+                  <div
+                    className="h-full rounded-full bg-amber-400 transition-all"
+                    style={{
+                      width: `${Math.min(100, (withdrawalRequirements.totalPlayed / withdrawalRequirements.minPlayAmount) * 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         <div className="space-y-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Required</p>

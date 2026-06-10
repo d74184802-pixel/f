@@ -14,6 +14,7 @@ import type {
   CreateWithdrawalPayload,
   WalletTransaction,
   WithdrawAgent,
+  WithdrawalPlayRequirements,
   WithdrawalRequest,
 } from "@/src/types/wallet.types";
 
@@ -21,6 +22,7 @@ interface WalletState {
   balance: number;
   transactions: WalletTransaction[];
   withdrawAgents: WithdrawAgent[];
+  withdrawalRequirements: WithdrawalPlayRequirements | null;
   agentRequests: WithdrawalRequest[];
   isLoading: boolean;
   isLoadingAgents: boolean;
@@ -53,6 +55,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
   balance: 0,
   transactions: [],
   withdrawAgents: [],
+  withdrawalRequirements: null,
   agentRequests: [],
   isLoading: false,
   isLoadingAgents: false,
@@ -73,10 +76,10 @@ export const useWalletStore = create<WalletState>((set, get) => ({
   fetchWithdrawAgents: async () => {
     set({ isLoadingAgents: true });
     try {
-      const withdrawAgents = await getWithdrawAgentsApi();
-      set({ withdrawAgents, isLoadingAgents: false });
+      const { agents, withdrawalRequirements } = await getWithdrawAgentsApi();
+      set({ withdrawAgents: agents, withdrawalRequirements, isLoadingAgents: false });
     } catch {
-      set({ withdrawAgents: [], isLoadingAgents: false });
+      set({ withdrawAgents: [], withdrawalRequirements: null, isLoadingAgents: false });
       throw new Error("Failed to load withdrawal agents");
     }
   },
@@ -166,6 +169,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
       balance: 0,
       transactions: [],
       withdrawAgents: [],
+      withdrawalRequirements: null,
       agentRequests: [],
       isLoading: false,
       isLoadingAgents: false,

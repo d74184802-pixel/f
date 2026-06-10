@@ -5,6 +5,7 @@ import type {
   TransactionType,
   WalletTransaction,
   WithdrawAgent,
+  WithdrawalPlayRequirements,
   WithdrawalRequest,
 } from "@/src/types/wallet.types";
 
@@ -75,8 +76,25 @@ export const getWalletTransactionsApi = async (params?: {
   };
 };
 
-export const getWithdrawAgentsApi = async (): Promise<WithdrawAgent[]> => {
-  const response = await api.get<WithdrawAgent[]>("/api/wallet/withdraw-agents");
+export const getWithdrawAgentsApi = async (): Promise<{
+  agents: WithdrawAgent[];
+  withdrawalRequirements: WithdrawalPlayRequirements;
+}> => {
+  const response = await api.get<
+    | WithdrawAgent[]
+    | { agents: WithdrawAgent[]; withdrawalRequirements: WithdrawalPlayRequirements }
+  >("/api/wallet/withdraw-agents");
+
+  if (Array.isArray(response.data)) {
+    return {
+      agents: response.data,
+      withdrawalRequirements: {
+        minPlayAmount: 100,
+        totalPlayed: 0,
+        isEligible: false,
+      },
+    };
+  }
 
   return response.data;
 };

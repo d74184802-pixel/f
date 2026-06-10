@@ -184,6 +184,7 @@ export function AdminUsersPanel() {
                 <p>Balance: {formatCurrency(user.availableBalance)}</p>
                 <p>Bets: {user.stats.bets}</p>
                 <p>Withdrawals: {user.stats.withdrawalRequests}</p>
+                <p>Referral signups: {user.stats.referrals ?? 0}</p>
                 {user.role === "WITHDRAW_AGENT" ? <p>Assigned: {user.stats.assignedWithdrawals}</p> : null}
               </div>
               <p className="mt-1 text-[10px] text-slate-500">Joined {new Date(user.createdAt).toLocaleDateString()}</p>
@@ -232,6 +233,7 @@ export function AdminUsersPanel() {
               <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-400">
                 <p>Bets: {userDetails.user.stats.bets}</p>
                 <p>Withdrawals: {userDetails.user.stats.withdrawalRequests}</p>
+                <p>Referral signups: {userDetails.user.stats.referrals ?? 0}</p>
                 {userDetails.user.stats.transfersSent !== undefined ? (
                   <p>Transfers sent: {userDetails.user.stats.transfersSent}</p>
                 ) : null}

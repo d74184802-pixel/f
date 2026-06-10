@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { Bell, Wallet } from "lucide-react";
+import { Bell, ScrollText, Wallet } from "lucide-react";
 import CountUp from "react-countup";
+import { GameRulesSheet } from "@/src/components/common/GameRulesSheet";
 import { NotificationSheet } from "@/src/components/layout/NotificationSheet";
 import { routes } from "@/src/config/routes";
 import { useAuthStore } from "@/src/store/useAuthStore";
@@ -14,6 +15,7 @@ export function Navbar() {
   const balance = useAuthStore((state) => state.user?.balance ?? 0);
   const unreadCount = useNotificationStore((state) => state.unreadCount);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   return (
     <>
@@ -38,6 +40,15 @@ export function Navbar() {
             </Link>
             <button
               type="button"
+              onClick={() => setRulesOpen(true)}
+              className="flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 text-xs font-bold text-slate-600 transition dark:border-white/10 dark:bg-white/10 dark:text-slate-300"
+              aria-label="Game rules"
+            >
+              <ScrollText size={16} className="shrink-0" />
+              <span className="hidden sm:inline">Rules</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setNotificationsOpen(true)}
               className={clsx(
                 "relative grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-slate-100 text-slate-600 transition dark:border-white/10 dark:bg-white/10 dark:text-slate-300",
@@ -56,6 +67,7 @@ export function Navbar() {
         </div>
       </header>
 
+      <GameRulesSheet isOpen={rulesOpen} onClose={() => setRulesOpen(false)} />
       <NotificationSheet isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />
     </>
   );

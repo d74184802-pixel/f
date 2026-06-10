@@ -300,5 +300,22 @@ export default function WithdrawPage() {
   useRequireAuth();
   const role = useAuthStore((state) => state.role);
 
-  return <AppShell>{role === "withdraw_agent" ? <WithdrawAgentView /> : <WithdrawUserForm />}</AppShell>;
+  if (role === "withdraw_agent") {
+    return (
+      <AppShell>
+        <div className="space-y-8">
+          <WithdrawAgentView />
+          <section className="border-t border-white/10 pt-8">
+            <WithdrawUserForm />
+          </section>
+        </div>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell>
+      <WithdrawUserForm />
+    </AppShell>
+  );
 }

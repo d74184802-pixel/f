@@ -90,7 +90,7 @@ export default function HomePage() {
           ))}
         </section>
 
-        {role === "user" || role === "agent" ? (
+        {role !== "admin" ? (
           <ReferralCard status={referralStatus} isLoading={isReferralLoading} detailsHref={routes.profileReferral} />
         ) : null}
 

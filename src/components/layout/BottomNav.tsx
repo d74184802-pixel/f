@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { Gamepad2, History, Home, User, Wallet, ArrowLeftRight } from "lucide-react";
+import { Gamepad2, History, Home, User, Wallet, IndianRupee } from "lucide-react";
 import { routes } from "@/src/config/routes";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useTransferStore } from "@/src/store/useTransferStore";
@@ -27,7 +27,7 @@ export function BottomNav() {
         baseItems[0],
         baseItems[1],
         baseItems[2],
-        { href: routes.transfer, label: "Transfer", icon: ArrowLeftRight },
+        { href: routes.transfer, label: "Recharge", icon: IndianRupee },
         baseItems[3],
         baseItems[4],
       ]

@@ -12,6 +12,7 @@ import { applySocketAuth, connectSocket, disconnectSocket } from "@/src/services
 import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
 import { useAgentStore } from "@/src/store/useAgentStore";
 import { useNotificationStore } from "@/src/store/useNotificationStore";
+import { useReferralStore } from "@/src/store/useReferralStore";
 import { useTransferStore } from "@/src/store/useTransferStore";
 import { useWalletStore } from "@/src/store/useWalletStore";
 import type { LoginPayload, SignupPayload, User, UserRole } from "@/src/types/auth.types";
@@ -71,6 +72,7 @@ function clearClientSession(): void {
   useAgentStore.getState().reset();
   useNotificationStore.getState().reset();
   useTransferStore.getState().reset();
+  useReferralStore.getState().reset();
   disconnectSocket();
 }
 

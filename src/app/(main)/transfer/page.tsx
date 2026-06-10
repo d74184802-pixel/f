@@ -94,7 +94,7 @@ export default function TransferPage() {
           <div className="mb-1 flex items-center gap-2 text-emerald-300">
             <ArrowLeftRight size={18} />
             <span className="text-xs font-semibold uppercase tracking-wide">
-              Transfer
+              Recharge Requests
             </span>
           </div>
           <h1 className="text-2xl font-black">{pageTitle}</h1>
@@ -114,7 +114,7 @@ export default function TransferPage() {
               )}
             >
               <IndianRupee size={14} />
-              Add-money agent
+             Recharge Requests
             </button>
             <button
               type="button"

@@ -7,6 +7,7 @@ import {
   getAgentsApi,
   toggleAdminAgentApi,
 } from "@/src/api/agents.api";
+import { useAuthStore } from "@/src/store/useAuthStore";
 import {
   approveAgentRequestApi,
   getAgentDashboardApi,
@@ -90,7 +91,22 @@ export const useAgentStore = create<AgentState>((set, get) => ({
     set({ isDashboardLoading: true });
     try {
       const dashboard = await getAgentDashboardApi();
-      set({ dashboard, isDashboardLoading: false });
+      const userId = useAuthStore.getState().user?.id;
+      let currentUpiId = get().currentUpiId;
+
+      if (userId) {
+        try {
+          const agents = await getAgentsApi();
+          const selfUpi = agents.find((agent) => agent.id === userId)?.upiId;
+          if (selfUpi) {
+            currentUpiId = selfUpi;
+          }
+        } catch {
+          console.error("Failed to fetch agents");
+        }
+      }
+
+      set({ dashboard, currentUpiId, isDashboardLoading: false });
     } catch (error) {
       set({ dashboard: null, isDashboardLoading: false });
       throw new Error(getSafeApiErrorMessage(error));

@@ -232,37 +232,6 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
         )}
       </section>
 
-      {referralStatus?.canInviteOthers ? (
-        <section className="glass-card rounded-xl p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-sm font-black">Referral</h2>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Users who register with your agent referral code.
-              </p>
-              <p className="mt-3 font-mono text-lg font-black tracking-[0.14em]">{referralStatus.referralCode}</p>
-              <p className="mt-2 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                <Users size={15} />
-                {referralStatus.referredUserCount ?? referralStatus.invitedCount} referral signup
-                {(referralStatus.referredUserCount ?? referralStatus.invitedCount) === 1 ? "" : "s"}
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              icon={<Copy size={14} />}
-              onClick={async () => {
-                const link = `${window.location.origin}${routes.signup}?ref=${encodeURIComponent(referralStatus.referralCode)}`;
-                await navigator.clipboard.writeText(link);
-                toast.success("Referral link copied");
-              }}
-            >
-              Copy link
-            </Button>
-          </div>
-        </section>
-      ) : null}
 
       <section className="glass-card rounded-xl p-4">
         <div className="flex items-start justify-between gap-3">

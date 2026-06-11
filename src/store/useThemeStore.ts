@@ -30,7 +30,7 @@ export function applyThemePreference(theme: ThemePreference): void {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set, get) => ({
-      theme: "system",
+      theme: "light",
       setTheme: (theme) => {
         set({ theme });
         applyThemePreference(theme);
@@ -44,7 +44,7 @@ export const useThemeStore = create<ThemeState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ theme: state.theme }),
       onRehydrateStorage: () => (state) => {
-        applyThemePreference(state?.theme ?? "system");
+        applyThemePreference(state?.theme ?? "light");
       },
     },
   ),

@@ -20,38 +20,44 @@ const LINKS = [
 
 export function TelegramCommunityCard() {
   return (
-    <section className="glass-card rounded-xl p-3">
-      <div className="mb-3">
-        <p className="text-sm font-bold text-slate-950 dark:text-white">BigWin Official on Telegram</p>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+    <section className="glass-card rounded-xl p-2.5">
+      <div className="mb-2">
+        <p className="text-xs font-bold text-slate-950 dark:text-white">
+          BigWin Official on Telegram
+        </p>
+        <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
           Join our community for support, tips, and the latest news.
         </p>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      {/* Always show both cards side by side */}
+      <div className="grid grid-cols-2 gap-1.5">
         {LINKS.map((link) => {
           const Icon = link.icon;
+
           return (
             <a
               key={link.href}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-3 rounded-xl border border-sky-400/25 bg-sky-500/10 p-3 transition hover:border-sky-400/45 hover:bg-sky-500/15"
+              className="group flex items-center gap-2 rounded-lg border border-sky-400/25 bg-sky-500/10 p-2 transition hover:border-sky-400/45 hover:bg-sky-500/15"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-300">
-                <Icon size={18} />
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-300">
+                <Icon size={14} />
               </span>
+
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1 text-sm font-bold text-slate-950 dark:text-white">
+                <span className="flex items-center gap-1 text-xs font-semibold text-slate-950 dark:text-white">
                   {link.label}
                   <ExternalLink
-                    size={12}
+                    size={10}
                     className="opacity-0 transition group-hover:opacity-100"
                     aria-hidden
                   />
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+
+                <span className="mt-0.5 block text-[10px] leading-snug text-slate-500 dark:text-slate-400">
                   {link.description}
                 </span>
               </span>

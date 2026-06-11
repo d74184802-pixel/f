@@ -26,16 +26,14 @@ export default function RootLayout({
       try {
         const stored = localStorage.getItem("bigwin-theme");
         const parsed = stored ? JSON.parse(stored) : null;
-        const theme = parsed?.state?.theme || "system";
+        const theme = parsed?.state?.theme || "light";
         const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
         const resolved = theme === "system" ? (prefersDark ? "dark" : "light") : theme;
         document.documentElement.classList.toggle("dark", resolved === "dark");
         document.documentElement.dataset.theme = theme;
       } catch {
-        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          document.documentElement.classList.add("dark");
-        }
-        document.documentElement.dataset.theme = "system";
+        document.documentElement.classList.remove("dark");
+        document.documentElement.dataset.theme = "light";
       }
     })();
   `;

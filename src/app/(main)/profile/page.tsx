@@ -98,7 +98,6 @@ export default function ProfilePage() {
         </section>
         {/* <BankForm /> */}
         <ThemeSwitcher />
-        <ReferralCard status={referralStatus} isLoading={isReferralLoading} detailsHref={routes.profileReferral} />
         <Button
           type="button"
           variant="ghost"

@@ -1,50 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import clsx from "clsx";
 import { motion } from "framer-motion";
-import { Flame, Palette, PlaneTakeoff, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { Flame, Gamepad2, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 
 import { AppShell } from "@/src/components/layout/AppShell";
-import { GameHighlightCard } from "@/src/components/home/GameHighlightCard";
+import { GameCard } from "@/src/components/home/GameCard";
 import { TelegramCommunityCard } from "@/src/components/home/TelegramCommunityCard";
-
-import { routes } from "@/src/config/routes";
-
 import { ReferralCard } from "@/src/components/profile/ReferralCard";
+import { GAME_CATALOG } from "@/src/config/games";
+import { routes } from "@/src/config/routes";
 import { useReferral } from "@/src/hooks/useReferral";
 import { useAuthStore } from "@/src/store/useAuthStore";
-
 import { MOCK_LEADERBOARD } from "@/src/utils/constants";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 
-const GAME_CARDS = [
-  {
-    title: "Color Trading",
-    subtitle: "Live rounds",
-    description: "Pick red, green, or violet. Lock your stake before the timer ends.",
-    badge: "Popular",
-    icon: Palette,
-    accentClass: "border-emerald-300/50 bg-emerald-400/25 text-emerald-100",
-    borderClass: "border-emerald-400/35 hover:border-emerald-300/55",
-    gradientClass: "from-red-600/45 via-emerald-600/35 to-violet-600/40",
-    glowClass: "shadow-[0_8px_32px_rgba(16,185,129,0.22)]",
-    iconClass: "border-emerald-300/40 bg-emerald-500/30 text-emerald-100",
-    href: routes.game,
-  },
-  {
-    title: "Aviator",
-    subtitle: "Crash multiplier",
-    description: "Ride the multiplier and cash out before the plane flies away.",
-    badge: "Hot",
-    icon: PlaneTakeoff,
-    accentClass: "border-orange-300/50 bg-orange-500/30 text-orange-50",
-    borderClass: "border-orange-400/40 hover:border-orange-300/60",
-    gradientClass: "from-red-600/50 via-orange-500/40 to-amber-600/25",
-    glowClass: "shadow-[0_8px_32px_rgba(249,115,22,0.25)]",
-    iconClass: "border-orange-300/45 bg-orange-500/35 text-orange-50",
-    href: routes.aviator,
-  },
-] as const;
+const liveGameCount = GAME_CATALOG.filter((game) => game.live && game.href).length;
+
+const rankStyles: Record<number, string> = {
+  1: "bg-amber-50 text-amber-700 ring-amber-200",
+  2: "bg-slate-100 text-slate-600 ring-slate-200",
+  3: "bg-orange-50 text-orange-700 ring-orange-200",
+};
 
 export default function HomePage() {
   const router = useRouter();
@@ -53,97 +31,102 @@ export default function HomePage() {
   const role = useAuthStore((state) => state.role);
   const { status: referralStatus, isLoading: isReferralLoading } = useReferral();
 
+
   return (
     <AppShell>
-      <div className="space-y-4">
-        <motion.header
-          className="px-0.5"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <p className="mb-2 inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-            Live games
-          </p>
-          <h1 className="text-2xl font-black tracking-tight">
-            Welcome back, {user?.name?.split(" ")[0] ?? "Player"}
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-400">Choose a game to start playing.</p>
-        </motion.header>
+      <div className="space-y-5">
 
-        <section className="grid grid-cols-2 gap-2.5">
-          {GAME_CARDS.map((game, index) => (
-            <GameHighlightCard
-              key={game.href}
-              title={game.title}
-              subtitle={game.subtitle}
-              description={game.description}
-              badge={game.badge}
-              icon={game.icon}
-              accentClass={game.accentClass}
-              borderClass={game.borderClass}
-              gradientClass={game.gradientClass}
-              glowClass={game.glowClass}
-              iconClass={game.iconClass}
-              compact
-              delay={0.08 + index * 0.08}
-              onClick={() => router.push(game.href)}
-            />
-          ))}
+      <TelegramCommunityCard />
+        <section>
+          <div className="mb-3 flex items-end justify-between px-0.5">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">All games</h2>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Tap a card to start playing</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {GAME_CATALOG.map((game, index) => (
+              <GameCard
+                key={game.id}
+                game={game}
+                delay={0.05 + index * 0.05}
+                onClick={game.href ? () => router.push(game.href!) : undefined}
+              />
+            ))}
+          </div>
         </section>
 
         {role !== "admin" ? (
           <ReferralCard status={referralStatus} isLoading={isReferralLoading} detailsHref={routes.profileReferral} />
         ) : null}
 
-        <TelegramCommunityCard />
 
-        <div className="glass-card rounded-xl p-3">
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <section className="glass-card rounded-2xl p-3.5">
+          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">Your snapshot</h2>
+          <div className="grid grid-cols-3 gap-2">
             {[
-              { icon: Flame, label: "Hot rounds", value: "28" },
-              { icon: Trophy, label: "Win rate", value: "62%" },
-              { icon: ShieldCheck, label: "KYC", value: user?.kycStatus ?? "verified" },
+              { icon: Flame, label: "Hot rounds", value: "28", tone: "text-orange-500" },
+              { icon: Trophy, label: "Win rate", value: "62%", tone: "text-amber-500" },
+              { icon: ShieldCheck, label: "KYC", value: user?.kycStatus ?? "verified", tone: "text-emerald-600" },
             ].map((stat) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={stat.label}
-                  className="min-w-[5.5rem] flex-1 rounded-xl border border-white/10 bg-white/[0.04] p-2.5"
+                  className="rounded-xl border border-slate-200/90 bg-white p-2.5 dark:border-white/10 dark:bg-white/[0.04]"
                 >
-                  <Icon className="mb-2 text-emerald-300" size={16} />
-                  <p className="text-lg font-black capitalize">{stat.value}</p>
-                  <p className="text-[10px] text-slate-400">{stat.label}</p>
+                  <div className={clsx("mb-2 inline-flex rounded-lg bg-slate-50 p-1.5 dark:bg-white/5", stat.tone)}>
+                    <Icon size={14} aria-hidden />
+                  </div>
+                  <p className="text-base font-black capitalize leading-none text-slate-950 dark:text-white">
+                    {stat.value}
+                  </p>
+                  <p className="mt-1.5 text-[10px] leading-tight text-slate-500 dark:text-slate-400">{stat.label}</p>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div className="glass-card rounded-xl p-3">
-          <div className="mb-2 flex items-center gap-1">
-            <Sparkles className="text-violet-300" size={16} />
-            <h2 className="text-sm font-bold">Top Payouts</h2>
+        <section className="glass-card rounded-2xl p-3.5">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
+              <Sparkles size={14} aria-hidden />
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Top payouts</h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Recent big wins</p>
+            </div>
           </div>
 
           <div className="space-y-2">
             {MOCK_LEADERBOARD.map((entry) => (
               <div
                 key={entry.rank}
-                className="flex items-center justify-between rounded-lg bg-white/[0.04] p-2"
+                className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 dark:border-transparent dark:bg-white/[0.04]"
               >
-                <div>
-                  <p className="text-xs font-semibold">
-                    #{entry.rank} {entry.player}
-                  </p>
-                  <p className="text-[10px] capitalize text-slate-400">
+                <span
+                  className={clsx(
+                    "grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-black ring-1",
+                    rankStyles[entry.rank] ?? "bg-white text-slate-500 ring-slate-200",
+                  )}
+                >
+                  {entry.rank}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-slate-950 dark:text-white">{entry.player}</p>
+                  <p className="truncate text-[10px] capitalize text-slate-500 dark:text-slate-400">
                     {entry.color} · {formatCurrency(entry.amount)}
                   </p>
                 </div>
-                <p className="text-sm font-black text-emerald-300">{formatCurrency(entry.payout)}</p>
+                <p className="shrink-0 text-sm font-black text-emerald-600 dark:text-emerald-300">
+                  {formatCurrency(entry.payout)}
+                </p>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       </div>
     </AppShell>
   );

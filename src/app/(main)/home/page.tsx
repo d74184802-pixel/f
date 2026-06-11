@@ -46,11 +46,10 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            {GAME_CATALOG.map((game, index) => (
+            {GAME_CATALOG.map((game) => (
               <GameCard
                 key={game.id}
                 game={game}
-                delay={0.05 + index * 0.05}
                 onClick={game.href ? () => router.push(game.href!) : undefined}
               />
             ))}

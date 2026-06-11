@@ -1,43 +1,46 @@
 "use client";
 
 import clsx from "clsx";
-import { motion } from "framer-motion";
 import { Clock3, Flame, Play, Star, TrendingUp } from "lucide-react";
 import toast from "react-hot-toast";
 import type { GameBadge, GameDefinition } from "@/src/config/games";
+import { GAME_ART_THEMES } from "@/src/config/gameArtThemes";
 import { GameCardArt } from "@/src/components/home/GameCardArt";
 
 const badgeConfig: Record<
   GameBadge,
-  { label: string; className: string; icon: typeof Flame }
+  { label: string; style: React.CSSProperties; className: string; icon: typeof Flame }
 > = {
   hot: {
     label: "Hot",
-    className: "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-[0_2px_10px_rgba(249,115,22,0.35)]",
+    style: { background: "linear-gradient(to right, #f97316, #f43f5e)" },
+    className: "text-white",
     icon: Flame,
   },
   popular: {
     label: "Popular",
-    className: "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-[0_2px_10px_rgba(124,58,237,0.3)]",
+    style: { background: "linear-gradient(to right, #7c3aed, #4f46e5)" },
+    className: "text-white",
     icon: TrendingUp,
   },
   trending: {
     label: "Trending",
-    className: "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-[0_2px_10px_rgba(245,158,11,0.35)]",
+    style: { background: "linear-gradient(to right, #f59e0b, #f97316)" },
+    className: "text-white",
     icon: Star,
   },
 };
 
 interface GameCardProps {
   game: GameDefinition;
-  delay?: number;
   onClick?: () => void;
 }
 
-export function GameCard({ game, delay = 0, onClick }: GameCardProps) {
+export function GameCard({ game, onClick }: GameCardProps) {
   const isAvailable = Boolean(game.href);
   const badge = badgeConfig[game.badge];
   const BadgeIcon = badge.icon;
+  const artTheme = GAME_ART_THEMES[game.art];
 
   function handleClick() {
     if (!isAvailable) {
@@ -49,52 +52,56 @@ export function GameCard({ game, delay = 0, onClick }: GameCardProps) {
   }
 
   return (
-    <motion.button
+    <button
       type="button"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       onClick={handleClick}
-      aria-label={
-        isAvailable ? `Play ${game.title}` : `${game.title} — coming soon`
-      }
+      aria-label={isAvailable ? `Play ${game.title}` : `${game.title} — coming soon`}
       className={clsx(
-        "group relative flex w-full flex-col overflow-hidden rounded-[1.15rem] bg-white text-left shadow-[0_4px_20px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/90 transition-[box-shadow,ring-color,transform] duration-300 active:scale-[0.98]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2",
-        isAvailable
-          ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] hover:ring-slate-300"
-          : "cursor-pointer",
+        "group flex w-full flex-col overflow-hidden rounded-[1.15rem] bg-white text-left shadow-[0_4px_20px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/90",
+        "transition-shadow duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2",
+        isAvailable ? "cursor-pointer hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] hover:ring-slate-300" : "cursor-pointer",
       )}
     >
-      <div className="relative isolate h-40 min-h-40 overflow-hidden bg-slate-900">
+      <div
+        className="relative h-40 w-full shrink-0 overflow-hidden"
+        style={{
+          backgroundColor: artTheme.background,
+          backgroundImage: artTheme.backgroundImage,
+        }}
+      >
         <GameCardArt variant={game.art} dimmed={!isAvailable} />
-
-        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/50 via-black/5 to-transparent" />
 
         <span
           className={clsx(
-            "absolute left-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide",
+            "absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide",
             badge.className,
           )}
+          style={badge.style}
         >
           <BadgeIcon size={10} strokeWidth={2.5} aria-hidden />
           {badge.label}
         </span>
 
         {!isAvailable ? (
-          <span className="absolute right-2.5 top-2.5 z-20 rounded-full border border-white/20 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span
+            className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
+            style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
+          >
             Soon
           </span>
         ) : null}
 
         {game.duration ? (
-          <span className="absolute left-1/2 top-[40%] z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] font-semibold text-white">
+          <span
+            className="absolute left-1/2 top-[40%] z-10 inline-flex -translate-x-1/2 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold text-white"
+            style={{ backgroundColor: "rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.15)" }}
+          >
             <Clock3 size={10} strokeWidth={2.5} aria-hidden />
             {game.duration}
           </span>
         ) : null}
 
-        <p className="absolute inset-x-0 bottom-2.5 z-20 text-center text-[1.05rem] font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
+        <p className="absolute inset-x-0 bottom-2.5 z-10 text-center text-[1.05rem] font-black tracking-tight text-white">
           {game.overlayTitle ?? game.title}
         </p>
       </div>
@@ -107,16 +114,12 @@ export function GameCard({ game, delay = 0, onClick }: GameCardProps) {
 
         <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-slate-500">
-            <span className="relative flex h-2 w-2 shrink-0">
-              {game.live && isAvailable ? (
-                <>
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </>
-              ) : (
-                <span className="inline-flex h-2 w-2 rounded-full bg-slate-300" />
+            <span
+              className={clsx(
+                "inline-flex h-2 w-2 shrink-0 rounded-full",
+                game.live && isAvailable ? "bg-emerald-500" : "bg-slate-300",
               )}
-            </span>
+            />
             <span className="truncate">{game.live && isAvailable ? "Live now" : "Coming soon"}</span>
           </span>
 
@@ -133,6 +136,6 @@ export function GameCard({ game, delay = 0, onClick }: GameCardProps) {
           </span>
         </div>
       </div>
-    </motion.button>
+    </button>
   );
 }

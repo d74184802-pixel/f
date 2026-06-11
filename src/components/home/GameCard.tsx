@@ -51,33 +51,29 @@ export function GameCard({ game, delay = 0, onClick }: GameCardProps) {
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ delay, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={isAvailable ? { y: -2 } : undefined}
-      whileTap={{ scale: 0.98 }}
       onClick={handleClick}
       aria-label={
         isAvailable ? `Play ${game.title}` : `${game.title} — coming soon`
       }
       className={clsx(
-        "group relative flex w-full flex-col overflow-hidden rounded-[1.15rem] bg-white text-left shadow-[0_4px_20px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/90 transition-[box-shadow,ring-color] duration-300",
+        "group relative flex w-full flex-col overflow-hidden rounded-[1.15rem] bg-white text-left shadow-[0_4px_20px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/90 transition-[box-shadow,ring-color,transform] duration-300 active:scale-[0.98]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2",
         isAvailable
-          ? "cursor-pointer hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] hover:ring-slate-300"
+          ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] hover:ring-slate-300"
           : "cursor-pointer",
       )}
     >
-      <div className="relative h-[10rem] overflow-hidden">
-        <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]">
-          <GameCardArt variant={game.art} dimmed={!isAvailable} />
-        </div>
+      <div className="relative isolate h-40 min-h-40 overflow-hidden bg-slate-900">
+        <GameCardArt variant={game.art} dimmed={!isAvailable} />
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-black/5 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/50 via-black/5 to-transparent" />
 
         <span
           className={clsx(
-            "absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide backdrop-blur-sm",
+            "absolute left-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide",
             badge.className,
           )}
         >
@@ -86,19 +82,19 @@ export function GameCard({ game, delay = 0, onClick }: GameCardProps) {
         </span>
 
         {!isAvailable ? (
-          <span className="absolute right-2.5 top-2.5 rounded-full border border-white/20 bg-black/40 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+          <span className="absolute right-2.5 top-2.5 z-20 rounded-full border border-white/20 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white">
             Soon
           </span>
         ) : null}
 
         {game.duration ? (
-          <span className="absolute left-1/2 top-[40%] inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/30 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
+          <span className="absolute left-1/2 top-[40%] z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] font-semibold text-white">
             <Clock3 size={10} strokeWidth={2.5} aria-hidden />
             {game.duration}
           </span>
         ) : null}
 
-        <p className="absolute inset-x-0 bottom-2.5 text-center text-[1.05rem] font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
+        <p className="absolute inset-x-0 bottom-2.5 z-20 text-center text-[1.05rem] font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
           {game.overlayTitle ?? game.title}
         </p>
       </div>

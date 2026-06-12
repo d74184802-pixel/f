@@ -12,4 +12,10 @@ export interface InstantPlayResponse {
   fee: number;
   netChange: number;
   balance: number;
+  /** Bomb multi-round play (start / pick / cashout) */
+  roundId?: string;
+  status?: "active" | "loss" | "won";
+  picks?: number[];
+  mines?: number[];
+  multiplier?: number;
 }

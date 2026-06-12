@@ -92,7 +92,7 @@ export function PlinkoStage({ isPlaying, result }: PlinkoStageProps) {
     };
   }, [dropAnimKey, isPlaying, pegs, result]);
 
-  const ballVars: CSSProperties = { "--plinko-end-x": endX };
+  const ballVars = { "--plinko-end-x": endX } as CSSProperties;
 
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-[clamp(0.25rem,1dvh,0.5rem)]">

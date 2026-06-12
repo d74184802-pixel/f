@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { Eye, EyeOff } from "lucide-react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  label: string;
+  label?: string;
   error?: string;
   helperText?: string;
   leftIcon?: ReactNode;
@@ -14,12 +14,12 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, helperText, leftIcon, className, id, type, ...props }, ref) => {
     const [showPassword, setShowPassword] = useState(false);
-    const inputId = id ?? props.name ?? label.toLowerCase().replaceAll(" ", "-");
+    const inputId = id ?? props.name ?? label?.toLowerCase().replaceAll(" ", "-") ?? "input-field";
     const isPasswordField = type === "password";
 
     return (
       <label className="block" htmlFor={inputId}>
-        <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span>
+        {label ? <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span> : null}
         <span className="relative block">
           {leftIcon ? <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">{leftIcon}</span> : null}
           <input
@@ -48,7 +48,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             </button>
           ) : null}
         </span>
-        {error ? <span className="mt-2 block text-sm text-red-300">{error}</span> : null}
+        {error ? <span className="mt-2 block text-sm text-red-600 dark:text-red-300">{error}</span> : null}
         {!error && helperText ? <span className="mt-2 block text-sm text-slate-500 dark:text-slate-400">{helperText}</span> : null}
       </label>
     );

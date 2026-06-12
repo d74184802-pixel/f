@@ -81,7 +81,7 @@ function NotificationRow({
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-start justify-between gap-2">
-            <span className="text-sm font-black">{item.title}</span>
+            <span className="text-sm font-black text-slate-950 dark:text-white">{item.title}</span>
             <span className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">{formatWhen(item.createdAt)}</span>
           </span>
           <span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-400">{item.body}</span>

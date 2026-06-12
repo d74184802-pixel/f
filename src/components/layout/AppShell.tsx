@@ -9,6 +9,7 @@ import { routes } from "@/src/config/routes";
 import { useRequireAuth, useSessionSync, useTransferAccess } from "@/src/hooks/useAuth";
 
 const IMMERSIVE_PATHS = new Set<string>([routes.aviator]);
+const FIT_VIEWPORT_PATHS = new Set<string>([routes.plinko, routes.bomb]);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -20,6 +21,7 @@ export function AppShell({ children }: AppShellProps) {
   useTransferAccess();
   const pathname = usePathname();
   const immersive = IMMERSIVE_PATHS.has(pathname);
+  const fitViewport = FIT_VIEWPORT_PATHS.has(pathname);
 
   return (
     <div className="h-dvh bg-slate-100 text-slate-950 transition-colors dark:bg-slate-950 dark:text-white">
@@ -31,7 +33,9 @@ export function AppShell({ children }: AppShellProps) {
             "flex w-full min-w-0 flex-1 flex-col overflow-x-hidden",
             immersive
               ? "min-h-0 overflow-hidden px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-0"
-              : "overflow-y-auto px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3",
+              : fitViewport
+                ? "min-h-0 overflow-hidden px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[clamp(0.5rem,1.5dvh,0.75rem)]"
+                : "min-h-0 overflow-y-auto px-3 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pt-3",
           )}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

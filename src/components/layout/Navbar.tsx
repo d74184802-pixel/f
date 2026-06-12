@@ -35,7 +35,7 @@ export function Navbar() {
               href={routes.wallet}
               className="flex min-h-10 items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 text-sm font-semibold text-slate-950 dark:border-white/10 dark:bg-white/10 dark:text-white"
             >
-              <Wallet size={16} className="text-emerald-300" />
+              <Wallet size={16} className="text-emerald-600 dark:text-emerald-300" />
               <CountUp key={balance} end={balance} duration={0.35} prefix="₹" separator="," />
             </Link>
             <button

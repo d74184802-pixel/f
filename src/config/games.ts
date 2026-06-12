@@ -46,7 +46,8 @@ export const GAME_CATALOG: GameDefinition[] = [
     badge: "trending",
     duration: "Instant",
     art: "bomb",
-    live: false,
+    href: routes.bomb,
+    live: true,
   },
   {
     id: "dice",
@@ -56,7 +57,8 @@ export const GAME_CATALOG: GameDefinition[] = [
     badge: "popular",
     duration: "Instant",
     art: "dice",
-    live: false,
+    href: routes.dice,
+    live: true,
   },
   {
     id: "plinko",
@@ -65,7 +67,8 @@ export const GAME_CATALOG: GameDefinition[] = [
     tagline: "Drop the ball, chase big hits",
     badge: "trending",
     art: "plinko",
-    live: false,
+    href: routes.plinko,
+    live: true,
   },
   {
     id: "lucky-wheel",
@@ -75,6 +78,7 @@ export const GAME_CATALOG: GameDefinition[] = [
     badge: "popular",
     duration: "Instant",
     art: "wheel",
-    live: false,
+    href: routes.wheel,
+    live: true,
   },
 ];

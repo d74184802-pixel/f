@@ -40,13 +40,13 @@ function AviatorBetRow({ bet }: { bet: AviatorBet }) {
   const label = displayStatus(bet.status);
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-red-500/15 bg-red-500/[0.06] p-2.5">
+    <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 dark:border-red-500/15 dark:bg-red-500/[0.06]">
       <div className="flex items-center gap-2.5">
         <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-red-500 to-red-700 text-xs font-black text-white">
           P{bet.slot}
         </span>
         <div>
-          <p className="text-xs font-semibold">{bet.roundId}</p>
+          <p className="text-xs font-semibold text-slate-950 dark:text-white">{bet.roundId}</p>
           <p className="text-[10px] text-slate-400">
             Stake {formatCurrency(bet.amount)}
             {bet.autoCashOut ? ` · Auto ${formatMultiplier(bet.autoCashOut)}` : ""}
@@ -58,16 +58,20 @@ function AviatorBetRow({ bet }: { bet: AviatorBet }) {
       <div className="text-right">
         {bet.status === "cashed_out" && bet.cashOutMultiplier ? (
           <>
-            <p className="text-sm font-black text-emerald-300">{formatCurrency(bet.payout ?? 0)}</p>
-            <p className="text-[10px] text-emerald-300/80">@ {formatMultiplier(bet.cashOutMultiplier)}</p>
+            <p className="text-sm font-black text-emerald-700 dark:text-emerald-300">{formatCurrency(bet.payout ?? 0)}</p>
+            <p className="text-[10px] text-emerald-600 dark:text-emerald-300/80">@ {formatMultiplier(bet.cashOutMultiplier)}</p>
           </>
         ) : (
-          <p className="text-sm font-black">{formatCurrency(bet.amount)}</p>
+          <p className="text-sm font-black text-slate-950 dark:text-white">{formatCurrency(bet.amount)}</p>
         )}
         <p
           className={clsx(
             "text-[10px] capitalize",
-            label === "won" ? "text-emerald-300" : label === "lost" ? "text-red-300" : "text-slate-400",
+            label === "won"
+              ? "text-emerald-700 dark:text-emerald-300"
+              : label === "lost"
+                ? "text-red-700 dark:text-red-300"
+                : "text-slate-500 dark:text-slate-400",
           )}
         >
           {label}
@@ -125,7 +129,7 @@ export function AviatorHistoryPanel() {
   return (
     <div className="flex flex-col gap-3">
       <div className="glass-card rounded-xl p-3">
-        <h2 className="mb-1 text-base font-bold">Aviator bets</h2>
+        <h2 className="mb-1 text-base font-bold text-slate-950 dark:text-white">Aviator bets</h2>
         <p className="mb-3 text-[10px] text-slate-400">Crash game only — separate from color bets.</p>
 
         <label className="mb-3 block text-xs text-slate-400">
@@ -136,7 +140,7 @@ export function AviatorHistoryPanel() {
               setPage(1);
               setStatus(e.target.value as AviatorHistoryStatusFilter);
             }}
-            className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 text-sm font-semibold text-white outline-none"
+            className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-950 outline-none dark:border-white/10 dark:bg-slate-950/60 dark:text-white"
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.label} value={option.value}>
@@ -147,7 +151,7 @@ export function AviatorHistoryPanel() {
         </label>
 
         {unavailable ? (
-          <p className="rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-xs text-violet-200">
+          <p className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-800 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-200">
             Aviator API is not live on this server yet. Enable it with{" "}
             <code className="rounded bg-black/30 px-1">npx prisma db push</code> on the backend.
           </p>
@@ -159,7 +163,7 @@ export function AviatorHistoryPanel() {
           </div>
         ) : null}
 
-        {error ? <p className="text-xs text-red-300">{error}</p> : null}
+        {error ? <p className="text-xs text-red-600 dark:text-red-300">{error}</p> : null}
 
         {!isLoading && !error && !unavailable ? (
           <div className="space-y-2">

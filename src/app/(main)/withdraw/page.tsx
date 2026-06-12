@@ -162,7 +162,7 @@ function WithdrawUserForm() {
         }}
       />
       <div>
-        <h1 className="text-3xl font-black">Withdraw</h1>
+        <h1 className="text-3xl font-black text-slate-950 dark:text-white">Withdraw</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           Enter your UPI ID to request a withdrawal. Bank details are optional.
         </p>
@@ -288,7 +288,7 @@ function WithdrawAgentView() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-3xl font-black">Payouts</h1>
+        <h1 className="text-3xl font-black text-slate-950 dark:text-white">Payouts</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Pending, approved, and rejected withdrawal requests.</p>
       </div>
       <WithdrawAgentPanel />

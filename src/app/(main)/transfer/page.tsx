@@ -91,14 +91,14 @@ export default function TransferPage() {
     <AppShell>
       <div className="space-y-3">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-emerald-300">
+          <div className="mb-1 flex items-center gap-2 text-emerald-600 dark:text-emerald-300">
             <ArrowLeftRight size={18} />
             <span className="text-xs font-semibold uppercase tracking-wide">
               Recharge Requests
             </span>
           </div>
-          <h1 className="text-2xl font-black">{pageTitle}</h1>
-          <p className="mt-1 text-xs text-slate-400">{pageSubtitle}</p>
+          <h1 className="text-2xl font-black text-slate-950 dark:text-white">{pageTitle}</h1>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{pageSubtitle}</p>
         </div>
 
         {showTransferTab && showAgentTab ? (

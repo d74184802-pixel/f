@@ -24,8 +24,8 @@ export default function HistoryPage() {
     <AppShell>
       <div className="space-y-3">
         <div>
-          <h1 className="text-2xl font-black">History</h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <h1 className="text-2xl font-black text-slate-950 dark:text-white">History</h1>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Color game and Aviator are tracked separately.
           </p>
         </div>

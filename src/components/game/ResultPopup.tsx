@@ -55,7 +55,7 @@ export function ResultPopup({ result, outcome, onDone }: ResultPopupProps) {
               <span className="text-4xl font-black">{result.number}</span>
             </div>
             <h2 className="text-3xl font-black">{outcome === "won" ? "You Won" : "Missed It"}</h2>
-            <p className="mt-2 text-sm capitalize text-slate-300">
+            <p className="mt-2 text-sm capitalize text-slate-600 dark:text-slate-300">
               {COLOR_META[displayColor ?? result.color].label} result on round{" "}
               {formatRoundLabel({ roundId: result.roundId })}.
             </p>

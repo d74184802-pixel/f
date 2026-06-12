@@ -21,7 +21,7 @@ export default function ProfileReferralPage() {
             Back
           </Button>
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-black">Referral</h1>
+            <h1 className="truncate text-2xl font-black text-slate-950 dark:text-white">Referral</h1>
             <p className="mt-1 text-sm text-slate-400">Share your code and earn commission when friends play.</p>
           </div>
         </div>
@@ -34,7 +34,7 @@ export default function ProfileReferralPage() {
 
         <section className="glass-card rounded-2xl p-4">
           <div className="mb-4 flex items-center gap-2">
-            <Gift className="text-emerald-300" size={18} />
+            <Gift className="text-emerald-600 dark:text-emerald-300" size={18} />
             <h2 className="text-lg font-black text-slate-950 dark:text-white">How it works</h2>
           </div>
           <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">

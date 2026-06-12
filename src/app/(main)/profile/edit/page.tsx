@@ -100,7 +100,7 @@ export default function ProfileEditPage() {
             Back
           </Button>
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-black">Edit Profile</h1>
+            <h1 className="truncate text-2xl font-black text-slate-950 dark:text-white">Edit Profile</h1>
             <p className="mt-1 text-sm text-slate-400">Update your name or phone number.</p>
           </div>
         </div>

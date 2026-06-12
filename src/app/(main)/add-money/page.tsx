@@ -182,7 +182,7 @@ export default function AddMoneyPage() {
     <AppShell>
       <div className="space-y-4">
         <div>
-          <h1 className="text-3xl font-black">Add Money</h1>
+          <h1 className="text-3xl font-black text-slate-950 dark:text-white">Add Money</h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Pay an agent by UPI and submit your UTR for approval.</p>
         </div>
 

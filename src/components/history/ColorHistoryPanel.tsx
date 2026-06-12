@@ -48,7 +48,7 @@ function ColorBetRow({ bet }: { bet: Bet }) {
   const betDisplayLabel = betDisplayColor ? COLOR_META[betDisplayColor].label : null;
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] p-2">
+    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-white/10 dark:bg-white/[0.04]">
       <div className="flex items-center gap-2">
         <span
           className={clsx(
@@ -61,7 +61,7 @@ function ColorBetRow({ bet }: { bet: Bet }) {
           {bet.number !== null ? bet.number : ""}
         </span>
         <div>
-          <p className="text-xs font-semibold">{formatRoundLabel({ roundId: bet.roundId })}</p>
+          <p className="text-xs font-semibold text-slate-950 dark:text-white">{formatRoundLabel({ roundId: bet.roundId })}</p>
           <p className="text-[10px] text-slate-400">
             {betLabel(bet.color, bet.number)}
             {betDisplayLabel ? ` · ${betDisplayLabel}` : ""}
@@ -75,7 +75,11 @@ function ColorBetRow({ bet }: { bet: Bet }) {
         <p
           className={clsx(
             "text-[10px] capitalize",
-            bet.status === "won" ? "text-emerald-300" : bet.status === "lost" ? "text-red-300" : "text-slate-400",
+            bet.status === "won"
+              ? "text-emerald-700 dark:text-emerald-300"
+              : bet.status === "lost"
+                ? "text-red-700 dark:text-red-300"
+                : "text-slate-500 dark:text-slate-400",
           )}
         >
           {bet.status}
@@ -155,7 +159,7 @@ export function ColorHistoryPanel() {
   return (
     <div className="flex flex-col gap-3">
       <div className="glass-card rounded-xl p-3">
-        <h2 className="mb-1 text-base font-bold">Color bets</h2>
+        <h2 className="mb-1 text-base font-bold text-slate-950 dark:text-white">Color bets</h2>
         <p className="mb-3 text-[10px] text-slate-400">Red / green / violet and number bets only.</p>
 
         <div className="mb-3 grid grid-cols-2 gap-2">
@@ -167,7 +171,7 @@ export function ColorHistoryPanel() {
                 setPage(1);
                 setType(e.target.value as "" | ApiBetType);
               }}
-              className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 text-sm font-semibold text-white outline-none"
+              className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-950 outline-none dark:border-white/10 dark:bg-slate-950/60 dark:text-white"
             >
               {TYPE_OPTIONS.map((option) => (
                 <option key={option.label} value={option.value}>
@@ -184,7 +188,7 @@ export function ColorHistoryPanel() {
                 setPage(1);
                 setStatus(e.target.value as "" | ApiBetStatus);
               }}
-              className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 text-sm font-semibold text-white outline-none"
+              className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-950 outline-none dark:border-white/10 dark:bg-slate-950/60 dark:text-white"
             >
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.label} value={option.value}>
@@ -201,7 +205,7 @@ export function ColorHistoryPanel() {
           </div>
         ) : null}
 
-        {error ? <p className="text-xs text-red-300">{error}</p> : null}
+        {error ? <p className="text-xs text-red-600 dark:text-red-300">{error}</p> : null}
 
         {!isLoading && !error ? (
           <div className="space-y-2">

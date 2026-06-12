@@ -31,8 +31,14 @@ function kindLabel(kind: WalletHistoryKind): string {
   return kind === "add" ? "Add Money" : "Withdrawal";
 }
 
-function kindIcon(kind: WalletHistoryKind) {
-  return kind === "add" ? ArrowDownLeft : ArrowUpRight;
+const kindIconProps = { size: 13, strokeWidth: 2.25, "aria-hidden": true as const };
+
+function HistoryKindIcon({ kind }: { kind: WalletHistoryKind }) {
+  return kind === "add" ? (
+    <ArrowDownLeft {...kindIconProps} />
+  ) : (
+    <ArrowUpRight {...kindIconProps} />
+  );
 }
 
 function formatShortDate(value: string): string {
@@ -45,13 +51,11 @@ function formatShortDate(value: string): string {
 }
 
 function HistoryRow({ entry }: { entry: WalletHistoryEntry }) {
-  const Icon = kindIcon(entry.kind);
-
   return (
     <li className="px-1 py-2.5">
       <div className="flex items-start gap-2.5">
         <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300">
-          <Icon size={13} strokeWidth={2.25} aria-hidden />
+          <HistoryKindIcon kind={entry.kind} />
         </div>
 
         <div className="min-w-0 flex-1">

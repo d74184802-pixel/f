@@ -29,6 +29,7 @@ export default function PlinkoPage() {
         subtitle="Drop the ball for a chance to win up to 5×"
         accentClass="bg-gradient-to-br from-teal-900 to-slate-950"
         fillStage
+        compactBetPanel
         balance={balance}
         amount={amount}
         onAmountChange={setAmount}

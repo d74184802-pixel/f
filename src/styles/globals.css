@@ -230,6 +230,31 @@ textarea {
   animation: plinko-ball-glow 0.75s ease-in-out infinite;
 }
 
+.plinko-board-hd {
+  height: 100%;
+  max-height: min(100%, 52dvh);
+}
+
+@media (max-height: 740px) {
+  .plinko-board-hd {
+    max-height: min(100%, 46dvh);
+  }
+
+  .plinko-stage-grid {
+    gap: 0.2rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .plinko-board-hd {
+    max-height: min(100%, 40dvh);
+  }
+
+  .plinko-bucket-row {
+    padding: 0.12rem;
+  }
+}
+
 .plinko-peg-hit {
   animation: instant-pop-in 0.2s ease-out both;
 }

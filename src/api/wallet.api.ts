@@ -1,4 +1,5 @@
 import { api } from "./axios";
+import type { WithdrawalHistoryRecord } from "@/src/types/walletHistory.types";
 import type {
   CreateWithdrawalPayload,
   TransactionStatus,
@@ -8,6 +9,7 @@ import type {
   WithdrawalPlayRequirements,
   WithdrawalRequest,
 } from "@/src/types/wallet.types";
+import { normalizeWalletRequestStatus } from "@/src/lib/wallet/mapWalletHistory";
 
 export interface WalletTransactionsPagination {
   page: number;
@@ -40,13 +42,17 @@ function normalizeTransactionType(type: string): TransactionType {
 }
 
 function normalizeTransactionStatus(status: string): TransactionStatus {
-  switch (status) {
-    case "pending":
-    case "failed":
-      return status;
-    default:
-      return "completed";
+  const normalized = normalizeWalletRequestStatus(status);
+
+  if (normalized === "PENDING") {
+    return "pending";
   }
+
+  if (normalized === "REJECTED" || normalized === "EXPIRED") {
+    return "failed";
+  }
+
+  return "completed";
 }
 
 function normalizeTransaction(raw: RawWalletTransaction): WalletTransaction {
@@ -60,6 +66,15 @@ function normalizeTransaction(raw: RawWalletTransaction): WalletTransaction {
     reference: raw.reference,
   };
 }
+
+export const getWithdrawalHistoryApi = async (): Promise<WithdrawalHistoryRecord[]> => {
+  const response = await api.get<WithdrawalHistoryRecord[]>("/api/wallet/withdrawal-history");
+
+  return response.data.map((record) => ({
+    ...record,
+    status: normalizeWalletRequestStatus(record.status),
+  }));
+};
 
 export const getWalletTransactionsApi = async (params?: {
   page?: number;

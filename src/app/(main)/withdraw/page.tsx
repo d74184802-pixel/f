@@ -163,27 +163,27 @@ function WithdrawUserForm() {
       />
       <div>
         <h1 className="text-3xl font-black">Withdraw</h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           Enter your UPI ID to request a withdrawal. Bank details are optional.
         </p>
       </div>
       <form onSubmit={submit} className="glass-card space-y-5 rounded-2xl p-4">
-        <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/10 p-4">
-          <p className="text-sm text-slate-300">Available balance</p>
-          <p className="mt-1 text-2xl font-black">₹{balance.toLocaleString("en-IN")}</p>
+        <div className="rounded-2xl border border-emerald-300/30 bg-emerald-50 p-4 dark:border-emerald-300/20 dark:bg-emerald-300/10">
+          <p className="text-sm text-slate-600 dark:text-slate-300">Available balance</p>
+          <p className="mt-1 text-2xl font-black text-slate-950 dark:text-white">₹{balance.toLocaleString("en-IN")}</p>
         </div>
 
         {withdrawalRequirements && !withdrawalRequirements.isEligible ? (
-          <div className="rounded-2xl border border-amber-400/25 bg-amber-400/10 p-4">
+          <div className="rounded-2xl border border-amber-400/30 bg-amber-50 p-4 dark:border-amber-400/25 dark:bg-amber-400/10">
             <div className="flex items-start gap-2">
-              <Lock className="mt-0.5 shrink-0 text-amber-500" size={18} />
+              <Lock className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-500" size={18} />
               <div>
-                <p className="font-semibold text-amber-100">Withdrawal locked</p>
-                <p className="mt-1 text-sm leading-6 text-amber-100/80">
+                <p className="font-semibold text-amber-900 dark:text-amber-100">Withdrawal locked</p>
+                <p className="mt-1 text-sm leading-6 text-amber-800 dark:text-amber-100/80">
                   Play at least {formatCurrency(withdrawalRequirements.minPlayAmount)} before withdrawing. You have played{" "}
                   {formatCurrency(withdrawalRequirements.totalPlayed)} so far.
                 </p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-amber-950/40">
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-amber-200 dark:bg-amber-950/40">
                   <div
                     className="h-full rounded-full bg-amber-400 transition-all"
                     style={{
@@ -199,7 +199,7 @@ function WithdrawUserForm() {
         <div className="space-y-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Required</p>
 
-          <label className="block text-sm font-medium text-slate-300">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Select Withdrawal Agent
             {isLoadingAgents ? (
               <div className="mt-2 flex justify-center py-3">
@@ -208,7 +208,7 @@ function WithdrawUserForm() {
             ) : (
               <select
                 {...register("withdrawalAgentId")}
-                className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 text-sm text-white outline-none"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-950 outline-none dark:border-white/10 dark:bg-slate-950/60 dark:text-white"
               >
                 <option value="">Choose an agent</option>
                 {withdrawAgents.map((agent) => (
@@ -219,7 +219,7 @@ function WithdrawUserForm() {
               </select>
             )}
             {errors.withdrawalAgentId?.message ? (
-              <p className="mt-1 text-xs text-red-300">{errors.withdrawalAgentId.message}</p>
+              <p className="mt-1 text-xs text-red-600 dark:text-red-300">{errors.withdrawalAgentId.message}</p>
             ) : null}
           </label>
 
@@ -241,7 +241,7 @@ function WithdrawUserForm() {
           />
         </div>
 
-        <div className="space-y-4 border-t border-white/10 pt-4">
+        <div className="space-y-4 border-t border-slate-200 pt-4 dark:border-white/10">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Optional bank details</p>
             <p className="mt-1 text-xs text-slate-500">Add these only if you want the agent to pay via bank transfer.</p>
@@ -288,8 +288,8 @@ function WithdrawAgentView() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-3xl font-black">Withdrawal requests</h1>
-        <p className="mt-2 text-sm text-slate-400">Review and process assigned withdrawal requests.</p>
+        <h1 className="text-3xl font-black">Payouts</h1>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Pending, approved, and rejected withdrawal requests.</p>
       </div>
       <WithdrawAgentPanel />
     </div>
@@ -303,12 +303,7 @@ export default function WithdrawPage() {
   if (role === "withdraw_agent") {
     return (
       <AppShell>
-        <div className="space-y-8">
-          <WithdrawAgentView />
-          <section className="border-t border-white/10 pt-8">
-            <WithdrawUserForm />
-          </section>
-        </div>
+        <WithdrawAgentView />
       </AppShell>
     );
   }

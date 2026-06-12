@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Trophy,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 import clsx from "clsx";
 
@@ -16,31 +12,25 @@ import type { WalletTransaction } from "@/src/types/wallet.types";
 interface TransactionListProps {
   transactions: WalletTransaction[];
   isLoading?: boolean;
+  title?: string;
+  emptyMessage?: string;
 }
 
 function iconFor(type: WalletTransaction["type"]) {
-  if (
-    type === "deposit" ||
-    type === "win" ||
-    type === "bonus"
-  ) {
-    return type === "win"
-      ? Trophy
-      : ArrowDownLeft;
-  }
-
-  return ArrowUpRight;
+  return type === "deposit" ? ArrowDownLeft : ArrowUpRight;
 }
 
 export function TransactionList({
   transactions,
   isLoading = false,
+  title = "Transactions",
+  emptyMessage = "No transactions yet.",
 }: TransactionListProps) {
   return (
     <div className="glass-card rounded-lg p-3">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-bold">
-          Transactions
+          {title}
         </h2>
 
         <span className="text-[10px] font-semibold text-slate-400">
@@ -53,7 +43,7 @@ export function TransactionList({
           <Loader />
         </div>
       ) : transactions.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-400">No transactions yet.</p>
+        <p className="py-6 text-center text-sm text-slate-400">{emptyMessage}</p>
       ) : (
       <div className="space-y-2">
         {transactions.map((transaction) => {

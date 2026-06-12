@@ -1,18 +1,98 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { Loader } from "@/src/components/common/Loader";
 import { Modal } from "@/src/components/common/Modal";
+import { useAuthStore } from "@/src/store/useAuthStore";
 import { useWalletStore } from "@/src/store/useWalletStore";
 import { formatCurrency } from "@/src/utils/formatCurrency";
-import type { WithdrawalRequest } from "@/src/types/wallet.types";
+import type { WithdrawalRequest, WithdrawalRequestStatus } from "@/src/types/wallet.types";
+
+type AgentTab = "PENDING" | "APPROVED" | "REJECTED";
+
+const TABS: { id: AgentTab; label: string }[] = [
+  { id: "PENDING", label: "Pending" },
+  { id: "APPROVED", label: "Approved" },
+  { id: "REJECTED", label: "Rejected" },
+];
+
+function statusBadgeClass(status: WithdrawalRequestStatus): string {
+  switch (status) {
+    case "APPROVED":
+      return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-200";
+    case "REJECTED":
+      return "bg-red-500/15 text-red-700 dark:text-red-200";
+    default:
+      return "bg-amber-500/15 text-amber-700 dark:text-amber-200";
+  }
+}
 
 function formatBankDetails(request: WithdrawalRequest): string {
-  return `${request.accountHolderName} · ${request.accountNumber} · ${request.ifscCode} · ${request.bankName}`;
+  const parts = [request.accountHolderName, request.accountNumber, request.ifscCode, request.bankName].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : "—";
+}
+
+function RequestCard({
+  request,
+  isBusy,
+  onApprove,
+  onReject,
+}: {
+  request: WithdrawalRequest;
+  isBusy?: boolean;
+  onApprove?: () => void;
+  onReject?: () => void;
+}) {
+  const isPending = request.status === "PENDING";
+
+  return (
+    <div className="glass-card space-y-3 rounded-2xl p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-bold text-slate-950 dark:text-white">{request.user.name}</p>
+          {request.user.phone ? <p className="text-xs text-slate-500 dark:text-slate-400">{request.user.phone}</p> : null}
+          <p className="mt-1 text-xl font-black text-emerald-700 dark:text-emerald-300">{formatCurrency(request.amount)}</p>
+        </div>
+        <span className={clsx("rounded-full px-2 py-0.5 text-[10px] font-bold uppercase", statusBadgeClass(request.status))}>
+          {request.status}
+        </span>
+      </div>
+
+      <div className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+        <p>
+          <span className="font-medium text-slate-500 dark:text-slate-400">UPI:</span> {request.upiId}
+        </p>
+        <p>
+          <span className="font-medium text-slate-500 dark:text-slate-400">Bank:</span> {formatBankDetails(request)}
+        </p>
+        <p>
+          <span className="font-medium text-slate-500 dark:text-slate-400">Requested:</span>{" "}
+          {new Date(request.createdAt).toLocaleString()}
+        </p>
+        {request.status === "REJECTED" && request.rejectionReason ? (
+          <p>
+            <span className="font-medium text-slate-500 dark:text-slate-400">Reason:</span> {request.rejectionReason}
+          </p>
+        ) : null}
+      </div>
+
+      {isPending && onApprove && onReject ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" size="sm" className="w-full" disabled={isBusy} onClick={onApprove}>
+            Approve
+          </Button>
+          <Button type="button" variant="secondary" size="sm" className="w-full" disabled={isBusy} onClick={onReject}>
+            Reject
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export function WithdrawAgentPanel() {
@@ -23,22 +103,46 @@ export function WithdrawAgentPanel() {
   const approveAgentRequest = useWalletStore((state) => state.approveAgentRequest);
   const rejectAgentRequest = useWalletStore((state) => state.rejectAgentRequest);
 
+  const [tab, setTab] = useState<AgentTab>("PENDING");
   const [approveTarget, setApproveTarget] = useState<WithdrawalRequest | null>(null);
   const [rejectTarget, setRejectTarget] = useState<WithdrawalRequest | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [pendingAction, setPendingAction] = useState<"approve" | "reject" | null>(null);
 
-  const loadRequests = useCallback(async () => {
-    try {
-      await fetchAgentRequests();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to load withdrawal requests");
-    }
-  }, [fetchAgentRequests]);
+  const loadRequests = useCallback(
+    async (options?: { notify?: boolean }) => {
+      try {
+        await fetchAgentRequests();
+        await useAuthStore.getState().refreshUser();
+        if (options?.notify) {
+          toast.success("Requests refreshed");
+        }
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to load withdrawal requests");
+      }
+    },
+    [fetchAgentRequests],
+  );
 
   useEffect(() => {
     void loadRequests();
   }, [loadRequests]);
+
+  const isInitialLoad = isLoadingAgentRequests && agentRequests.length === 0;
+
+  const counts = useMemo(
+    () => ({
+      PENDING: agentRequests.filter((r) => r.status === "PENDING").length,
+      APPROVED: agentRequests.filter((r) => r.status === "APPROVED").length,
+      REJECTED: agentRequests.filter((r) => r.status === "REJECTED").length,
+    }),
+    [agentRequests],
+  );
+
+  const filteredRequests = useMemo(
+    () => agentRequests.filter((request) => request.status === tab),
+    [agentRequests, tab],
+  );
 
   const confirmApprove = async (): Promise<void> => {
     if (!approveTarget) {
@@ -50,6 +154,7 @@ export function WithdrawAgentPanel() {
       await approveAgentRequest(approveTarget.id);
       toast.success("Withdrawal approved");
       setApproveTarget(null);
+      setTab("APPROVED");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to approve withdrawal");
     } finally {
@@ -74,6 +179,7 @@ export function WithdrawAgentPanel() {
       toast.success("Withdrawal rejected");
       setRejectTarget(null);
       setRejectReason("");
+      setTab("REJECTED");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to reject withdrawal");
     } finally {
@@ -81,78 +187,76 @@ export function WithdrawAgentPanel() {
     }
   };
 
-  const pendingRequests = agentRequests.filter((request) => request.status === "PENDING");
-
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-3xl font-black">Withdrawal requests</h1>
-        <p className="mt-2 text-sm text-slate-400">Review assigned payout requests and approve or reject them.</p>
+    <div className="space-y-4">
+      <div className="flex items-stretch gap-2">
+        <div className="flex min-w-0 flex-1 gap-2">
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={clsx(
+              "flex-1 rounded-xl border px-2 py-2 text-center text-xs font-bold transition",
+              tab === item.id
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-100"
+                : "border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400",
+            )}
+          >
+            {item.label}
+            <span className="mt-0.5 block text-[10px] font-semibold opacity-80">{counts[item.id]}</span>
+          </button>
+        ))}
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="shrink-0 px-3"
+          aria-label="Refresh requests"
+          icon={<RefreshCw size={16} />}
+          isLoading={isLoadingAgentRequests}
+          onClick={() => void loadRequests({ notify: true })}
+        />
       </div>
 
-      {isLoadingAgentRequests ? (
+      {isInitialLoad ? (
         <div className="flex justify-center py-10">
           <Loader />
         </div>
       ) : null}
 
-      {!isLoadingAgentRequests && pendingRequests.length === 0 ? (
-        <p className="glass-card rounded-2xl p-4 text-sm text-slate-400">No pending withdrawal requests.</p>
+      {!isLoadingAgentRequests && filteredRequests.length === 0 ? (
+        <p className="glass-card rounded-2xl p-4 text-sm text-slate-600 dark:text-slate-400">
+          No {tab.toLowerCase()} withdrawal requests.
+        </p>
       ) : null}
 
       <div className="space-y-3">
-        {pendingRequests.map((request) => {
+        {filteredRequests.map((request) => {
           const isBusy = actionRequestId === request.id;
 
           return (
-            <div key={request.id} className="glass-card space-y-3 rounded-2xl p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-bold">{request.user.name}</p>
-                  <p className="mt-1 text-xl font-black">{formatCurrency(request.amount)}</p>
-                </div>
-                <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-200">
-                  {request.status}
-                </span>
-              </div>
-
-              <div className="space-y-1 text-xs text-slate-400">
-                <p>
-                  <span className="text-slate-500">UPI:</span> {request.upiId}
-                </p>
-                <p>
-                  <span className="text-slate-500">Bank:</span> {formatBankDetails(request)}
-                </p>
-                <p>
-                  <span className="text-slate-500">Requested:</span> {new Date(request.createdAt).toLocaleString()}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <Button type="button" size="sm" className="w-full" disabled={isBusy} onClick={() => setApproveTarget(request)}>
-                  Approve
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="w-full"
-                  disabled={isBusy}
-                  onClick={() => {
-                    setRejectTarget(request);
-                    setRejectReason("");
-                  }}
-                >
-                  Reject
-                </Button>
-              </div>
-            </div>
+            <RequestCard
+              key={request.id}
+              request={request}
+              isBusy={isBusy}
+              onApprove={tab === "PENDING" ? () => setApproveTarget(request) : undefined}
+              onReject={
+                tab === "PENDING"
+                  ? () => {
+                      setRejectTarget(request);
+                      setRejectReason("");
+                    }
+                  : undefined
+              }
+            />
           );
         })}
       </div>
 
       <Modal isOpen={Boolean(approveTarget)} title="Is payment done?" onClose={() => setApproveTarget(null)}>
-        <p className="mb-4 text-sm text-slate-400">
+        <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
           Confirm only after you have sent {approveTarget ? formatCurrency(approveTarget.amount) : "the amount"} to the
           user.
         </p>
@@ -199,7 +303,7 @@ export function WithdrawAgentPanel() {
           <Button
             type="button"
             variant="secondary"
-            className={clsx("border-red-400/30 text-red-200")}
+            className={clsx("border-red-400/30 text-red-600 dark:text-red-200")}
             isLoading={pendingAction === "reject"}
             disabled={pendingAction === "reject" || !rejectReason.trim()}
             onClick={() => void confirmReject()}

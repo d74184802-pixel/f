@@ -40,6 +40,9 @@ export interface QueueOutcome {
   number: number;
   colors: string[];
   patternPosition?: number;
+  patternColor?: string;
+  overridden?: boolean;
+  overrideReason?: string | null;
 }
 
 export interface OutcomeRisk extends QueueOutcome {

@@ -18,6 +18,29 @@ function colorLabelLine(colors: ApiColor[]): string {
     .join(" + ");
 }
 
+function overrideHint(outcome: QueueOutcome): string | null {
+  if (!outcome.overridden) {
+    return null;
+  }
+
+  if (outcome.overrideReason === "ADMIN_MANUAL") {
+    return "Admin saved";
+  }
+
+  if (outcome.overrideReason === "TREND_BALANCING") {
+    return "Trend adjusted";
+  }
+
+  if (
+    outcome.overrideReason === "SYSTEM_BALANCE_PROTECTION" ||
+    outcome.overrideReason === "SYSTEM_BALANCE_FORCE"
+  ) {
+    return "House protection";
+  }
+
+  return "Auto-adjusted";
+}
+
 function queueOutcomeKey(outcome: QueueOutcome, slot: number): string {
   return `slot-${slot}-${outcome.patternPosition ?? "x"}-${outcome.number}-${outcome.colors.join("+")}`;
 }
@@ -33,6 +56,7 @@ function CompactOutcome({
 }) {
   const colors = outcomeColorsFromApi(outcome);
   const isCurrent = variant === "current";
+  const hint = isCurrent ? overrideHint(outcome) : null;
 
   return (
     <div
@@ -59,6 +83,9 @@ function CompactOutcome({
       <div className="min-w-0">
         <AdminColorChips colors={colors} size="xs" />
         <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">{colorLabelLine(colors)}</p>
+        {hint ? (
+          <p className="mt-0.5 truncate text-[9px] font-semibold text-amber-200/90">{hint}</p>
+        ) : null}
       </div>
     </div>
   );
@@ -116,9 +143,13 @@ export function AdminUpcomingResultBoard() {
         <div className="space-y-2.5 p-3">
           {isLockPhase ? (
             <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-100">
-              Lock phase ({secondsLeft}s left) — betting closed. Save slot 0 to keep your pick; otherwise it may auto-recalculate from live bets.
+              Lock phase ({secondsLeft}s left) — betting closed. Slot 1 is final unless you saved a manual pick.
             </p>
-          ) : null}
+          ) : (
+            <p className="text-[10px] leading-snug text-slate-500">
+              Slot 1 updates with live bets (house protection). What you see here is what will publish.
+            </p>
+          )}
 
           {protectionMode ? (
             <p className="rounded-md border border-red-500/25 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-200">

@@ -39,6 +39,7 @@ export type NumberTotals = Record<NumberChoice, number>;
 export interface QueueOutcome {
   number: number;
   colors: string[];
+  patternPosition?: number;
 }
 
 export interface OutcomeRisk extends QueueOutcome {

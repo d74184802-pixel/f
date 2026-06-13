@@ -7,7 +7,7 @@ import { Button } from "@/src/components/common/Button";
 import { Loader } from "@/src/components/common/Loader";
 import { useAdminStore } from "@/src/store/useAdminStore";
 import { useGameStore } from "@/src/store/useGameStore";
-import { COLOR_META } from "@/src/utils/constants";
+import { COLOR_META, LOCK_BEFORE_END_SECONDS } from "@/src/utils/constants";
 import { formatRoundLabel } from "@/src/utils/round";
 import { apiColorToUi, outcomeColorsFromApi, type ApiColor } from "@/src/utils/adminQueue";
 import type { QueueOutcome } from "@/src/types/admin.types";
@@ -18,14 +18,18 @@ function colorLabelLine(colors: ApiColor[]): string {
     .join(" + ");
 }
 
+function queueOutcomeKey(outcome: QueueOutcome, slot: number): string {
+  return `slot-${slot}-${outcome.patternPosition ?? "x"}-${outcome.number}-${outcome.colors.join("+")}`;
+}
+
 function CompactOutcome({
   outcome,
   variant,
-  position,
+  queueSlot,
 }: {
   outcome: QueueOutcome;
   variant: "current" | "upcoming";
-  position?: number;
+  queueSlot?: number;
 }) {
   const colors = outcomeColorsFromApi(outcome);
   const isCurrent = variant === "current";
@@ -39,8 +43,10 @@ function CompactOutcome({
           : "shrink-0 border-white/10 bg-slate-950/50",
       )}
     >
-      {position != null ? (
-        <span className="w-5 text-center text-[10px] font-bold text-slate-500">{position}</span>
+      {queueSlot != null ? (
+        <span className="w-8 text-center text-[9px] font-bold uppercase leading-tight text-slate-500">
+          #{queueSlot}
+        </span>
       ) : null}
       <span
         className={clsx(
@@ -67,6 +73,7 @@ export function AdminUpcomingResultBoard() {
   const livePeriod = useGameStore((state) => state.currentRound);
   const serverTimer = useGameStore((state) => state.timer);
   const secondsLeft = Math.max(0, serverTimer);
+  const isLockPhase = secondsLeft > 0 && secondsLeft <= LOCK_BEFORE_END_SECONDS;
 
   return (
     <section className="rounded-xl border border-white/10 bg-white/[0.03]">
@@ -107,6 +114,12 @@ export function AdminUpcomingResultBoard() {
         </div>
       ) : current ? (
         <div className="space-y-2.5 p-3">
+          {isLockPhase ? (
+            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-100">
+              Lock phase ({secondsLeft}s left) — betting closed. Save slot 0 to keep your pick; otherwise it may auto-recalculate from live bets.
+            </p>
+          ) : null}
+
           {protectionMode ? (
             <p className="rounded-md border border-red-500/25 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-200">
               Protection mode active
@@ -115,9 +128,9 @@ export function AdminUpcomingResultBoard() {
 
           <div>
             <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-amber-200/80">
-              Current · publishes next
+              Slot 1 · publishes this period
             </p>
-            <CompactOutcome outcome={current} variant="current" />
+            <CompactOutcome outcome={current} variant="current" queueSlot={1} />
           </div>
 
           {(nextFive ?? []).length > 0 ? (
@@ -128,10 +141,10 @@ export function AdminUpcomingResultBoard() {
               <div className="flex gap-2 overflow-x-auto pb-0.5">
                 {(nextFive ?? []).map((outcome, offset) => (
                   <CompactOutcome
-                    key={`upcoming-${offset}-${outcome.number}`}
+                    key={queueOutcomeKey(outcome, offset + 2)}
                     outcome={outcome}
                     variant="upcoming"
-                    position={offset + 1}
+                    queueSlot={offset + 2}
                   />
                 ))}
               </div>

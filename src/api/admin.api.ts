@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import { api } from "./axios";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
+import { defaultApiColorsForNumber, normalizeApiColors } from "@/src/utils/adminQueue";
 import type {
   AdminPagination,
   AdminUser,
@@ -73,7 +74,18 @@ export const editUpcomingResultApi = async (data: {
   colors?: string[];
   color?: string;
 }): Promise<EditResultResponse> => {
-  const response = await api.put<EditResultResponse>("/api/admin/edit-result", data);
+  const normalized = normalizeApiColors(data.colors);
+  const color =
+    data.color ??
+    (data.number === 0 || data.number === 5
+      ? "VIOLET"
+      : normalized[0] ?? defaultApiColorsForNumber(data.number)[0]);
+
+  const response = await api.put<EditResultResponse>("/api/admin/edit-result", {
+    index: data.index,
+    number: data.number,
+    color,
+  });
 
   return response.data;
 };

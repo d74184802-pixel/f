@@ -178,6 +178,10 @@ function onResultPublished(data: ResultPublishedPayload): void {
 
   useAdminStore.getState().bumpHistoryRefresh();
   useAdminStore.getState().bumpAnalyticsRefresh();
+
+  if (isAdminRole(useAuthStore.getState().role)) {
+    void useAdminStore.getState().fetchUpcomingQueue({ silent: true }).catch(() => undefined);
+  }
 }
 
 function onWalletUpdate(data: WalletUpdatePayload): void {

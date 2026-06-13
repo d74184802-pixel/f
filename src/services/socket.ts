@@ -23,6 +23,7 @@ export interface ServerToClientEvents {
   "admin:queueUpdated": (
     data: QueueOutcome[] | { current?: QueueOutcome; nextFive?: QueueOutcome[]; queue?: QueueOutcome[] },
   ) => void;
+  "admin:followQueueChanged": (data: { enabled: boolean }) => void;
   "round:update": (round: GameRound) => void;
   "round:bet": (bet: RoundOrderBet) => void;
   "round:result": (result: unknown) => void;

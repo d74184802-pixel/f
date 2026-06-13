@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Clock, RefreshCw } from "lucide-react";
+import { Clock, Link2, RefreshCw } from "lucide-react";
 import { AdminColorChips } from "@/src/components/admin/AdminColorChips";
 import { Button } from "@/src/components/common/Button";
 import { Loader } from "@/src/components/common/Loader";
@@ -96,7 +96,10 @@ export function AdminUpcomingResultBoard() {
   const nextFive = useAdminStore((state) => state.nextFive);
   const isLoading = useAdminStore((state) => state.isLoading);
   const protectionMode = useAdminStore((state) => state.protectionMode);
+  const followQueueResult = useAdminStore((state) => state.followQueueResult);
+  const isSavingFollowQueue = useAdminStore((state) => state.isSavingFollowQueue);
   const fetchUpcomingQueue = useAdminStore((state) => state.fetchUpcomingQueue);
+  const setFollowQueueResult = useAdminStore((state) => state.setFollowQueueResult);
   const livePeriod = useGameStore((state) => state.currentRound);
   const serverTimer = useGameStore((state) => state.timer);
   const secondsLeft = Math.max(0, serverTimer);
@@ -109,16 +112,28 @@ export function AdminUpcomingResultBoard() {
           <h2 className="text-sm font-bold text-white">Upcoming results</h2>
           <p className="text-[10px] text-slate-500">Realtime · hidden until publish</p>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          icon={<RefreshCw size={12} />}
-          disabled={isLoading}
-          onClick={() => void fetchUpcomingQueue()}
-        >
-          Refresh
-        </Button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button
+            type="button"
+            variant={followQueueResult ? "primary" : "ghost"}
+            size="sm"
+            icon={<Link2 size={12} />}
+            disabled={isSavingFollowQueue}
+            onClick={() => void setFollowQueueResult(!followQueueResult).catch(() => undefined)}
+          >
+            {followQueueResult ? "Following queue" : "Follow queue"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            icon={<RefreshCw size={12} />}
+            disabled={isLoading}
+            onClick={() => void fetchUpcomingQueue()}
+          >
+            Refresh
+          </Button>
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-slate-950/40 px-3 py-2">
@@ -141,13 +156,17 @@ export function AdminUpcomingResultBoard() {
         </div>
       ) : current ? (
         <div className="space-y-2.5 p-3">
-          {isLockPhase ? (
+          {followQueueResult ? (
+            <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-100">
+              Follow Queue ON — slot 1 publishes exactly as shown. House protection will not override it.
+            </p>
+          ) : isLockPhase ? (
             <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-100">
               Lock phase ({secondsLeft}s left) — betting closed. Slot 1 is final unless you saved a manual pick.
             </p>
           ) : (
             <p className="text-[10px] leading-snug text-slate-500">
-              Slot 1 updates with live bets (house protection). What you see here is what will publish.
+              Slot 1 updates with live bets (house protection). Turn on Follow Queue to publish exactly what you see.
             </p>
           )}
 

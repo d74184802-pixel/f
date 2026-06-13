@@ -15,6 +15,7 @@ import type {
   RiskAnalysis,
   SystemWallet,
   UpcomingResultsResponse,
+  FollowQueueResultResponse,
 } from "@/src/types/admin.types";
 
 export type { QueueOutcome, UpcomingResultsResponse, EditResultResponse, PublishResultResponse };
@@ -58,6 +59,16 @@ export const getRiskAnalysisApi = async (): Promise<RiskAnalysis> => {
 
 export const getUpcomingResultsApi = async (): Promise<UpcomingResultsResponse> => {
   const response = await api.get<UpcomingResultsResponse>("/api/admin/upcoming-results");
+
+  return response.data;
+};
+
+export const setFollowQueueResultApi = async (
+  enabled: boolean,
+): Promise<FollowQueueResultResponse> => {
+  const response = await api.put<FollowQueueResultResponse>("/api/admin/settings/follow-queue", {
+    enabled,
+  });
 
   return response.data;
 };

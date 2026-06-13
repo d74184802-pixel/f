@@ -83,6 +83,7 @@ const SHARED_EVENTS = [
 
 const ROLE_EVENTS = [
   "admin:queueUpdated",
+  "admin:followQueueChanged",
   "admin:bet-placed",
   "admin:protectionMode",
   "agent:pending-sync",
@@ -250,6 +251,10 @@ function onAdminBetPlaced(): void {
   void useAdminStore.getState().fetchRiskDashboard({ silent: true }).catch(() => undefined);
 }
 
+function onAdminFollowQueueChanged(payload: { enabled: boolean }): void {
+  useAdminStore.getState().syncFollowQueueResult(payload.enabled);
+}
+
 function onAdminProtectionMode(payload: ProtectionModePayload): void {
   useAdminStore.getState().setProtectionFromSocket(payload);
 }
@@ -273,6 +278,7 @@ function bindSharedListeners(socket: ReturnType<typeof getSocket>): void {
 function bindRoleListeners(socket: ReturnType<typeof getSocket>, role: UserRole): void {
   if (isAdminRole(role)) {
     socket.on("admin:queueUpdated", onAdminQueueUpdated);
+    socket.on("admin:followQueueChanged", onAdminFollowQueueChanged);
     socket.on("admin:bet-placed", onAdminBetPlaced);
     socket.on("admin:protectionMode", onAdminProtectionMode);
   }

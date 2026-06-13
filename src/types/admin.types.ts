@@ -82,6 +82,12 @@ export interface UpcomingResultsResponse {
   nextFive: QueueOutcome[];
   risk?: RiskAnalysis;
   protectionMode?: boolean;
+  followQueueResult?: boolean;
+}
+
+export interface FollowQueueResultResponse {
+  message: string;
+  followQueueResult: boolean;
 }
 
 export interface EditResultResponse {

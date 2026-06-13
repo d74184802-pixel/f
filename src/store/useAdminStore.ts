@@ -10,6 +10,7 @@ import {
   getUpcomingResultsApi,
   parseAdminRiskError,
   publishResultApi,
+  setFollowQueueResultApi,
 } from "@/src/api/admin.api";
 import {
   getCurrentRoundBetsApi,
@@ -34,6 +35,8 @@ interface AdminState {
   riskAnalysis: RiskAnalysis | null;
   protectionMode: boolean;
   protectionAlert: string | null;
+  followQueueResult: boolean;
+  isSavingFollowQueue: boolean;
   currentRoundBets: CurrentRoundBetsResponse | null;
   systemBalance: SystemBalanceResponse | null;
   isLoading: boolean;
@@ -46,6 +49,8 @@ interface AdminState {
   analyticsRefreshKey: number;
   error: string | null;
   fetchUpcomingQueue: (options?: { silent?: boolean }) => Promise<void>;
+  setFollowQueueResult: (enabled: boolean) => Promise<void>;
+  syncFollowQueueResult: (enabled: boolean) => void;
   fetchRiskDashboard: (options?: { silent?: boolean }) => Promise<void>;
   fetchAdminAnalytics: (options?: { silent?: boolean }) => Promise<void>;
   editResult: (data: {
@@ -112,6 +117,8 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   riskAnalysis: null,
   protectionMode: false,
   protectionAlert: null,
+  followQueueResult: false,
+  isSavingFollowQueue: false,
   currentRoundBets: null,
   systemBalance: null,
   isLoading: false,
@@ -138,6 +145,7 @@ export const useAdminStore = create<AdminState>((set, get) => ({
         ...applyQueuePayload(data),
         riskAnalysis: data.risk ?? get().riskAnalysis,
         protectionMode: data.protectionMode ?? data.risk?.protectionMode ?? get().protectionMode,
+        followQueueResult: data.followQueueResult ?? get().followQueueResult,
         isLoading: false,
         error: null,
       });
@@ -304,6 +312,27 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   syncUpcoming: (payload) => {
     upcomingQueueFetchGen += 1;
     set(applyQueuePayload(payload));
+  },
+  setFollowQueueResult: async (enabled) => {
+    set({ isSavingFollowQueue: true, error: null });
+    try {
+      const response = await setFollowQueueResultApi(enabled);
+      set({
+        followQueueResult: response.followQueueResult,
+        isSavingFollowQueue: false,
+        error: null,
+      });
+      if (!enabled) {
+        await get().fetchUpcomingQueue({ silent: true });
+      }
+    } catch (error) {
+      const message = getSafeApiErrorMessage(error);
+      set({ isSavingFollowQueue: false, error: message });
+      throw new Error(message);
+    }
+  },
+  syncFollowQueueResult: (enabled) => {
+    set({ followQueueResult: enabled });
   },
   setProtectionFromSocket: (payload) => {
     set({

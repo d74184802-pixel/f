@@ -5,7 +5,6 @@ import { Clock, Radio, RefreshCw } from "lucide-react";
 import { getCurrentRoundApi } from "@/src/api/results.api";
 import { Button } from "@/src/components/common/Button";
 import { Loader } from "@/src/components/common/Loader";
-import { useTimer } from "@/src/hooks/useTimer";
 import { useGameStore } from "@/src/store/useGameStore";
 import { ROUND_DURATION_SECONDS } from "@/src/utils/constants";
 import { formatRoundLabel } from "@/src/utils/round";
@@ -16,6 +15,7 @@ interface AdminLiveRoundPanelProps {
 
 export function AdminLiveRoundPanel({ isConnected }: AdminLiveRoundPanelProps) {
   const round = useGameStore((state) => state.currentRound);
+  const serverTimer = useGameStore((state) => state.timer);
   const [isBootstrapping, setIsBootstrapping] = useState(() => !round);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -60,7 +60,8 @@ export function AdminLiveRoundPanel({ isConnected }: AdminLiveRoundPanelProps) {
     }
   };
 
-  const { secondsLeft, progress } = useTimer(round?.endsAt, ROUND_DURATION_SECONDS);
+  const secondsLeft = Math.max(0, serverTimer);
+  const progress = secondsLeft / ROUND_DURATION_SECONDS;
   const phaseLabel =
     round?.phase === "locked" ? "Locked" : round?.phase === "result" ? "Result" : "Betting open";
 
@@ -68,7 +69,7 @@ export function AdminLiveRoundPanel({ isConnected }: AdminLiveRoundPanelProps) {
     <section className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/40 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">Live round</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">Live period</p>
           <h2 className="mt-0.5 truncate text-base font-black">{formatRoundLabel(round) || "Loading…"}</h2>
         </div>
         <Button

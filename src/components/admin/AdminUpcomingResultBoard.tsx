@@ -1,12 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { RefreshCw } from "lucide-react";
+import { Clock, RefreshCw } from "lucide-react";
 import { AdminColorChips } from "@/src/components/admin/AdminColorChips";
 import { Button } from "@/src/components/common/Button";
 import { Loader } from "@/src/components/common/Loader";
 import { useAdminStore } from "@/src/store/useAdminStore";
+import { useGameStore } from "@/src/store/useGameStore";
 import { COLOR_META } from "@/src/utils/constants";
+import { formatRoundLabel } from "@/src/utils/round";
 import { apiColorToUi, outcomeColorsFromApi, type ApiColor } from "@/src/utils/adminQueue";
 import type { QueueOutcome } from "@/src/types/admin.types";
 
@@ -62,13 +64,16 @@ export function AdminUpcomingResultBoard() {
   const isLoading = useAdminStore((state) => state.isLoading);
   const protectionMode = useAdminStore((state) => state.protectionMode);
   const fetchUpcomingQueue = useAdminStore((state) => state.fetchUpcomingQueue);
+  const livePeriod = useGameStore((state) => state.currentRound);
+  const serverTimer = useGameStore((state) => state.timer);
+  const secondsLeft = Math.max(0, serverTimer);
 
   return (
     <section className="rounded-xl border border-white/10 bg-white/[0.03]">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
         <div>
           <h2 className="text-sm font-bold text-white">Upcoming results</h2>
-          <p className="text-[10px] text-slate-500">Hidden until publish</p>
+          <p className="text-[10px] text-slate-500">Realtime · hidden until publish</p>
         </div>
         <Button
           type="button"
@@ -80,6 +85,20 @@ export function AdminUpcomingResultBoard() {
         >
           Refresh
         </Button>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-slate-950/40 px-3 py-2">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300/80">Current period</p>
+          <p className="truncate text-sm font-bold tabular-nums text-white">{formatRoundLabel(livePeriod) || "—"}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">
+          <Clock size={14} className="text-amber-300" />
+          <div className="text-right">
+            <p className="text-base font-black leading-none tabular-nums text-white">{secondsLeft}s</p>
+            <p className="text-[9px] text-slate-500">to publish</p>
+          </div>
+        </div>
       </div>
 
       {isLoading && !current ? (

@@ -6,6 +6,7 @@ import { Button } from "@/src/components/common/Button";
 import { Loader } from "@/src/components/common/Loader";
 import {
   getAviatorHistoryApi,
+  getAviatorUnavailableUserMessage,
   isAviatorApiUnavailable,
   type AviatorHistoryPagination,
   type AviatorHistoryStatusFilter,
@@ -90,11 +91,13 @@ export function AviatorHistoryPanel() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [unavailableMessage, setUnavailableMessage] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     setUnavailable(false);
+    setUnavailableMessage(null);
 
     try {
       const response = await getAviatorHistoryApi({
@@ -108,6 +111,7 @@ export function AviatorHistoryPanel() {
     } catch (err) {
       if (isAviatorApiUnavailable(err)) {
         setUnavailable(true);
+        setUnavailableMessage(getAviatorUnavailableUserMessage(err));
         setBets([]);
         setCrashes([]);
         setPagination(null);
@@ -152,8 +156,7 @@ export function AviatorHistoryPanel() {
 
         {unavailable ? (
           <p className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-800 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-200">
-            Aviator API is not live on this server yet. Enable it with{" "}
-            <code className="rounded bg-black/30 px-1">npx prisma db push</code> on the backend.
+            {unavailableMessage ?? "Aviator history is not available right now."}
           </p>
         ) : null}
 

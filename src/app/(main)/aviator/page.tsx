@@ -120,9 +120,7 @@ export default function AviatorPage() {
             ) : null}
             {isMocked ? (
               <p className="rounded-lg bg-violet-500/15 px-2.5 py-1.5 text-center text-[10px] text-violet-200">
-                Demo mode — live API not reachable. Check backend is running,{" "}
-                <code className="text-violet-100">NEXT_PUBLIC_API_URL</code>, and restart the server after{" "}
-                <code className="text-violet-100">npx prisma db push</code>.
+                Demo mode — live Aviator is not connected to this server. History and real bets are unavailable until the backend is enabled.
               </p>
             ) : null}
           </div>

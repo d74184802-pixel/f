@@ -5,6 +5,7 @@ import { AdminAnalyticsSection } from "@/src/components/admin/AdminAnalyticsSect
 import { AdminBetHistorySection } from "@/src/components/admin/AdminBetHistorySection";
 import { AdminLiveRoundPanel } from "@/src/components/admin/AdminLiveRoundPanel";
 import { AdminPublishedHistoryPanel } from "@/src/components/admin/AdminPublishedHistoryPanel";
+import { AdminUpcomingResultBoard } from "@/src/components/admin/AdminUpcomingResultBoard";
 import { AdminShell } from "@/src/components/admin/AdminShell";
 import { useRoundSync } from "@/src/hooks/useRoundSync";
 import { useSocket } from "@/src/hooks/useSocket";
@@ -16,12 +17,14 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     void useAdminStore.getState().fetchAdminAnalytics().catch(() => undefined);
+    void useAdminStore.getState().fetchUpcomingQueue({ silent: true }).catch(() => undefined);
   }, []);
 
   return (
     <AdminShell title="Control Center">
       <div className="space-y-3">
         <AdminLiveRoundPanel isConnected={isConnected} />
+        <AdminUpcomingResultBoard />
         <AdminAnalyticsSection />
         <AdminPublishedHistoryPanel limit={8} />
         <AdminBetHistorySection />

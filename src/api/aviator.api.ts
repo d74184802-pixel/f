@@ -184,6 +184,35 @@ export function isAviatorPausedError(error: unknown): boolean {
   return status === 503 || message.includes("paused") || message.includes("unavailable");
 }
 
+/** User-facing copy when Aviator API/history is unreachable (not dev CLI hints). */
+export function getAviatorUnavailableUserMessage(error: unknown): string {
+  if (isAviatorPausedError(error)) {
+    return "Aviator is temporarily paused for maintenance. Please try again later.";
+  }
+
+  if (isAxiosError(error) && (error.code === "ERR_NETWORK" || error.message === "Network Error")) {
+    return "Could not reach the server. Check your connection and try again.";
+  }
+
+  const backend = getAviatorErrorMessage(error);
+  const lower = backend.toLowerCase();
+
+  if (
+    lower.includes("tables missing") ||
+    lower.includes("db push") ||
+    lower.includes("migrate") ||
+    lower.includes("not available")
+  ) {
+    return "Aviator is not enabled on this server yet. Contact support if this continues.";
+  }
+
+  if (backend) {
+    return backend;
+  }
+
+  return "Aviator history is not available right now.";
+}
+
 export function normalizeAviatorBet(raw: RawAviatorBet): AviatorBet {
   return normalizeBet(raw);
 }

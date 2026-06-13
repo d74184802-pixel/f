@@ -119,15 +119,20 @@ function refreshWalletSurfaces(): void {
 
 function onSocketConnect(): void {
   const socket = getSocket();
+  const role = useAuthStore.getState().role;
   socket.emit("wallet:join");
   joinAviatorRoom();
-  if (useAuthStore.getState().role === "agent") {
+  if (role === "agent") {
     socket.emit("agent:join");
   }
   void useGameStore.getState().hydrateRound().catch(() => undefined);
 
   if (useGameStore.getState().results.length === 0) {
     void useGameStore.getState().hydrateResults(12).catch(() => undefined);
+  }
+
+  if (isAdminRole(role)) {
+    void useAdminStore.getState().fetchUpcomingQueue({ silent: true }).catch(() => undefined);
   }
 
   joinCurrentRound();

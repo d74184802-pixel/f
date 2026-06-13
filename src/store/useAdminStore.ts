@@ -102,6 +102,9 @@ function applyFullQueue(queue: QueueOutcome[]): Pick<AdminState, "currentPredict
   };
 }
 
+/** Bumps when socket pushes queue — in-flight REST fetches must not overwrite. */
+let upcomingQueueFetchGen = 0;
+
 export const useAdminStore = create<AdminState>((set, get) => ({
   currentPrediction: null,
   nextFive: [],
@@ -122,11 +125,15 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   error: null,
   fetchUpcomingQueue: async (options) => {
     const silent = options?.silent ?? false;
+    const fetchGen = ++upcomingQueueFetchGen;
     if (!silent) {
       set({ isLoading: true, error: null });
     }
     try {
       const data = await getUpcomingResultsApi();
+      if (fetchGen !== upcomingQueueFetchGen) {
+        return;
+      }
       set({
         ...applyQueuePayload(data),
         riskAnalysis: data.risk ?? get().riskAnalysis,
@@ -135,6 +142,9 @@ export const useAdminStore = create<AdminState>((set, get) => ({
         error: null,
       });
     } catch (error) {
+      if (fetchGen !== upcomingQueueFetchGen) {
+        return;
+      }
       const message = getSafeApiErrorMessage(error);
       set({ isLoading: false, error: message });
       throw new Error(message);
@@ -292,6 +302,7 @@ export const useAdminStore = create<AdminState>((set, get) => ({
     }
   },
   syncUpcoming: (payload) => {
+    upcomingQueueFetchGen += 1;
     set(applyQueuePayload(payload));
   },
   setProtectionFromSocket: (payload) => {

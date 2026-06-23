@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { Toaster } from "react-hot-toast";
-import { AuthHydrator } from "@/src/components/auth/AuthHydrator";
-import { SocketBridge } from "@/src/components/layout/SocketBridge";
-import { ThemeHydrator } from "@/src/components/common/ThemeHydrator";
+import { App } from "@/src/app/App";
 import { getAuthRouteGuardScript } from "@/src/lib/auth/routeGuardScript";
 import "@/src/styles/globals.css";
 
@@ -45,20 +42,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: getAuthRouteGuardScript() }} />
       </head>
       <body>
-        <AuthHydrator />
-        <SocketBridge />
-        <ThemeHydrator />
-        {children}
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            style: {
-              background: "#0f172a",
-              border: "1px solid rgba(255,255,255,0.12)",
-              color: "#f8fafc",
-            },
-          }}
-        />
+        <App>{children}</App>
       </body>
     </html>
   );

@@ -50,7 +50,7 @@ export function AdminAviatorCrashPanel() {
       const response = await setAviatorForcedCrashApi(Number(crashPoint));
       setForcedCrash(response.forcedCrash);
       setRoundPhase(response.roundPhase);
-      setMessage(response.message);
+      setMessage(response.message ?? null);
     } catch (saveError) {
       setError(getSafeApiErrorMessage(saveError));
     } finally {
@@ -66,7 +66,7 @@ export function AdminAviatorCrashPanel() {
     try {
       const response = await clearAviatorForcedCrashApi();
       setForcedCrash(response.forcedCrash);
-      setMessage(response.message);
+      setMessage(response.message ?? null);
     } catch (clearError) {
       setError(getSafeApiErrorMessage(clearError));
     } finally {

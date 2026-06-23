@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <Suspense
       fallback={
-        <div className="grid min-h-dvh place-items-center bg-slate-900">
+        <div className="grid min-h-dvh place-items-center bg-slate-100 dark:bg-slate-900">
           <Loader label="Loading…" />
         </div>
       }

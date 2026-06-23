@@ -91,16 +91,20 @@ function LoginPageContent() {
   const show2FA = role === "admin" && requiresAdmin2FA && !isAdminVerified;
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-900 px-4 py-[calc(2rem+env(safe-area-inset-top))] text-white">
+    <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-100 px-4 py-[calc(2rem+env(safe-area-inset-top))] text-slate-950 dark:bg-slate-900 dark:text-white">
       <motion.section
         className="glass-card w-full rounded-2xl p-5"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="mb-8">
-          <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-400 text-xl font-black text-slate-950">B</div>
-          <h1 className="text-3xl font-black">{show2FA ? "Admin Verification" : "Login"}</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-500 text-xl font-black text-white dark:bg-emerald-400 dark:text-slate-950">
+            B
+          </div>
+          <h1 className="text-3xl font-black text-slate-950 dark:text-white">
+            {show2FA ? "Admin Verification" : "Login"}
+          </h1>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             {show2FA ? "Enter the passcode to access Admin Dashboard." : "Sign in with your phone and password."}
           </p>
         </div>
@@ -137,16 +141,22 @@ function LoginPageContent() {
         )}
 
         {!show2FA ? (
-          <p className="mt-4 text-center text-sm text-slate-400">
-            <Link href={routes.forgotPassword} className="font-semibold text-emerald-300">
+          <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
+            <Link
+              href={routes.forgotPassword}
+              className="font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-300 dark:hover:text-emerald-200"
+            >
               Forgot password?
             </Link>
           </p>
         ) : null}
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
           New to BigWin?{" "}
-          <Link href={routes.signup} className="font-semibold text-emerald-300">
+          <Link
+            href={routes.signup}
+            className="font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-300 dark:hover:text-emerald-200"
+          >
             Create account
           </Link>
         </p>
@@ -159,8 +169,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-900 px-4 text-white">
-          <p className="text-sm text-slate-400">Loading…</p>
+        <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-100 px-4 text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+          <p className="text-sm">Loading…</p>
         </main>
       }
     >

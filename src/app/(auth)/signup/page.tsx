@@ -63,9 +63,13 @@ function SignupForm() {
       animate={{ opacity: 1, y: 0 }}
     >
       <div className="mb-8">
-        <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-violet-400 text-xl font-black text-slate-950">B</div>
-        <h1 className="text-3xl font-black">Create Account</h1>
-        <p className="mt-2 text-sm text-slate-400">Enter your details and choose a secure password.</p>
+        <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-violet-500 text-xl font-black text-white dark:bg-violet-400 dark:text-slate-950">
+          B
+        </div>
+        <h1 className="text-3xl font-black text-slate-950 dark:text-white">Create Account</h1>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          Enter your details and choose a secure password.
+        </p>
       </div>
 
       <form className="space-y-4" onSubmit={submit}>
@@ -92,9 +96,12 @@ function SignupForm() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-400">
+      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
         Already registered?{" "}
-        <Link href={routes.login} className="font-semibold text-emerald-300">
+        <Link
+          href={routes.login}
+          className="font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-300 dark:hover:text-emerald-200"
+        >
           Login
         </Link>
       </p>
@@ -104,8 +111,14 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-900 px-4 py-[calc(2rem+env(safe-area-inset-top))] text-white">
-      <Suspense fallback={<div className="glass-card w-full rounded-2xl p-5 text-center text-slate-400">Loading…</div>}>
+    <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-100 px-4 py-[calc(2rem+env(safe-area-inset-top))] text-slate-950 dark:bg-slate-900 dark:text-white">
+      <Suspense
+        fallback={
+          <div className="glass-card w-full rounded-2xl p-5 text-center text-sm text-slate-500 dark:text-slate-400">
+            Loading…
+          </div>
+        }
+      >
         <SignupForm />
       </Suspense>
     </main>

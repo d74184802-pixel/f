@@ -21,6 +21,26 @@ export function multiplierToCurveProgress(multiplier: number, cap = 12): number 
   return Math.min(1, Math.log(clamped) / Math.log(cap));
 }
 
+const CURVE_CAP_STEPS = [12, 18, 26, 38, 55, 75, 100] as const;
+
+/** Dynamic horizontal cap so the curve keeps climbing past 12x–13x. */
+export function getCurveCapForMultiplier(multiplier: number): number {
+  const m = Math.max(1.01, multiplier);
+  for (const cap of CURVE_CAP_STEPS) {
+    if (multiplierToCurveProgress(m, cap) < 0.84) {
+      return cap;
+    }
+  }
+  return 100;
+}
+
+/** Pan the graph upward so the plane stays in the upper viewport band. */
+export function computeViewOffsetY(tipY: number, height: number, pad: number): number {
+  const innerH = Math.max(1, height - pad * 2);
+  const comfortY = pad + innerH * 0.24;
+  return Math.max(0, comfortY - tipY);
+}
+
 export function curvePointAt(
   t: number,
   width: number,

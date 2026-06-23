@@ -24,3 +24,17 @@ export function formatMultiplier(value: number): string {
   if (value >= 10) return `${value.toFixed(2)}x`;
   return `${value.toFixed(2)}x`;
 }
+
+/** HUD display — always 2 decimals below 100 for live ticks. */
+export function formatLiveMultiplier(value: number): string {
+  if (!Number.isFinite(value) || value < 1) return "1.00";
+  if (value >= 100) return value.toFixed(1);
+  return (Math.floor(value * 100) / 100).toFixed(2);
+}
+
+export function multiplierHudTone(multiplier: number): "low" | "mid" | "high" | "extreme" {
+  if (multiplier >= 10) return "extreme";
+  if (multiplier >= 5) return "high";
+  if (multiplier >= 2) return "mid";
+  return "low";
+}

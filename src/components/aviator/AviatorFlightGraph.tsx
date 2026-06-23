@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 import clsx from "clsx";
 import {
   buildCurveSamples,
+  computeViewOffsetY,
   fillUnderCurve,
+  getCurveCapForMultiplier,
   getGraphPad,
   graphOrigin,
   multiplierToCurveProgress,
@@ -31,6 +33,7 @@ type MotionState = {
   smoothAngle: number;
   smoothScale: number;
   crashProgress: number;
+  viewOffsetY: number;
 };
 
 const DEFAULT_POSE: PlanePose = {
@@ -47,14 +50,15 @@ function drawRays(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   const cx = origin.x;
   const cy = origin.y;
 
-  for (let i = 0; i < 16; i += 1) {
-    const angle = -Math.PI / 2 + (i / 15) * (Math.PI / 2.05);
-    const len = Math.hypot(w, h) * 1.05;
+  for (let i = 0; i < 24; i += 1) {
+    const angle = -Math.PI / 2 + (i / 23) * (Math.PI / 2.02);
+    const len = Math.hypot(w, h) * 1.1;
     const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
-    g.addColorStop(0, "rgba(255,255,255,0.06)");
+    g.addColorStop(0, "rgba(255,255,255,0.09)");
+    g.addColorStop(0.35, "rgba(255,255,255,0.03)");
     g.addColorStop(1, "rgba(255,255,255,0)");
     ctx.strokeStyle = g;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = i % 3 === 0 ? 1.25 : 0.75;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
@@ -144,6 +148,7 @@ export function AviatorFlightGraph({
     smoothAngle: -28,
     smoothScale: 1,
     crashProgress: 0,
+    viewOffsetY: 0,
   });
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const lastTsRef = useRef(0);
@@ -156,6 +161,20 @@ export function AviatorFlightGraph({
 
   targetMultRef.current = multiplier;
   phaseRef.current = phase;
+
+  useEffect(() => {
+    if (phase === "betting") {
+      motionRef.current = {
+        smoothMult: 1,
+        smoothTipX: 0,
+        smoothTipY: 0,
+        smoothAngle: -28,
+        smoothScale: 1,
+        crashProgress: 0,
+        viewOffsetY: 0,
+      };
+    }
+  }, [phase]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -195,8 +214,10 @@ export function AviatorFlightGraph({
 
       if (betting) {
         motion.crashProgress = 0;
+        motion.viewOffsetY = expSmooth(motion.viewOffsetY, 0, dt, 10);
       } else if (crashed) {
         motion.crashProgress = Math.min(1, motion.crashProgress + dt * 1.8);
+        motion.viewOffsetY = expSmooth(motion.viewOffsetY, 0, dt, 5);
       } else {
         motion.crashProgress = 0;
       }
@@ -205,11 +226,17 @@ export function AviatorFlightGraph({
       const uiScale = Math.max(0.75, Math.min(1.15, Math.min(w, h) / 280));
       planeSizeRef.current = Math.round(Math.max(42, Math.min(78, Math.min(w, h) * 0.17)));
 
-      const cap = crashed && motion.smoothMult > 1 ? motion.smoothMult : 12;
-      const progress = betting ? 0 : multiplierToCurveProgress(motion.smoothMult, cap);
+      const curveCap =
+        crashed && motion.smoothMult > 1
+          ? Math.max(getCurveCapForMultiplier(motion.smoothMult), motion.smoothMult)
+          : getCurveCapForMultiplier(Math.max(motion.smoothMult, targetMult));
+      const progress = betting ? 0 : multiplierToCurveProgress(motion.smoothMult, curveCap);
       const { tip, angleRad, samples } = computeTipFromProgress(progress, w, h);
       const base = graphOrigin(w, h, pad);
       const angleDeg = (angleRad * 180) / Math.PI - 16;
+
+      const targetViewOffset = betting ? 0 : computeViewOffsetY(tip.y, h, pad);
+      motion.viewOffsetY = expSmooth(motion.viewOffsetY, targetViewOffset, dt, flying ? 11 : 7);
 
       const planeSpeed = flying ? 28 : 14;
       let targetX = tip.x;
@@ -245,7 +272,7 @@ export function AviatorFlightGraph({
 
       planePoseRef.current = {
         x: flying ? tip.x : motion.smoothTipX,
-        y: flying ? tip.y : motion.smoothTipY,
+        y: (flying ? tip.y : motion.smoothTipY) + motion.viewOffsetY,
         angleDeg: flying ? angleDeg : motion.smoothAngle,
         alpha,
         scale: motion.smoothScale,
@@ -268,11 +295,15 @@ export function AviatorFlightGraph({
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
 
-        const bg = ctx.createRadialGradient(base.x, base.y, 0, w * 0.45, h * 0.45, w);
-        bg.addColorStop(0, "#16161c");
-        bg.addColorStop(1, "#040405");
+        const bg = ctx.createRadialGradient(base.x, base.y + motion.viewOffsetY, 0, w * 0.5, h * 0.5 + motion.viewOffsetY, w * 1.1);
+        bg.addColorStop(0, "#1e1e2a");
+        bg.addColorStop(0.45, "#12121a");
+        bg.addColorStop(1, "#08080c");
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(0, motion.viewOffsetY);
 
         drawRays(ctx, w, h);
         drawAxes(ctx, w, h, pad);
@@ -280,22 +311,25 @@ export function AviatorFlightGraph({
 
         if (samples.length >= 2) {
           const areaGradient = ctx.createLinearGradient(0, h, 0, 0);
-          areaGradient.addColorStop(0, "rgba(185, 28, 28, 0.58)");
-          areaGradient.addColorStop(1, "rgba(239, 68, 68, 0.08)");
+          areaGradient.addColorStop(0, "rgba(185, 28, 28, 0.62)");
+          areaGradient.addColorStop(0.45, "rgba(239, 68, 68, 0.22)");
+          areaGradient.addColorStop(1, "rgba(239, 68, 68, 0.06)");
           ctx.fillStyle = areaGradient;
           fillUnderCurve(ctx, samples, base.y, base.x);
 
-          ctx.strokeStyle = crashed ? "#FCA5A5" : "#F43F5E";
-          ctx.lineWidth = Math.max(2, 2.75 * uiScale);
+          ctx.strokeStyle = crashed ? "#FCA5A5" : flying ? "#FB7185" : "#F43F5E";
+          ctx.lineWidth = Math.max(2, 2.85 * uiScale);
           ctx.lineJoin = "round";
           ctx.lineCap = "round";
-          ctx.shadowColor = "rgba(244, 63, 94, 0.45)";
-          ctx.shadowBlur = flying ? 10 * uiScale : 4 * uiScale;
+          ctx.shadowColor = flying ? "rgba(251, 113, 133, 0.55)" : "rgba(244, 63, 94, 0.45)";
+          ctx.shadowBlur = flying ? 14 * uiScale : 4 * uiScale;
           strokeSmoothCurve(ctx, samples);
           ctx.shadowBlur = 0;
 
           drawPlaneGlow(ctx, tip, flying ? 1 : 0.3, uiScale);
         }
+
+        ctx.restore();
       }
 
       frame = requestAnimationFrame(loop);
@@ -309,7 +343,7 @@ export function AviatorFlightGraph({
     <div
       ref={containerRef}
       className={clsx(
-        "relative h-full min-h-0 w-full overflow-hidden bg-[#040405]",
+        "relative h-full min-h-0 w-full overflow-hidden bg-[#030304]",
         className,
       )}
     >

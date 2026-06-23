@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { expSmooth, clampDt } from "@/src/utils/aviatorMotion";
+import { formatLiveMultiplier } from "@/src/utils/aviatorMath";
 import type { AviatorPhase } from "@/src/types/aviator.types";
 
 interface AviatorMultiplierHudProps {
@@ -15,24 +16,17 @@ export function AviatorMultiplierHud({ targetMultiplier, phase }: AviatorMultipl
   const [display, setDisplay] = useState(1);
   const smoothRef = useRef(1);
   const lastTsRef = useRef(0);
+  const targetRef = useRef(targetMultiplier);
+  const phaseRef = useRef(phase);
 
   const isFlying = phase === "flying";
   const isCrashed = phase === "crashed";
   const isBetting = phase === "betting" || phase === "cooldown";
 
   useEffect(() => {
-    if (isBetting) {
-      smoothRef.current = 1;
-      setDisplay(1);
-    }
-  }, [isBetting]);
-
-  useEffect(() => {
-    if (isCrashed) {
-      smoothRef.current = targetMultiplier;
-      setDisplay(targetMultiplier);
-    }
-  }, [isCrashed, targetMultiplier]);
+    targetRef.current = targetMultiplier;
+    phaseRef.current = phase;
+  }, [targetMultiplier, phase]);
 
   useEffect(() => {
     let frame = 0;
@@ -42,73 +36,80 @@ export function AviatorMultiplierHud({ targetMultiplier, phase }: AviatorMultipl
       const dt = clampDt((ts - last) / 1000);
       lastTsRef.current = ts;
 
-      const speed = isFlying ? 18 : 24;
-      smoothRef.current = expSmooth(smoothRef.current, targetMultiplier, dt, speed);
-      const rounded = Math.floor(smoothRef.current * 100) / 100;
-      setDisplay(rounded);
+      const phaseNow = phaseRef.current;
+      const target = targetRef.current;
+
+      if (phaseNow === "betting" || phaseNow === "cooldown") {
+        smoothRef.current = 1;
+      } else if (phaseNow === "crashed") {
+        smoothRef.current = target;
+        setDisplay(target);
+      } else {
+        const speed = target > 10 ? 32 : target > 5 ? 24 : 18;
+        smoothRef.current = expSmooth(smoothRef.current, target, dt, speed);
+        setDisplay(smoothRef.current);
+      }
 
       frame = requestAnimationFrame(tick);
     };
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [targetMultiplier, isFlying]);
+  }, []);
 
   if (isBetting) {
     return null;
   }
 
-  const text = display.toFixed(2);
+  const text = formatLiveMultiplier(display);
+  const fontSize =
+    display >= 100
+      ? "clamp(2.75rem,16vw,5rem)"
+      : display >= 10
+        ? "clamp(3rem,18vw,5.5rem)"
+        : "clamp(3.25rem,20vw,6rem)";
 
   return (
     <div
       className={clsx(
-        "pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center px-2",
-        isFlying ? "top-[10%]" : "top-1/2 -translate-y-1/2",
+        "pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4",
+        isFlying && "items-start pt-[12%]",
       )}
     >
       <AnimatePresence mode="wait">
         {isCrashed ? (
           <motion.div
             key="crashed"
-            initial={{ scale: 0.9, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="flex flex-col items-center"
+            className="flex flex-col items-center text-center"
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-red-300/80">
-              Flew away
+            <p className="text-sm font-black uppercase tracking-[0.2em] text-red-500 sm:text-base">
+              Flew away!
             </p>
-            <p className="mt-2 text-[clamp(2.5rem,12vw,4rem)] font-black tabular-nums tracking-tight text-red-400 drop-shadow-[0_0_40px_rgba(248,113,113,0.45)]">
-              {text}
-              <span className="ml-1 text-[0.45em] font-bold text-red-300/60">x</span>
+            <p
+              className="mt-1 font-black tabular-nums leading-none text-red-500"
+              style={{
+                fontSize,
+                textShadow: "0 0 48px rgba(239,68,68,0.55)",
+              }}
+            >
+              {text}x
             </p>
           </motion.div>
         ) : (
-          <motion.div
+          <motion.p
             key="flying"
-            initial={{ scale: 0.92, opacity: 0 }}
+            initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="flex flex-col items-center"
+            className="font-black tabular-nums leading-none text-white"
+            style={{
+              fontSize,
+              textShadow: "0 4px 32px rgba(0,0,0,0.65), 0 0 40px rgba(255,255,255,0.08)",
+            }}
           >
-            <p
-              className={clsx(
-                "max-w-full truncate font-black tabular-nums tracking-tight text-white",
-                "text-[clamp(2.5rem,12vw,4.25rem)]",
-                "drop-shadow-[0_4px_32px_rgba(0,0,0,0.9)]",
-              )}
-              style={{
-                textShadow: isFlying
-                  ? "0 0 28px rgba(52,211,153,0.35), 0 2px 8px rgba(0,0,0,0.8)"
-                  : undefined,
-              }}
-            >
-              {text}
-              <span className="ml-0.5 text-[0.5em] font-bold text-emerald-300/70">x</span>
-            </p>
-            <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/35">
-              Cash out anytime
-            </p>
-          </motion.div>
+            {text}x
+          </motion.p>
         )}
       </AnimatePresence>
     </div>

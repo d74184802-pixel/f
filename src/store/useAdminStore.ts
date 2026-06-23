@@ -32,6 +32,7 @@ interface AdminState {
   currentPrediction: QueueOutcome | null;
   nextFive: QueueOutcome[];
   houseWallet: SystemWallet | null;
+  gameWallets: SystemWallet[];
   riskAnalysis: RiskAnalysis | null;
   protectionMode: boolean;
   protectionAlert: string | null;
@@ -114,6 +115,7 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   currentPrediction: null,
   nextFive: [],
   houseWallet: null,
+  gameWallets: [],
   riskAnalysis: null,
   protectionMode: false,
   protectionAlert: null,
@@ -164,12 +166,15 @@ export const useAdminStore = create<AdminState>((set, get) => ({
       set({ isRiskLoading: true, error: null });
     }
     try {
-      const [houseWallet, riskAnalysis] = await Promise.all([
+      const [walletResponse, riskAnalysis] = await Promise.all([
         getSystemWalletApi(),
         getRiskAnalysisApi(),
       ]);
+      const colorWallet =
+        walletResponse.wallets?.find((wallet) => wallet.game === "color") ?? walletResponse;
       set({
-        houseWallet,
+        houseWallet: colorWallet,
+        gameWallets: walletResponse.wallets ?? [colorWallet],
         riskAnalysis,
         protectionMode: riskAnalysis.protectionMode,
         isRiskLoading: false,

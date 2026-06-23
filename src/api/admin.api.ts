@@ -14,6 +14,7 @@ import type {
   QueueOutcome,
   RiskAnalysis,
   SystemWallet,
+  SystemWalletsResponse,
   UpcomingResultsResponse,
   FollowQueueResultResponse,
 } from "@/src/types/admin.types";
@@ -45,8 +46,8 @@ export function parseAdminRiskError(error: unknown): AdminRiskErrorPayload {
   return { message: getSafeApiErrorMessage(error) };
 }
 
-export const getSystemWalletApi = async (): Promise<SystemWallet> => {
-  const response = await api.get<SystemWallet>("/api/admin/system-wallet");
+export const getSystemWalletApi = async (): Promise<SystemWalletsResponse> => {
+  const response = await api.get<SystemWalletsResponse>("/api/admin/system-wallet");
 
   return response.data;
 };
@@ -126,6 +127,32 @@ export const getAdminUserDetailsApi = async (
 ): Promise<AdminUserDetailsResponse> => {
   const response = await api.get<AdminUserDetailsResponse>(`/api/admin/users/${userId}`, { params });
 
+  return response.data;
+};
+
+export interface AviatorForcedCrashResponse {
+  forcedCrash: number | null;
+  roundPhase: string | null;
+  roundId: string | null;
+  message?: string;
+}
+
+export const getAviatorForcedCrashApi = async (): Promise<AviatorForcedCrashResponse> => {
+  const response = await api.get<AviatorForcedCrashResponse>("/api/admin/aviator/forced-crash");
+  return response.data;
+};
+
+export const setAviatorForcedCrashApi = async (
+  crashPoint: number,
+): Promise<AviatorForcedCrashResponse> => {
+  const response = await api.put<AviatorForcedCrashResponse>("/api/admin/aviator/forced-crash", {
+    crashPoint,
+  });
+  return response.data;
+};
+
+export const clearAviatorForcedCrashApi = async (): Promise<AviatorForcedCrashResponse> => {
+  const response = await api.delete<AviatorForcedCrashResponse>("/api/admin/aviator/forced-crash");
   return response.data;
 };
 

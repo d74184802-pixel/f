@@ -22,7 +22,7 @@ export function AviatorHistoryStrip({ items, onOpenHistory }: AviatorHistoryStri
   const scrollRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="flex items-center gap-2 border-b border-white/[0.06] bg-[#0a0a0c]/90 px-2 py-2">
+    <div className="relative flex items-center gap-2 border-b border-white/[0.06] bg-[#08080a]/95 px-2.5 py-2 backdrop-blur-sm">
       <div
         ref={scrollRef}
         className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto scrollbar-none"
@@ -36,7 +36,7 @@ export function AviatorHistoryStrip({ items, onOpenHistory }: AviatorHistoryStri
               <span
                 key={item.roundId}
                 className={clsx(
-                  "shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                  "shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-bold tabular-nums shadow-sm",
                   toneClasses[tone],
                 )}
                 title={item.roundId}

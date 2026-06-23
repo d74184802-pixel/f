@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { AdminAnalyticsSection } from "@/src/components/admin/AdminAnalyticsSection";
+import { AdminAviatorCrashPanel } from "@/src/components/admin/AdminAviatorCrashPanel";
+import { AdminGameWalletsPanel } from "@/src/components/admin/AdminGameWalletsPanel";
 import { AdminBetHistorySection } from "@/src/components/admin/AdminBetHistorySection";
 import { AdminLiveRoundPanel } from "@/src/components/admin/AdminLiveRoundPanel";
 import { AdminPublishedHistoryPanel } from "@/src/components/admin/AdminPublishedHistoryPanel";
@@ -24,6 +26,8 @@ export default function AdminDashboardPage() {
     <AdminShell title="Control Center">
       <div className="space-y-3">
         <AdminLiveRoundPanel isConnected={isConnected} />
+        <AdminAviatorCrashPanel />
+        <AdminGameWalletsPanel />
         <AdminUpcomingResultBoard />
         <AdminAnalyticsSection />
         <AdminPublishedHistoryPanel limit={8} />

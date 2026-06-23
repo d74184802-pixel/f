@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import clsx from "clsx";
 import { ArrowLeft, Radio, Wallet } from "lucide-react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { AviatorBetPanel } from "@/src/components/aviator/AviatorBetPanel";
@@ -83,27 +84,46 @@ export default function AviatorPage() {
     <AppShell>
       <div className="flex h-full min-h-0 flex-1 flex-col bg-[#0b0b0d]">
         {/* Header */}
-        <header className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2.5">
-          <div className="flex items-center gap-2">
-            <Link
-              href={routes.home}
-              className="grid h-9 w-9 place-items-center rounded-lg bg-white/[0.06] text-white/70 hover:text-white"
-              aria-label="Back"
-            >
-              <ArrowLeft size={18} />
-            </Link>
-            <div>
-              <h1 className="text-base font-black tracking-tight text-white">Aviator</h1>
-              <p className="flex items-center gap-1 text-[10px] font-semibold text-emerald-400/90">
-                <Radio size={10} className={isConnected || isMocked ? "soft-pulse" : ""} />
-                {statusLabel}
-                {phase === "betting" && secondsLeft > 0 ? ` · ${secondsLeft}s` : ""}
-              </p>
+        <header className="relative shrink-0 overflow-hidden border-b border-white/[0.06] bg-[#0f0f12] px-3 py-2.5">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(16,185,129,0.08),transparent_45%,rgba(239,68,68,0.06))]"
+          />
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <Link
+                href={routes.home}
+                className="grid h-9 w-9 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.05] text-white/70 transition hover:border-white/15 hover:text-white"
+                aria-label="Back"
+              >
+                <ArrowLeft size={18} />
+              </Link>
+              <div>
+                <h1 className="text-base font-black tracking-tight text-white">Aviator</h1>
+                <p className="flex items-center gap-1.5 text-[10px] font-semibold">
+                  <span
+                    className={clsx(
+                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5",
+                      isMocked
+                        ? "bg-violet-500/15 text-violet-300"
+                        : isConnected
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : "bg-white/10 text-white/45",
+                    )}
+                  >
+                    <Radio size={9} className={isConnected || isMocked ? "soft-pulse" : ""} />
+                    {statusLabel}
+                  </span>
+                  {phase === "betting" && secondsLeft > 0 ? (
+                    <span className="text-white/35">· starts in {secondsLeft}s</span>
+                  ) : null}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-1.5 rounded-lg bg-white/[0.06] px-2.5 py-1.5">
-            <Wallet size={14} className="text-emerald-400" />
-            <span className="text-sm font-bold tabular-nums text-white">{formatCurrency(balance)}</span>
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-500/[0.08] px-3 py-2">
+              <Wallet size={14} className="text-emerald-400" />
+              <span className="text-sm font-bold tabular-nums text-white">{formatCurrency(balance)}</span>
+            </div>
           </div>
         </header>
 
@@ -135,7 +155,8 @@ export default function AviatorPage() {
           <AviatorFlightGraph
             multiplier={displayMultiplier}
             phase={phase}
-            className="min-h-[140px] flex-1"
+            bettingSecondsLeft={secondsLeft}
+            className="min-h-[160px] flex-1"
           />
           {isHydrating ? (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
@@ -144,7 +165,7 @@ export default function AviatorPage() {
           ) : null}
         </section>
 
-        <div className="shrink-0 border-t border-white/[0.06] p-2 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+        <div className="shrink-0 border-t border-white/[0.06] bg-[#0c0c0f] p-2.5 pb-[max(0.35rem,env(safe-area-inset-bottom))]">
           <AviatorBetPanel
             slot={slot}
             phase={phase}

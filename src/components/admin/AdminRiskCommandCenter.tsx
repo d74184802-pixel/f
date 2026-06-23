@@ -99,7 +99,7 @@ export function AdminRiskCommandCenter() {
             <p className="text-[10px] font-bold uppercase tracking-wide">House balance</p>
           </div>
           <p className="mt-1 text-xl font-black text-emerald-50">{formatCurrency(houseBalance)}</p>
-          <p className="text-[10px] text-emerald-100/60">System wallet (risk engine)</p>
+          <p className="text-[10px] text-emerald-100/60">Color game wallet</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Round bets</p>

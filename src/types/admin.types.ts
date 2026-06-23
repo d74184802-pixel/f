@@ -75,6 +75,12 @@ export interface SystemWallet {
   id: string;
   balance: number;
   updatedAt: string;
+  game?: string;
+  label?: string;
+}
+
+export interface SystemWalletsResponse extends SystemWallet {
+  wallets: SystemWallet[];
 }
 
 export interface UpcomingResultsResponse {

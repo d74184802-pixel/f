@@ -76,10 +76,10 @@ export function AviatorBetPanel({
 
   return (
     <div
-      className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#1a1a1f]"
+      className="overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#1f1f26] to-[#141418] shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
       aria-label={`Aviator bet panel ${slot}`}
     >
-      <div className="flex border-b border-white/[0.06]">
+      <div className="flex border-b border-white/[0.06] p-1">
         {(["bet", "auto"] as const).map((key) => (
           <button
             key={key}
@@ -87,9 +87,9 @@ export function AviatorBetPanel({
             onClick={() => handleTab(key)}
             disabled={disabled || locked}
             className={clsx(
-              "flex-1 py-2.5 text-xs font-bold uppercase tracking-wide transition",
+              "flex-1 rounded-xl py-2.5 text-xs font-bold uppercase tracking-wide transition",
               tab === key
-                ? "bg-[#25252c] text-white"
+                ? "bg-white/[0.1] text-white shadow-inner"
                 : "bg-transparent text-white/40 hover:text-white/70",
             )}
           >
@@ -98,7 +98,7 @@ export function AviatorBetPanel({
         ))}
       </div>
 
-      <div className="flex gap-2 p-2">
+      <div className="flex gap-2.5 p-2.5">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           {activeBet ? (
             <div className="rounded-lg bg-black/30 px-2.5 py-2 text-xs">
@@ -118,7 +118,7 @@ export function AviatorBetPanel({
             </div>
           ) : tab === "bet" ? (
             <>
-              <div className="flex items-center rounded-lg border border-white/[0.08] bg-[#101014]">
+              <div className="flex items-center rounded-xl border border-white/[0.08] bg-[#0d0d11]">
                 <button
                   type="button"
                   disabled={disabled || !canBet}
@@ -171,7 +171,7 @@ export function AviatorBetPanel({
               <label className="text-[10px] font-semibold uppercase tracking-wide text-white/40">
                 Auto cash-out at
               </label>
-              <div className="flex items-center rounded-lg border border-white/[0.08] bg-[#101014]">
+              <div className="flex items-center rounded-xl border border-white/[0.08] bg-[#0d0d11]">
                 <button
                   type="button"
                   disabled={disabled || !canBet}

@@ -14,11 +14,13 @@ import {
 import { expSmooth, expSmoothAngle, clampDt } from "@/src/utils/aviatorMotion";
 import { AviatorPlaneLayer, type PlanePose } from "@/src/components/aviator/AviatorPlaneLayer";
 import { AviatorMultiplierHud } from "@/src/components/aviator/AviatorMultiplierHud";
+import { AviatorBettingCountdown } from "@/src/components/aviator/AviatorBettingCountdown";
 import type { AviatorPhase } from "@/src/types/aviator.types";
 
 interface AviatorFlightGraphProps {
   multiplier: number;
   phase: AviatorPhase;
+  bettingSecondsLeft?: number;
   className?: string;
 }
 
@@ -125,7 +127,12 @@ function computeTipFromProgress(
   return { tip, angleRad, samples };
 }
 
-export function AviatorFlightGraph({ multiplier, phase, className }: AviatorFlightGraphProps) {
+export function AviatorFlightGraph({
+  multiplier,
+  phase,
+  bettingSecondsLeft = 0,
+  className,
+}: AviatorFlightGraphProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const planePoseRef = useRef<PlanePose>({ ...DEFAULT_POSE });
@@ -320,7 +327,13 @@ export function AviatorFlightGraph({ multiplier, phase, className }: AviatorFlig
         isCrashed={isCrashed}
       />
 
+      <AviatorBettingCountdown phase={phase} secondsLeft={bettingSecondsLeft} />
       <AviatorMultiplierHud targetMultiplier={multiplier} phase={phase} />
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.45)_100%)]"
+      />
     </div>
   );
 }

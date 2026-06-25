@@ -22,7 +22,7 @@ export default function ProfileReferralPage() {
           </Button>
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-black text-slate-950 dark:text-white">Referral</h1>
-            <p className="mt-1 text-sm text-slate-400">Share your code and earn commission when friends play.</p>
+            <p className="mt-1 text-sm text-slate-400">Share your code. Friends get ₹100 when they sign up.</p>
           </div>
         </div>
 
@@ -43,8 +43,7 @@ export default function ProfileReferralPage() {
               <div>
                 <p className="font-semibold text-slate-950 dark:text-white">Invite friends</p>
                 <p className="mt-1 leading-6 text-slate-400">
-                  Your referral code is available as soon as you sign up. Share it at signup so friends join with your
-                  link.
+                  Friends who use your referral code at signup receive ₹100 in their wallet instantly.
                 </p>
               </div>
             </div>

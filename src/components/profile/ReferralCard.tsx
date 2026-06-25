@@ -88,9 +88,9 @@ export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardPro
   return (
     <section className="glass-card rounded-2xl p-4">
       <div className="mb-4">
-        <h2 className="text-lg font-black text-slate-950 dark:text-white">Invite & Earn</h2>
+        <h2 className="text-lg font-black text-slate-950 dark:text-white">Invite Friends</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Share your referral code with friends and earn commission on their play.
+          Share your referral code. Friends get {formatCurrency(status.signupBonus)} when they sign up.
         </p>
       </div>
 
@@ -99,12 +99,6 @@ export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardPro
       <div className="mt-4">
         <ReferralCountBadge count={referredUserCount} compact />
       </div>
-
-      {status.earnings.totalEarned > 0 ? (
-        <p className="mt-2 text-sm font-semibold text-emerald-600 dark:text-emerald-300">
-          Referral earnings: {formatCurrency(status.earnings.totalEarned)}
-        </p>
-      ) : null}
 
       {status.referredBy ? (
         <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">

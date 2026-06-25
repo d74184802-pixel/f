@@ -49,7 +49,11 @@ function SignupForm() {
 
     try {
       await signup(parsed.data);
-      toast.success("Account created");
+      toast.success(
+        parsed.data.referralCode?.trim()
+          ? "Account created. You received ₹100 referral bonus!"
+          : "Account created",
+      );
       router.replace(routes.home);
     } catch (error) {
       toast.error(getSafeApiErrorMessage(error));
@@ -88,6 +92,7 @@ function SignupForm() {
           leftIcon={<Gift size={16} />}
           error={errors.referralCode?.message}
           placeholder="AB12CD34"
+          helperText="Get ₹100 bonus when you sign up with a valid referral code"
           autoCapitalize="characters"
           {...register("referralCode")}
         />

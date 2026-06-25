@@ -4,38 +4,20 @@ export interface ReferralUserSummary {
   referralCode: string;
 }
 
-export interface ReferralCommissionLevel {
-  level: number;
-  feeSharePercent: number;
+export interface ReferralSignupPlan {
+  signupBonus: number;
   description: string;
-}
-
-export interface ReferralCommissionPlan {
-  platformFeePercent: number;
-  levels: ReferralCommissionLevel[];
-}
-
-export interface ReferralEarningsByLevel {
-  level1: number;
-  level2: number;
-  level3: number;
-}
-
-export interface ReferralEarnings {
-  totalEarned: number;
-  commissionCount: number;
-  earningsByLevel: ReferralEarningsByLevel;
-  countsByLevel: ReferralEarningsByLevel;
 }
 
 export interface ReferralStatus {
   referralCode: string;
   referralCodeActive: boolean;
-  canInviteOthers: boolean;
-  /** Users who registered with this referral code */
   invitedCount: number;
+  /** Users who registered with this referral code */
   referredUserCount: number;
   referredBy: ReferralUserSummary | null;
-  commissionPlan: ReferralCommissionPlan;
-  earnings: ReferralEarnings;
+  canInviteOthers: boolean;
+  signupBonus: number;
+  signupPlan: ReferralSignupPlan;
+  receivedSignupBonus: number;
 }

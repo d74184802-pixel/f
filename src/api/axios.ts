@@ -6,12 +6,15 @@ import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/
 
 export const api = axios.create({
   baseURL: ENV.API_URL,
-  timeout: 12_000,
+  timeout: 20_000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+/** Longer timeout for auth — backend may cold-start on Railway. */
+export const AUTH_REQUEST_TIMEOUT_MS = 30_000;
 
 const AUTH_SKIP_PATHS = [
   "/api/auth/send-registration-otp",
@@ -39,6 +42,10 @@ function shouldAttachAuth(config: InternalAxiosRequestConfig): boolean {
 }
 
 api.interceptors.request.use((config) => {
+  if (typeof window !== "undefined" && !ENV.API_URL) {
+    return Promise.reject(new Error("API URL is not configured."));
+  }
+
   if (typeof window === "undefined" || !shouldAttachAuth(config)) {
     return config;
   }

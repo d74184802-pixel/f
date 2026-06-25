@@ -1,4 +1,5 @@
 import { AxiosError, isAxiosError } from "axios";
+import { ENV } from "@/src/config/env";
 
 const GENERIC_MESSAGE = "Something went wrong. Please try again.";
 
@@ -88,12 +89,19 @@ export function getSafeApiErrorMessage(error: unknown): string {
       return STATUS_MESSAGES[status];
     }
 
-    if (error.code === "ECONNABORTED") {
-      return "Request timed out. Please try again.";
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+      return "The server took too long to respond. Please try again.";
+    }
+
+    if (error.code === "ERR_CANCELED") {
+      return GENERIC_MESSAGE;
     }
 
     if (!error.response) {
-      return "Network error. Check your connection and try again.";
+      if (!ENV.API_URL) {
+        return "App configuration error. Please refresh the page or contact support.";
+      }
+      return "Unable to reach the server right now. Please try again in a moment.";
     }
 
     return GENERIC_MESSAGE;

@@ -1,4 +1,5 @@
-import { api } from "./axios";
+import { api, AUTH_REQUEST_TIMEOUT_MS } from "./axios";
+import { withTransientRetry } from "@/src/lib/api/retry";
 import type { AuthSession, LoginPayload, MeResponse, SignupPayload, User } from "@/src/types/auth.types";
 import type { ReferralStatus } from "@/src/types/referral.types";
 
@@ -52,14 +53,18 @@ type LoginResponse = {
 };
 
 export const loginApi = async (data: LoginPayload): Promise<AuthSession> => {
-  const response = await api.post<LoginResponse>("/api/auth/login", data);
+  return withTransientRetry(async () => {
+    const response = await api.post<LoginResponse>("/api/auth/login", data, {
+      timeout: AUTH_REQUEST_TIMEOUT_MS,
+    });
 
-  return {
-    token: response.data.token,
-    user: normalizeUser(response.data.user),
-    requiresAdminPasscode: response.data.requiresAdminPasscode,
-    adminVerified: response.data.adminVerified,
-  };
+    return {
+      token: response.data.token,
+      user: normalizeUser(response.data.user),
+      requiresAdminPasscode: response.data.requiresAdminPasscode,
+      adminVerified: response.data.adminVerified,
+    };
+  });
 };
 
 export const registerApi = async (data: SignupPayload): Promise<AuthSession> => {
@@ -73,14 +78,18 @@ export const registerApi = async (data: SignupPayload): Promise<AuthSession> => 
     body.referralCode = data.referralCode;
   }
 
-  const response = await api.post<LoginResponse>("/api/auth/register", body);
+  return withTransientRetry(async () => {
+    const response = await api.post<LoginResponse>("/api/auth/register", body, {
+      timeout: AUTH_REQUEST_TIMEOUT_MS,
+    });
 
-  return {
-    token: response.data.token,
-    user: normalizeUser(response.data.user),
-    requiresAdminPasscode: response.data.requiresAdminPasscode,
-    adminVerified: response.data.adminVerified,
-  };
+    return {
+      token: response.data.token,
+      user: normalizeUser(response.data.user),
+      requiresAdminPasscode: response.data.requiresAdminPasscode,
+      adminVerified: response.data.adminVerified,
+    };
+  });
 };
 
 export const verifyAdminPasscodeApi = async (passcode: string): Promise<AuthSession & { message: string }> => {

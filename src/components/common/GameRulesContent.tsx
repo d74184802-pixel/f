@@ -191,11 +191,52 @@ export function GameRulesContent({ referralStatus }: GameRulesContentProps) {
             </p>
           </div>
 
+          <div className="rounded-lg border border-emerald-400/25 bg-emerald-400/10 p-3">
+            <p className="font-semibold text-emerald-700 dark:text-emerald-200">Referrer bonus</p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">
+              The referrer receives{" "}
+              <span className="font-bold">
+                {formatCurrency(referralStatus?.referrerBonus ?? 100)}
+              </span>{" "}
+              for every new user who signs up with their code.
+            </p>
+          </div>
+
+          {referralStatus?.commissionPlan ? (
+            <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-white/10">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-100 text-[10px] uppercase tracking-wider text-slate-500 dark:bg-white/[0.04]">
+                  <tr>
+                    <th className="px-2.5 py-2 font-semibold">Level</th>
+                    <th className="px-2.5 py-2 font-semibold">Your share</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                  {referralStatus.commissionPlan.levels.map((level) => (
+                    <tr key={level.level}>
+                      <td className="px-2.5 py-2">
+                        <p className="font-semibold text-slate-950 dark:text-white">Level {level.level}</p>
+                        <p className="text-[10px] text-slate-500">{level.description}</p>
+                      </td>
+                      <td className="px-2.5 py-2 font-bold text-emerald-600 dark:text-emerald-300">
+                        {level.feeSharePercent}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="border-t border-slate-200 px-2.5 py-2 text-[10px] text-slate-500 dark:border-white/10">
+                Commission is calculated from a {referralStatus.commissionPlan.platformFeePercent}% platform fee on
+                bets placed by players in your referral chain. Earnings are credited to your wallet.
+              </p>
+            </div>
+          ) : null}
+
           <Link
             href={routes.profileReferral}
             className="inline-flex text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-300"
           >
-            View your referral code →
+            View your referral code &amp; earnings →
           </Link>
         </div>
       </RuleSection>

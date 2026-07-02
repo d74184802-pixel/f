@@ -90,7 +90,8 @@ export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardPro
       <div className="mb-4">
         <h2 className="text-lg font-black text-slate-950 dark:text-white">Invite Friends</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Share your referral code. Friends get {formatCurrency(status.signupBonus)} when they sign up.
+          Share your referral code. Friends get {formatCurrency(status.signupBonus)} and you get{" "}
+          {formatCurrency(status.referrerBonus)} on every signup.
         </p>
       </div>
 

@@ -3,19 +3,19 @@ import { Toaster } from "react-hot-toast";
 import { AuthHydrator } from "@/src/components/auth/AuthHydrator";
 import { SocketBridge } from "@/src/components/layout/SocketBridge";
 import { ThemeHydrator } from "@/src/components/common/ThemeHydrator";
-import { MaintenanceScreen } from "@/src/components/maintenance/MaintenanceScreen";
+// import { MaintenanceScreen } from "@/src/components/maintenance/MaintenanceScreen";
 
 // Maintenance mode — uncomment the block below and redeploy to lock the whole app.
-const MAINTENANCE_MODE = true;
+// const MAINTENANCE_MODE = true;
 
 interface AppProps {
   children: ReactNode;
 }
 
 export function App({ children }: AppProps) {
-  if (MAINTENANCE_MODE) {
-    return <MaintenanceScreen />;
-  }
+  // if (MAINTENANCE_MODE) {
+  //   return <MaintenanceScreen />;
+  // }
 
   return (
     <>

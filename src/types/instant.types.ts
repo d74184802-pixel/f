@@ -1,4 +1,13 @@
-export type InstantGameId = "bomb" | "dice" | "plinko" | "wheel";
+export type InstantGameId =
+  | "bomb"
+  | "dice"
+  | "plinko"
+  | "wheel"
+  | "roulette"
+  | "andar-bahar"
+  | "teen-patti"
+  | "horse-racing"
+  | "monopoly";
 
 export interface InstantPlayResponse {
   betId: string;

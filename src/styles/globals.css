@@ -231,32 +231,151 @@ textarea {
 }
 
 .plinko-board-hd {
+  container-type: size;
+  container-name: plinko-board;
+  width: 100%;
   height: 100%;
-  max-height: min(100%, 52dvh);
+  min-height: 0;
+  backdrop-filter: blur(6px);
+  --plinko-scale: 1;
+}
+
+.plinko-peg {
+  width: calc(clamp(0.45rem, 3.2cqmin, 1rem) * var(--plinko-scale, 1));
+  height: calc(clamp(0.45rem, 3.2cqmin, 1rem) * var(--plinko-scale, 1));
+}
+
+.plinko-ball {
+  width: calc(clamp(1rem, 5.5cqmin, 1.85rem) * var(--plinko-scale, 1));
+  height: calc(clamp(1rem, 5.5cqmin, 1.85rem) * var(--plinko-scale, 1));
+}
+
+.plinko-drop-chute {
+  height: calc(clamp(0.85rem, 3.2cqh, 1.35rem) * var(--plinko-scale, 1));
+  width: calc(clamp(2rem, 20cqw, 3.25rem) * var(--plinko-scale, 1));
+}
+
+.plinko-drop-label {
+  font-size: calc(clamp(0.5rem, 1.8cqmin, 0.7rem) * var(--plinko-scale, 1));
+}
+
+.plinko-bucket-panel {
+  padding: calc(clamp(0.15rem, 1.2cqh, 0.45rem) * var(--plinko-scale, 1));
+}
+
+.plinko-bucket-row {
+  gap: calc(clamp(0.1rem, 0.55cqw, 0.3rem) * var(--plinko-scale, 1));
+}
+
+.plinko-bucket-divider {
+  top: calc(clamp(-0.35rem, -2.2cqh, -0.55rem) * var(--plinko-scale, 1));
+  height: calc(clamp(0.35rem, 2.2cqh, 0.55rem) * var(--plinko-scale, 1));
+  width: 70%;
+}
+
+.plinko-bucket {
+  padding-block: calc(clamp(0.22rem, 2cqh, 0.6rem) * var(--plinko-scale, 1));
+  font-size: calc(clamp(0.55rem, 2.8cqmin, 0.9rem) * var(--plinko-scale, 1));
+}
+
+.plinko-result-banner {
+  font-size: calc(clamp(0.58rem, 2cqmin, 0.82rem) * var(--plinko-scale, 1));
+  margin-top: calc(clamp(0.2rem, 1.2cqh, 0.45rem) * var(--plinko-scale, 1));
+}
+
+.plinko-board-active {
+  box-shadow:
+    inset 0 1px 0 rgba(94, 201, 184, 0.2),
+    0 0 0 1px rgba(45, 212, 191, 0.15),
+    0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.plinko-board-jackpot {
+  animation: plinko-board-jackpot 1.2s ease-in-out infinite;
+}
+
+@keyframes plinko-board-jackpot {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(250, 204, 21, 0.25),
+      0 0 0 1px rgba(250, 204, 21, 0.2),
+      0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(250, 204, 21, 0.4),
+      0 0 24px rgba(250, 204, 21, 0.25),
+      0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@keyframes plinko-drop-hint {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(2px);
+  }
+}
+
+.plinko-drop-hint {
+  animation: plinko-drop-hint 1.1s ease-in-out infinite;
+}
+
+.plinko-ball-jackpot {
+  animation:
+    plinko-ball-glow 0.55s ease-in-out infinite,
+    instant-pop-in 0.35s ease-out both;
+}
+
+.plinko-sparkle::before {
+  content: "✦";
+  font-size: 0.65rem;
+  animation: plinko-sparkle-float 1.8s ease-in-out infinite;
+}
+
+@keyframes plinko-sparkle-float {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0) scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.1);
+  }
+}
+
+.plinko-peg-hit {
+  animation: plinko-peg-hit 0.18s ease-out both;
+}
+
+@keyframes plinko-peg-hit {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
 }
 
 @media (max-height: 740px) {
-  .plinko-board-hd {
-    max-height: min(100%, 46dvh);
-  }
-
   .plinko-stage-grid {
     gap: 0.2rem;
   }
 }
 
 @media (max-height: 640px) {
-  .plinko-board-hd {
-    max-height: min(100%, 40dvh);
-  }
-
   .plinko-bucket-row {
-    padding: 0.12rem;
+    gap: 0.1rem;
   }
-}
-
-.plinko-peg-hit {
-  animation: instant-pop-in 0.2s ease-out both;
 }
 
 @keyframes bomb-tile-flip {

@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isAdminPath, isGuestOnlyPath, isProtectedPath } from "@/src/config/auth-routes";
 
-const AUTH_COOKIE = "bigwin_token";
-const ROLE_COOKIE = "bigwin_role";
-const ADMIN_VERIFIED_COOKIE = "bigwin_admin_verified";
+const AUTH_COOKIE = "fiewin_token";
+const ROLE_COOKIE = "fiewin_role";
+const ADMIN_VERIFIED_COOKIE = "fiewin_admin_verified";
 
 function hasAuthToken(request: NextRequest): boolean {
   const token = request.cookies.get(AUTH_COOKIE)?.value;
@@ -65,6 +65,15 @@ export const config = {
     "/home",
     "/game",
     "/aviator",
+    "/bomb",
+    "/dice",
+    "/plinko",
+    "/wheel",
+    "/roulette",
+    "/andar-bahar",
+    "/teen-patti",
+    "/horse-racing",
+    "/monopoly",
     "/wallet",
     "/withdraw",
     "/history",

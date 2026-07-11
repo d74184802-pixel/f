@@ -4,12 +4,12 @@ import { getAuthRouteGuardScript } from "@/src/lib/auth/routeGuardScript";
 import "@/src/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "BigWin Color Trading",
+  title: "Fiewin Color Trading",
   description: "Real-time color trading game interface",
   icons: {
-    icon: "/icons/bigwin_round_logo.png",
-    shortcut: "/icons/bigwin_round_logo.png",
-    apple: "/icons/bigwin_round_logo.png",
+    icon: "/icons/fiewin_round_logo.png",
+    shortcut: "/icons/fiewin_round_logo.png",
+    apple: "/icons/fiewin_round_logo.png",
   },
 };
 
@@ -21,7 +21,7 @@ export default function RootLayout({
   const themeScript = `
     (() => {
       try {
-        const stored = localStorage.getItem("bigwin-theme");
+        const stored = localStorage.getItem("fiewin-theme");
         const parsed = stored ? JSON.parse(stored) : null;
         const theme = parsed?.state?.theme || "light";
         const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;

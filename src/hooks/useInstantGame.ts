@@ -5,13 +5,16 @@ import toast from "react-hot-toast";
 import { playInstantGameApi } from "@/src/api/instant.api";
 import { INSTANT_ANIMATION_MS, PLINKO_DROP_MS, sleep } from "@/src/components/instant/instantAnimations";
 import { useAuthStore } from "@/src/store/useAuthStore";
+import { useInstantOrdersStore } from "@/src/store/useInstantOrdersStore";
 import type { InstantGameId, InstantPlayResponse } from "@/src/types/instant.types";
+import { instantPlayToSessionOrder } from "@/src/utils/instantOrderRows";
 import { MIN_BET_AMOUNT } from "@/src/utils/constants";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 
 export function useInstantGame(game: InstantGameId) {
   const balance = useAuthStore((state) => state.user?.balance ?? 0);
   const applyBalanceFromBackend = useAuthStore((state) => state.applyBalanceFromBackend);
+  const recordOrder = useInstantOrdersStore((state) => state.recordOrder);
   const [amount, setAmount] = useState(MIN_BET_AMOUNT);
   const [isLoading, setIsLoading] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -36,6 +39,7 @@ export function useInstantGame(game: InstantGameId) {
       try {
         const result = await playInstantGameApi(game, { amount, ...choice });
         applyBalanceFromBackend(result.balance);
+        recordOrder(instantPlayToSessionOrder(game, result));
         setLastResult(result);
         setIsLoading(false);
         setIsAnimating(true);
@@ -57,7 +61,7 @@ export function useInstantGame(game: InstantGameId) {
         setIsAnimating(false);
       }
     },
-    [amount, applyBalanceFromBackend, game],
+    [amount, applyBalanceFromBackend, game, recordOrder],
   );
 
   return {

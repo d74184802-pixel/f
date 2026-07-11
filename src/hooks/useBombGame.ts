@@ -12,15 +12,33 @@ import {
   warmupBombAudio,
 } from "@/src/lib/sounds/bombSounds";
 import { useAuthStore } from "@/src/store/useAuthStore";
+import { useInstantOrdersStore } from "@/src/store/useInstantOrdersStore";
 import { bombMultiplierForSafePicks } from "@/src/config/bomb";
 import { MIN_BET_AMOUNT } from "@/src/utils/constants";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
+import type { InstantSessionOrder } from "@/src/types/gameOrders.types";
+
+function bombOrderFromStart(roundId: string, amount: number, targetMultiplier: number): InstantSessionOrder {
+  return {
+    id: roundId,
+    game: "bomb",
+    roundId,
+    amount,
+    select: `${targetMultiplier}×`,
+    selectTone: "rose",
+    status: "pending",
+    payout: 0,
+    createdAt: new Date().toISOString(),
+  };
+}
 
 export type BombPhase = "idle" | "active" | "ended";
 
 export function useBombGame() {
   const balance = useAuthStore((state) => state.user?.balance ?? 0);
   const applyBalanceFromBackend = useAuthStore((state) => state.applyBalanceFromBackend);
+  const recordOrder = useInstantOrdersStore((state) => state.recordOrder);
+  const updateOrder = useInstantOrdersStore((state) => state.updateOrder);
   const [amount, setAmount] = useState(MIN_BET_AMOUNT);
   const [targetMultiplier, setTargetMultiplier] = useState(3);
   const [phase, setPhase] = useState<BombPhase>("idle");
@@ -126,6 +144,11 @@ export function useBombGame() {
             setMultiplier(0);
             setWon(false);
             setPayout(0);
+            updateOrder(roundIdRef.current!, {
+              status: "lost",
+              select: `${result.multiplier ?? 0}×`,
+              payout: 0,
+            });
             setPhase("ended");
             break;
           }
@@ -156,7 +179,7 @@ export function useBombGame() {
         void processPickQueue();
       }
     }
-  }, [applyBalanceFromBackend]);
+  }, [applyBalanceFromBackend, updateOrder]);
 
   const pick = useCallback(
     (tile: number) => {
@@ -196,10 +219,12 @@ export function useBombGame() {
       applyBalanceFromBackend(result.balance);
       playBombStart();
       clearPickQueue();
+      const nextRoundId = result.roundId as string;
+      recordOrder(bombOrderFromStart(nextRoundId, amount, targetMultiplier));
       picksRef.current = [];
       safePicksRef.current = [];
-      setRoundId(result.roundId as string);
-      roundIdRef.current = result.roundId as string;
+      setRoundId(nextRoundId);
+      roundIdRef.current = nextRoundId;
       setPicks([]);
       setSafePicks([]);
       setMultiplier(0);
@@ -213,7 +238,7 @@ export function useBombGame() {
     } finally {
       setIsStarting(false);
     }
-  }, [amount, applyBalanceFromBackend, clearPickQueue, targetMultiplier]);
+  }, [amount, applyBalanceFromBackend, clearPickQueue, recordOrder, targetMultiplier]);
 
   const cashout = useCallback(async () => {
     if (!roundId || phase !== "active" || isCashingOut || isSyncing) {
@@ -238,6 +263,11 @@ export function useBombGame() {
       setMultiplier(result.multiplier as number);
       setWon(Boolean(result.won));
       setPayout(result.payout as number);
+      updateOrder(roundId, {
+        status: result.won ? "won" : "lost",
+        select: `${result.multiplier as number}×`,
+        payout: result.payout as number,
+      });
       setPhase("ended");
       phaseRef.current = "ended";
     } catch (error) {
@@ -245,7 +275,7 @@ export function useBombGame() {
     } finally {
       setIsCashingOut(false);
     }
-  }, [applyBalanceFromBackend, clearPickQueue, isCashingOut, isSyncing, phase, roundId]);
+  }, [applyBalanceFromBackend, clearPickQueue, isCashingOut, isSyncing, phase, roundId, updateOrder]);
 
   return {
     amount,
@@ -267,6 +297,7 @@ export function useBombGame() {
     isCashingOut,
     isLoading: isStarting || isCashingOut || isSyncing,
     roundKey,
+    roundId,
     resetRound,
     start,
     pick,

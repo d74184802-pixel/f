@@ -68,7 +68,7 @@ function SignupForm() {
     >
       <div className="mb-8">
         <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-violet-500 text-xl font-black text-white dark:bg-violet-400 dark:text-slate-950">
-          B
+          F
         </div>
         <h1 className="text-3xl font-black text-slate-950 dark:text-white">Create Account</h1>
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">

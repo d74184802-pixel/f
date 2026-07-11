@@ -25,6 +25,7 @@ export default function BombPage() {
     isStarting,
     isCashingOut,
     roundKey,
+    roundId,
     resetRound,
     start,
     pick,
@@ -50,6 +51,8 @@ export default function BombPage() {
         canPlay={false}
         playLabel=""
         onPlay={() => undefined}
+        gameOrders="bomb"
+        ordersRoundId={roundId ?? undefined}
       >
         <BombStage
           key={roundKey}

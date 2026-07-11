@@ -1,22 +1,24 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import clsx from "clsx";
 import { betSchema } from "@/src/utils/validators";
-import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
-import { X } from "lucide-react";
+import { Wallet } from "lucide-react";
 
-import { Button } from "@/src/components/common/Button";
-import { AmountSelector } from "@/src/components/game/AmountSelector";
+import { BetAmountStepper } from "@/src/components/game/BetAmountStepper";
+import {
+  BetBottomSheet,
+  BetBottomSheetConfirmButton,
+  BetBottomSheetHeader,
+  BetBottomSheetHint,
+} from "@/src/components/game/BetBottomSheet";
 
 import { COLOR_META } from "@/src/utils/constants";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 
 import type { ActiveBetType } from "@/src/store/useGameStore";
-import type {
-  ColorChoice,
-  NumberChoice,
-} from "@/src/types/game.types";
+import type { ColorChoice, NumberChoice } from "@/src/types/game.types";
 
 interface BetModalProps {
   isOpen: boolean;
@@ -24,6 +26,7 @@ interface BetModalProps {
   selectedColor: ColorChoice | null;
   selectedNumber: NumberChoice | null;
   defaultAmount: number;
+  balance: number;
   isLocked: boolean;
   isLoading: boolean;
   onAmountChange: (amount: number) => void;
@@ -31,13 +34,11 @@ interface BetModalProps {
   onConfirm: (amount: number) => Promise<void>;
 }
 
-function titleFor(
-  betType: Exclude<ActiveBetType, null>,
-): string {
-  return betType === "color"
-    ? "Confirm Color Bet"
-    : "Confirm Number Bet";
+function titleFor(betType: Exclude<ActiveBetType, null>): string {
+  return betType === "color" ? "Color bet" : "Number bet";
 }
+
+const COLOR_QUICK_AMOUNTS = [10, 50, 100, 500, 1000, 5000];
 
 export function BetModal({
   isOpen,
@@ -45,6 +46,7 @@ export function BetModal({
   selectedColor,
   selectedNumber,
   defaultAmount,
+  balance,
   isLocked,
   isLoading,
   onAmountChange,
@@ -59,15 +61,19 @@ export function BetModal({
       return COLOR_META[selectedColor].label;
     }
 
-    if (
-      betType === "number" &&
-      selectedNumber !== null
-    ) {
-      return `No. ${selectedNumber}`;
+    if (betType === "number" && selectedNumber !== null) {
+      return `Number ${selectedNumber}`;
     }
 
     return "—";
   }, [betType, selectedColor, selectedNumber]);
+
+  const selectionColorClass = useMemo(() => {
+    if (betType === "color" && selectedColor) {
+      return `bg-gradient-to-br ${COLOR_META[selectedColor].className}`;
+    }
+    return "bg-gradient-to-br from-violet-500 to-violet-700";
+  }, [betType, selectedColor]);
 
   function handleClose(): void {
     setTouched(false);
@@ -77,10 +83,7 @@ export function BetModal({
   const parsedAmount = betSchema.safeParse({ amount: defaultAmount });
   const amountValid = parsedAmount.success;
 
-  const amountError =
-    touched && !amountValid
-      ? "Enter a valid amount"
-      : undefined;
+  const amountError = touched && !amountValid ? "Enter a valid amount" : undefined;
 
   async function handleConfirm(): Promise<void> {
     if (isSubmittingRef.current || isLoading) {
@@ -99,6 +102,11 @@ export function BetModal({
       return;
     }
 
+    if (parsedAmount.data.amount > balance) {
+      toast.error("Insufficient balance");
+      return;
+    }
+
     isSubmittingRef.current = true;
     try {
       await onConfirm(parsedAmount.data.amount);
@@ -107,113 +115,60 @@ export function BetModal({
     }
   }
 
-  const heading = betType
-    ? titleFor(betType)
-    : "Confirm Bet";
+  const heading = betType ? titleFor(betType) : "Place bet";
 
   return (
-    <AnimatePresence>
-      {isOpen ? (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={handleClose}
-        >
-          <motion.div
-            className="w-full max-w-[380px] rounded-t-xl border border-white/10 bg-slate-950 px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-white shadow-2xl"
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{
-              type: "spring",
-              stiffness: 260,
-              damping: 28,
-            }}
-            onClick={(event) =>
-              event.stopPropagation()
-            }
+    <BetBottomSheet
+      isOpen={isOpen}
+      onClose={handleClose}
+      footer={
+        <>
+          {amountError ? <p className="text-center text-xs font-medium text-red-300">{amountError}</p> : null}
+          <BetBottomSheetConfirmButton
+            isLoading={isLoading}
+            disabled={!amountValid || isLoading || isLocked || defaultAmount > balance}
+            onClick={() => void handleConfirm()}
           >
-            {/* HEADER */}
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                  {heading}
-                </p>
+            Confirm bet · {formatCurrency(defaultAmount)}
+          </BetBottomSheetConfirmButton>
+          <BetBottomSheetHint />
+        </>
+      }
+    >
+      <BetBottomSheetHeader
+        eyebrow={heading}
+        title={selectionLabel}
+        subtitle={
+          <span className="inline-flex items-center gap-1.5">
+            <Wallet size={12} className="text-emerald-400" />
+            Balance {formatCurrency(balance)}
+          </span>
+        }
+        badge={
+          <span
+            className={clsx(
+              "grid h-11 w-11 place-items-center rounded-2xl text-sm font-black text-white shadow-lg ring-2 ring-white/15",
+              selectionColorClass,
+            )}
+          >
+            {betType === "number" && selectedNumber !== null
+              ? selectedNumber
+              : selectedColor?.[0]?.toUpperCase() ?? "?"}
+          </span>
+        }
+      />
 
-                <p className="mt-1 text-base font-black">
-                  {selectionLabel}
-                </p>
-              </div>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 rounded-lg p-0 text-slate-200"
-                onClick={handleClose}
-                aria-label="Close bet modal"
-              >
-                <X size={14} />
-              </Button>
-            </div>
-
-            {/* STAKE */}
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-2.5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-slate-200">
-                  Stake
-                </p>
-
-                <p className="text-xs font-black text-emerald-200">
-                  {formatCurrency(defaultAmount)}
-                </p>
-              </div>
-            </div>
-
-            {/* AMOUNT */}
-            <div className="mt-3">
-              <AmountSelector
-                value={defaultAmount}
-                error={amountError}
-                disabled={isLoading}
-                onChange={(amount) => {
-                  setTouched(true);
-                  onAmountChange(amount);
-                }}
-                quickAmounts={[
-                  10,
-                  50,
-                  100,
-                  500,
-                  1000,
-                  5000,
-                ]}
-              />
-            </div>
-
-            {/* BUTTON */}
-            <Button
-              type="button"
-              size="sm"
-              className="mt-3 w-full rounded-lg"
-              isLoading={isLoading}
-              disabled={
-                !amountValid ||
-                isLoading ||
-                isLocked
-              }
-              onClick={handleConfirm}
-            >
-              Confirm Bet
-            </Button>
-
-            <p className="mt-2 text-center text-[10px] text-slate-400">
-              Tap outside to close
-            </p>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+      <BetAmountStepper
+        amount={defaultAmount}
+        balance={balance}
+        disabled={isLoading || isLocked}
+        isOpen={isOpen}
+        quickAmounts={COLOR_QUICK_AMOUNTS}
+        onChange={(amount) => {
+          setTouched(true);
+          onAmountChange(amount);
+        }}
+      />
+    </BetBottomSheet>
   );
 }

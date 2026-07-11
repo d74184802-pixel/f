@@ -6,16 +6,23 @@ interface AddMoneyStatusBadgeProps {
 }
 
 const statusClasses: Record<AddMoneyStatus, string> = {
-  PENDING: "bg-amber-400/15 text-amber-700 dark:text-amber-200",
-  CONFIRMED: "bg-emerald-400/15 text-emerald-700 dark:text-emerald-200",
-  REJECTED: "bg-red-400/15 text-red-700 dark:text-red-200",
-  EXPIRED: "bg-slate-400/15 text-slate-600 dark:text-slate-300",
+  PENDING: "bg-amber-100 text-amber-700",
+  CONFIRMED: "bg-emerald-100 text-emerald-700",
+  REJECTED: "bg-red-100 text-red-600",
+  EXPIRED: "bg-slate-100 text-slate-500",
+};
+
+const statusLabels: Record<AddMoneyStatus, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Approved",
+  REJECTED: "Rejected",
+  EXPIRED: "Expired",
 };
 
 export function AddMoneyStatusBadge({ status }: AddMoneyStatusBadgeProps) {
   return (
-    <span className={clsx("rounded-full px-2 py-0.5 text-[10px] font-black uppercase", statusClasses[status])}>
-      {status}
+    <span className={clsx("shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide", statusClasses[status])}>
+      {statusLabels[status]}
     </span>
   );
 }

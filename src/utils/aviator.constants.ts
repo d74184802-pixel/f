@@ -6,4 +6,4 @@ export const AVIATOR_MIN_AUTO_CASHOUT = 1.01;
 export const AVIATOR_MAX_AUTO_CASHOUT = 100;
 export const AVIATOR_QUICK_AMOUNTS = [50, 100, 250, 500, 1000];
 export const AVIATOR_HISTORY_LIMIT = 12;
-export const AVIATOR_MOCK_STORAGE_KEY = "bigwin-aviator-mock-enabled";
+export const AVIATOR_MOCK_STORAGE_KEY = "fiewin-aviator-mock-enabled";

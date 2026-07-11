@@ -14,7 +14,7 @@ api.interceptors.request.use((config) => {
     return config;
   }
 
-  const token = window.localStorage.getItem("bigwin-auth-token");
+  const token = window.localStorage.getItem("fiewin-auth-token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

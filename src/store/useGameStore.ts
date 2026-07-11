@@ -62,7 +62,7 @@ interface GameState {
   clearOutcome: () => void;
 }
 
-export const CURRENT_ROUND_STORAGE_KEY = "bigwin-current-round";
+export const CURRENT_ROUND_STORAGE_KEY = "fiewin-current-round";
 
 function normalizeOutcomeColor(color: string): ColorChoice {
   const value = color.toLowerCase();

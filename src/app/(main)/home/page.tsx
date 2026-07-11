@@ -1,130 +1,129 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import clsx from "clsx";
-import { motion } from "framer-motion";
-import { Flame, Gamepad2, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { AppShell } from "@/src/components/layout/AppShell";
-import { GameCard } from "@/src/components/home/GameCard";
-import { TelegramCommunityCard } from "@/src/components/home/TelegramCommunityCard";
-import { ReferralCard } from "@/src/components/profile/ReferralCard";
+import { FastwinGameCard, type FastwinGameVariant } from "@/src/components/home/fastwin/FastwinGameCard";
+import {
+  CalendarIcon3D,
+  GiftIcon3D,
+  RefreshIcon3D,
+} from "@/src/components/home/fastwin/FastwinIcons3D";
+import { FastwinReferralBanner } from "@/src/components/home/fastwin/FastwinReferralBanner";
 import { GAME_CATALOG } from "@/src/config/games";
 import { routes } from "@/src/config/routes";
-import { useReferral } from "@/src/hooks/useReferral";
 import { useAuthStore } from "@/src/store/useAuthStore";
-import { MOCK_LEADERBOARD } from "@/src/utils/constants";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 
-const liveGameCount = GAME_CATALOG.filter((game) => game.live && game.href).length;
-
-const rankStyles: Record<number, string> = {
-  1: "bg-amber-50 text-amber-700 ring-amber-200",
-  2: "bg-slate-100 text-slate-600 ring-slate-200",
-  3: "bg-orange-50 text-orange-700 ring-orange-200",
+const HOME_GAME_VARIANTS: Record<string, FastwinGameVariant> = {
+  crash: "aviator",
+  "fast-parity": "fast-parity",
+  bomb: "bomb",
+  dice: "dice",
+  plinko: "plinko",
+  "lucky-wheel": "wheel",
+  roulette: "roulette",
+  "andar-bahar": "andar-bahar",
+  "teen-patti": "teen-patti",
+  "horse-racing": "horse-racing",
+  monopoly: "monopoly",
 };
 
 export default function HomePage() {
   const router = useRouter();
 
   const user = useAuthStore((state) => state.user);
-  const role = useAuthStore((state) => state.role);
-  const { status: referralStatus, isLoading: isReferralLoading } = useReferral();
+  const refreshUser = useAuthStore((state) => state.refreshUser);
 
+  const balance = user?.balance ?? 0;
+  const userId = user?.id ?? "—";
 
   return (
     <AppShell>
-      <div className="space-y-5">
-
-      <TelegramCommunityCard />
-        <section>
-          <div className="mb-3 flex items-end justify-between px-0.5">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">All games</h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Tap a card to start playing</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            {GAME_CATALOG.map((game) => (
-              <GameCard
-                key={game.id}
-                game={game}
-                onClick={game.href ? () => router.push(game.href!) : undefined}
-              />
-            ))}
-          </div>
-        </section>
-
-        {role !== "admin" ? (
-          <ReferralCard status={referralStatus} isLoading={isReferralLoading} detailsHref={routes.profileReferral} />
-        ) : null}
-
-
-        <section className="glass-card rounded-2xl p-3.5">
-          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">Your snapshot</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { icon: Flame, label: "Hot rounds", value: "28", tone: "text-orange-500" },
-              { icon: Trophy, label: "Win rate", value: "62%", tone: "text-amber-500" },
-              { icon: ShieldCheck, label: "KYC", value: user?.kycStatus ?? "verified", tone: "text-emerald-600" },
-            ].map((stat) => {
-              const Icon = stat.icon;
-              return (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-slate-200/90 bg-white p-2.5 dark:border-white/10 dark:bg-white/[0.04]"
-                >
-                  <div className={clsx("mb-2 inline-flex rounded-lg bg-slate-50 p-1.5 dark:bg-white/5", stat.tone)}>
-                    <Icon size={14} aria-hidden />
-                  </div>
-                  <p className="text-base font-black capitalize leading-none text-slate-950 dark:text-white">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1.5 text-[10px] leading-tight text-slate-500 dark:text-slate-400">{stat.label}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="glass-card rounded-2xl p-3.5">
-          <div className="mb-3 flex items-center gap-2">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
-              <Sparkles size={14} aria-hidden />
-            </span>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Top payouts</h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Recent big wins</p>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            {MOCK_LEADERBOARD.map((entry) => (
-              <div
-                key={entry.rank}
-                className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 dark:border-transparent dark:bg-white/[0.04]"
-              >
-                <span
-                  className={clsx(
-                    "grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-black ring-1",
-                    rankStyles[entry.rank] ?? "bg-white text-slate-500 ring-slate-200",
-                  )}
-                >
-                  {entry.rank}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-slate-950 dark:text-white">{entry.player}</p>
-                  <p className="truncate text-[10px] capitalize text-slate-500 dark:text-slate-400">
-                    {entry.color} · {formatCurrency(entry.amount)}
-                  </p>
-                </div>
-                <p className="shrink-0 text-sm font-black text-emerald-600 dark:text-emerald-300">
-                  {formatCurrency(entry.payout)}
+      <div className="space-y-3.5 bg-white pb-4">
+        <section className="px-0.5 pt-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium text-slate-500">Balance</p>
+              <div className="mt-0.5 flex items-center gap-2">
+                <p className="text-[1.65rem] font-black leading-none tracking-tight text-slate-950">
+                  {formatCurrency(balance)}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => void refreshUser()}
+                  className="grid h-7 w-7 place-items-center rounded-full text-slate-700 transition hover:bg-slate-100"
+                  aria-label="Refresh balance"
+                >
+                  <RefreshIcon3D />
+                </button>
               </div>
-            ))}
+              <p className="mt-1.5 text-xs text-slate-400">ID:{userId}</p>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => router.push(routes.addMoney)}
+                className="min-w-[5.5rem] rounded-xl bg-[#38bdf8] px-4 py-2 text-sm font-bold text-white shadow-[0_4px_12px_rgba(56,189,248,0.45)] transition hover:brightness-105"
+              >
+                Recharge
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push(routes.withdraw)}
+                className="min-w-[5.5rem] rounded-xl bg-slate-100 px-4 py-2 text-sm font-bold text-slate-500 transition hover:bg-slate-200"
+              >
+                Withdraw
+              </button>
+            </div>
           </div>
+
+          {/* <div className="mt-4 flex items-center gap-8">
+            <button
+              type="button"
+              onClick={() => toast("Task reward coming soon")}
+              className="flex items-center gap-2.5 text-left transition active:scale-[0.98]"
+            >
+              <GiftIcon3D size={42} />
+              <span className="text-sm font-extrabold text-slate-900">Task reward</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toast("Daily check-in coming soon")}
+              className="flex items-center gap-2.5 text-left transition active:scale-[0.98]"
+            >
+              <CalendarIcon3D size={42} />
+              <span className="text-sm font-extrabold text-slate-900">Check in</span>
+            </button>
+          </div> */}
+        </section>
+
+        <FastwinReferralBanner onRefer={() => router.push(routes.profileReferral)} />
+
+        <section className="grid grid-cols-2 gap-3 pb-2">
+          {GAME_CATALOG.map((game) => {
+            const variant = HOME_GAME_VARIANTS[game.id];
+            if (!variant) return null;
+
+            return (
+              <FastwinGameCard
+                key={game.id}
+                variant={variant}
+                title={(game.overlayTitle ?? game.title).toUpperCase().replace(/\s+/g, "-")}
+                duration={game.duration ?? "Instant"}
+                onClick={() => {
+                  if (game.href) {
+                    router.push(game.href);
+                    return;
+                  }
+                  toast("Coming soon — we're getting this ready for you.", { icon: "🎮" });
+                }}
+              />
+            );
+          })}
         </section>
       </div>
     </AppShell>

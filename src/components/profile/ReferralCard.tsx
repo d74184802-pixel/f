@@ -6,11 +6,11 @@ import { Copy, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/src/components/common/Button";
 import { Loader } from "@/src/components/common/Loader";
-import type { ReferralStatus } from "@/src/types/referral.types";
-import { formatCurrency } from "@/src/utils/formatCurrency";
 import { ReferralCommissionSection } from "@/src/components/profile/ReferralCommissionSection";
 import { ReferralCountBadge } from "@/src/components/profile/ReferralCountBadge";
-import { routes } from "@/src/config/routes";
+import type { ReferralStatus } from "@/src/types/referral.types";
+import { formatCurrency } from "@/src/utils/formatCurrency";
+import { buildReferralSignupLink } from "@/src/utils/referralLink";
 
 interface ReferralCardProps {
   status: ReferralStatus | null;
@@ -18,14 +18,8 @@ interface ReferralCardProps {
   detailsHref?: string;
 }
 
-function buildReferralSignupLink(code: string): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  return `${origin}${routes.signup}?ref=${encodeURIComponent(code)}`;
-}
-
 function InviteCodeBlock({ code }: { code: string }) {
   const inviteLink = buildReferralSignupLink(code);
-  const inviteMessage = `Join me on BigWin Color Trading. Sign up with my referral link: ${inviteLink}`;
 
   async function copyInviteLink(): Promise<void> {
     await navigator.clipboard.writeText(inviteLink);
@@ -35,8 +29,7 @@ function InviteCodeBlock({ code }: { code: string }) {
   async function shareInvite(): Promise<void> {
     if (navigator.share) {
       await navigator.share({
-        title: "BigWin Referral",
-        text: inviteMessage,
+        title: "Fiewin Referral",
         url: inviteLink,
       });
       return;
@@ -55,7 +48,7 @@ function InviteCodeBlock({ code }: { code: string }) {
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-600 dark:text-emerald-300">Referral Code</p>
         <p className="mt-2 text-3xl font-black tracking-[0.18em] text-slate-950 dark:text-white">{code}</p>
       </motion.div>
-      <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{inviteMessage}</p>
+      <p className="mt-4 break-all text-sm leading-6 text-slate-600 dark:text-slate-300">{inviteLink}</p>
       <div className="mt-4 flex gap-2">
         <Button type="button" className="flex-1 rounded-xl" variant="secondary" icon={<Copy size={18} />} onClick={copyInviteLink}>
           Copy

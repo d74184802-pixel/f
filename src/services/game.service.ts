@@ -11,8 +11,8 @@ function wait(ms = 300): Promise<void> {
   });
 }
 
-export const CURRENT_ROUND_STORAGE_KEY = "bigwin-current-round";
-const PUBLISHED_RESULT_STORAGE_KEY = "bigwin-published-result-by-round";
+export const CURRENT_ROUND_STORAGE_KEY = "fiewin-current-round";
+const PUBLISHED_RESULT_STORAGE_KEY = "fiewin-published-result-by-round";
 
 type PublishedResultByRound = Record<
   string,

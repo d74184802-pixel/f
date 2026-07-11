@@ -49,6 +49,7 @@ export default function DicePage() {
         hasResult={Boolean(lastResult && !isPlaying)}
         onNewRound={handleNewRound}
         onPlay={() => void handlePlay()}
+        gameOrders="dice"
       >
         <DiceStage
           key={roundKey}

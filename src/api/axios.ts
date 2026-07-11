@@ -1,11 +1,11 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
-import { ENV } from "@/src/config/env";
 import { getAuthToken } from "@/src/lib/auth/session";
 import { notifyUnauthorized } from "@/src/lib/auth/unauthorized";
 import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/safeError";
 
 export const api = axios.create({
-  baseURL: ENV.API_URL,
+  // Use same-origin in dev to avoid CORS; Next rewrites `/api/*` to the backend.
+  baseURL: "",
   timeout: 20_000,
   withCredentials: true,
   headers: {
@@ -42,10 +42,6 @@ function shouldAttachAuth(config: InternalAxiosRequestConfig): boolean {
 }
 
 api.interceptors.request.use((config) => {
-  if (typeof window !== "undefined" && !ENV.API_URL) {
-    return Promise.reject(new Error("API URL is not configured."));
-  }
-
   if (typeof window === "undefined" || !shouldAttachAuth(config)) {
     return config;
   }

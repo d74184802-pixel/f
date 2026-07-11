@@ -1,5 +1,5 @@
 /** Single source for client auth token storage (never log token values). */
-export const AUTH_TOKEN_STORAGE_KEY = "bigwin-auth-token";
+export const AUTH_TOKEN_STORAGE_KEY = "fiewin-auth-token";
 
 export function getAuthToken(): string | null {
   if (typeof window === "undefined") {

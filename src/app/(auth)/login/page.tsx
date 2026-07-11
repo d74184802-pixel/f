@@ -99,7 +99,7 @@ function LoginPageContent() {
       >
         <div className="mb-8">
           <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-500 text-xl font-black text-white dark:bg-emerald-400 dark:text-slate-950">
-            B
+            F
           </div>
           <h1 className="text-3xl font-black text-slate-950 dark:text-white">
             {show2FA ? "Admin Verification" : "Login"}
@@ -152,7 +152,7 @@ function LoginPageContent() {
         ) : null}
 
         <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-          New to BigWin?{" "}
+          New to Fiewin?{" "}
           <Link
             href={routes.signup}
             className="font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-300 dark:hover:text-emerald-200"

@@ -35,6 +35,7 @@ export default function WheelPage() {
         hasResult={Boolean(lastResult && !isPlaying)}
         onNewRound={resetRound}
         onPlay={() => void handlePlay()}
+        gameOrders="wheel"
       >
         <WheelStage key={roundKey} isPlaying={isPlaying} result={lastResult} />
       </InstantGameShell>

@@ -5,13 +5,14 @@ import toast from "react-hot-toast";
 import { Radio } from "lucide-react";
 import { BetModal } from "@/src/components/game/BetModal";
 import { ColorButton } from "@/src/components/game/ColorButton";
-import { GameOrdersPanel } from "@/src/components/game/GameOrdersPanel";
+import { GameOrdersSection } from "@/src/components/game/orders/GameOrdersSection";
 import { NumberGrid } from "@/src/components/game/NumberGrid";
 import { ParityRecordStrip } from "@/src/components/game/ParityRecordStrip";
 import { PeriodHeader } from "@/src/components/game/PeriodHeader";
 import { ResultPopup } from "@/src/components/game/ResultPopup";
 import { useSocket } from "@/src/hooks/useSocket";
 import { useRoundSync } from "@/src/hooks/useRoundSync";
+import { useAuthStore } from "@/src/store/useAuthStore";
 import { useGameStore } from "@/src/store/useGameStore";
 import { LOCK_BEFORE_END_SECONDS } from "@/src/utils/constants";
 import { getRoundId } from "@/src/utils/round";
@@ -29,6 +30,7 @@ export function GameSection() {
   const selectedColor = useGameStore((state) => state.selectedColor);
   const selectedNumber = useGameStore((state) => state.selectedNumber);
   const betAmount = useGameStore((state) => state.betAmount);
+  const balance = useAuthStore((state) => state.user?.balance ?? 0);
 
   const setBetAmount = useGameStore((state) => state.setBetAmount);
   const openColorBet = useGameStore((state) => state.openColorBet);
@@ -129,7 +131,7 @@ export function GameSection() {
 
         <ParityRecordStrip results={results} currentRound={currentRound} />
 
-        <GameOrdersPanel roundId={roundId} />
+        <GameOrdersSection game="color" roundId={roundId} />
       </div>
 
       <BetModal
@@ -138,6 +140,7 @@ export function GameSection() {
         selectedColor={selectedColor}
         selectedNumber={selectedNumber}
         defaultAmount={betAmount}
+        balance={balance}
         isLocked={isLocked}
         isLoading={isPlacingBet}
         onAmountChange={setBetAmount}

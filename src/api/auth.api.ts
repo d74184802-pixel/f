@@ -2,6 +2,7 @@ import { api, AUTH_REQUEST_TIMEOUT_MS } from "./axios";
 import { withTransientRetry } from "@/src/lib/api/retry";
 import type { AuthSession, LoginPayload, MeResponse, SignupPayload, User } from "@/src/types/auth.types";
 import type { ReferralStatus } from "@/src/types/referral.types";
+import { normalizeReferralStatus } from "@/src/lib/referral/normalizeReferralStatus";
 
 type RawUser = Partial<User> & {
   walletBalance?: number;
@@ -40,9 +41,9 @@ function normalizeUser(raw: RawUser): User {
 export type { RawUser };
 
 export const getReferralApi = async (): Promise<ReferralStatus> => {
-  const response = await api.get<ReferralStatus>("/api/auth/referral");
+  const response = await api.get<Partial<ReferralStatus>>("/api/auth/referral");
 
-  return response.data;
+  return normalizeReferralStatus(response.data);
 };
 
 type LoginResponse = {

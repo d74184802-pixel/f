@@ -24,9 +24,9 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             <Link href={routes.home} className="flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-400 text-sm font-black text-slate-950 shadow-[0_0_28px_rgba(52,211,153,0.35)]">
-                B
+                F
               </span>
-              <span className="text-base font-bold tracking-wide">BigWin</span>
+              <span className="text-base font-bold tracking-wide">Fiewin</span>
             </Link>
           </div>
 

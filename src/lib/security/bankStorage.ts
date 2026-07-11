@@ -1,4 +1,4 @@
-const BANK_DETAILS_SESSION_KEY = "bigwin-bank-details-session";
+const BANK_DETAILS_SESSION_KEY = "fiewin-bank-details-session";
 
 export interface SavedBankDetails {
   accountNumber?: string;

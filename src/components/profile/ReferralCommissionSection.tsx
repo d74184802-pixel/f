@@ -10,6 +10,13 @@ interface ReferralCommissionSectionProps {
 }
 
 function CommissionLevelsTable({ status }: { status: ReferralStatus }) {
+  const levels = status.commissionPlan?.levels ?? [];
+  const platformFeePercent = status.commissionPlan?.platformFeePercent ?? 2;
+
+  if (levels.length === 0) {
+    return null;
+  }
+
   return (
     <div className="overflow-hidden rounded-xl border border-white/10">
       <table className="w-full text-left text-sm">
@@ -20,7 +27,7 @@ function CommissionLevelsTable({ status }: { status: ReferralStatus }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-white/10">
-          {status.commissionPlan.levels.map((level) => (
+          {levels.map((level) => (
             <tr key={level.level}>
               <td className="px-3 py-2.5">
                 <p className="font-semibold text-slate-950 dark:text-white">
@@ -36,7 +43,7 @@ function CommissionLevelsTable({ status }: { status: ReferralStatus }) {
         </tbody>
       </table>
       <p className="border-t border-white/10 px-3 py-2 text-[11px] text-slate-500">
-        Commission is calculated from a {status.commissionPlan.platformFeePercent}% platform fee on bets placed by
+        Commission is calculated from a {platformFeePercent}% platform fee on bets placed by
         players in your referral chain.
       </p>
     </div>
@@ -47,9 +54,14 @@ export function ReferralCommissionSection({
   status,
   compact = false,
 }: ReferralCommissionSectionProps) {
-  const bonus = status.signupBonus;
-  const earnings = status.earnings;
-  const referrerBonus = status.referrerBonus;
+  const bonus = status.signupBonus ?? status.signupPlan?.signupBonus ?? 0;
+  const earnings = status.earnings ?? {
+    totalEarned: 0,
+    commissionCount: 0,
+    earningsByLevel: { level1: 0, level2: 0, level3: 0 },
+    countsByLevel: { level1: 0, level2: 0, level3: 0 },
+  };
+  const referrerBonus = status.referrerBonus ?? status.referrerPlan?.referrerBonus ?? 0;
 
   if (compact) {
     return (
@@ -99,7 +111,8 @@ export function ReferralCommissionSection({
             {formatCurrency(bonus)}
           </p>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            {status.signupPlan.description}
+            {status.signupPlan?.description ??
+              `New users receive ${formatCurrency(bonus)} when they sign up with a referral code.`}
           </p>
         </div>
 
@@ -111,7 +124,8 @@ export function ReferralCommissionSection({
             {formatCurrency(referrerBonus)}
           </p>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            {status.referrerPlan.description}
+            {status.referrerPlan?.description ??
+              `You receive ${formatCurrency(referrerBonus)} when someone signs up using your referral code.`}
           </p>
         </div>
 

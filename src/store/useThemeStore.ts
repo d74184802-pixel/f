@@ -40,7 +40,7 @@ export const useThemeStore = create<ThemeState>()(
       },
     }),
     {
-      name: "bigwin-theme",
+      name: "fiewin-theme",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ theme: state.theme }),
       onRehydrateStorage: () => (state) => {

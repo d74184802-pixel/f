@@ -1,11 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Wallet } from "lucide-react";
+import { ArrowLeft, ChevronRight, Wallet } from "lucide-react";
 import { Button } from "@/src/components/common/Button";
 import { AmountSelector } from "@/src/components/game/AmountSelector";
+import { InstantBetModal } from "@/src/components/instant/InstantBetModal";
 import { routes } from "@/src/config/routes";
+import { GameOrdersSection } from "@/src/components/game/orders/GameOrdersSection";
 import { formatCurrency } from "@/src/utils/formatCurrency";
+import type { GameOrdersGameId } from "@/src/types/gameOrders.types";
 import clsx from "clsx";
 
 interface InstantGameShellProps {
@@ -29,6 +33,15 @@ interface InstantGameShellProps {
   hidePrimaryAction?: boolean;
   compactBetPanel?: boolean;
   tightLayout?: boolean;
+  /** Let the stage grow taller when orders panel is shown (Plinko). */
+  expandStageWithOrders?: boolean;
+  /** Smaller orders panel — frees vertical space for the game board. */
+  compactOrders?: boolean;
+  /** Open bet amount modal before play (Plinko). */
+  betViaModal?: boolean;
+  betModalTitle?: string;
+  gameOrders?: GameOrdersGameId;
+  ordersRoundId?: string;
   children: React.ReactNode;
 }
 
@@ -51,12 +64,46 @@ export function InstantGameShell({
   hidePrimaryAction = false,
   compactBetPanel = false,
   tightLayout = false,
+  gameOrders,
+  ordersRoundId,
+  expandStageWithOrders = false,
+  compactOrders = false,
+  betViaModal = false,
+  betModalTitle,
   children,
 }: InstantGameShellProps) {
+  const hasOrders = Boolean(gameOrders);
+  const [isBetModalOpen, setIsBetModalOpen] = useState(false);
+
+  function openBetModal(): void {
+    if (!isPlaying) {
+      setIsBetModalOpen(true);
+    }
+  }
+
+  function closeBetModal(): void {
+    if (!isPlaying) {
+      setIsBetModalOpen(false);
+    }
+  }
+
+  function handlePlayClick(): void {
+    if (betViaModal) {
+      openBetModal();
+      return;
+    }
+    onPlay();
+  }
+
+  function handleBetConfirm(): void {
+    setIsBetModalOpen(false);
+    onPlay();
+  }
+
   return (
     <div
       className={clsx(
-        "flex h-full min-h-0 min-w-0 flex-1 flex-col",
+        "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
         tightLayout ? "gap-[clamp(0.2rem,0.7dvh,0.45rem)]" : "gap-[clamp(0.375rem,1.2dvh,0.75rem)]",
       )}
     >
@@ -97,13 +144,17 @@ export function InstantGameShell({
       <div
         className={clsx(
           "flex min-h-0 flex-1 flex-col",
+          expandStageWithOrders ? "overflow-hidden" : "overflow-y-auto overscroll-contain",
           tightLayout ? "gap-[clamp(0.2rem,0.7dvh,0.45rem)]" : "gap-[clamp(0.375rem,1.2dvh,0.75rem)]",
         )}
       >
         <div
           className={clsx(
-            "min-h-0 flex-1",
-            fillStage ? "flex flex-col overflow-hidden" : "overflow-y-auto",
+            "min-h-0",
+            fillStage && expandStageWithOrders && "flex min-h-[min(46dvh,100%)] flex-1 flex-col overflow-hidden",
+            fillStage && !expandStageWithOrders && "flex flex-1 flex-col overflow-hidden",
+            !fillStage && hasOrders && "max-h-[min(280px,38dvh)] shrink-0",
+            !fillStage && !hasOrders && "flex-1 overflow-y-auto",
             !fillStage && stageOverflow === "visible" && "overflow-visible",
           )}
         >
@@ -113,9 +164,12 @@ export function InstantGameShell({
               fillStage
                 ? clsx(
                     "flex h-full min-h-0 flex-col overflow-hidden",
-                    tightLayout ? "p-1" : "p-[clamp(0.375rem,1.2dvh,0.75rem)]",
+                    tightLayout ? "p-1.5" : "p-[clamp(0.375rem,1.2dvh,0.75rem)]",
                   )
-                : "min-h-[220px] overflow-hidden p-2 sm:p-3",
+                : clsx(
+                    "overflow-hidden p-2 sm:p-3",
+                    hasOrders ? "min-h-[clamp(140px,24dvh,200px)]" : "min-h-[220px]",
+                  ),
               stageClassName,
               accentClass,
             )}
@@ -132,7 +186,24 @@ export function InstantGameShell({
               : "space-y-[clamp(0.5rem,1.5dvh,0.75rem)] p-[clamp(0.625rem,1.8dvh,1rem)]",
           )}
         >
-          <AmountSelector value={amount} disabled={isPlaying} compact={compactBetPanel} onChange={onAmountChange} />
+          {betViaModal ? (
+            <button
+              type="button"
+              disabled={isPlaying}
+              onClick={openBetModal}
+              className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.08]"
+            >
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  Bet amount
+                </p>
+                <p className="text-lg font-black tabular-nums text-slate-950 dark:text-white">{formatCurrency(amount)}</p>
+              </div>
+              <ChevronRight size={18} className="text-slate-400" />
+            </button>
+          ) : (
+            <AmountSelector value={amount} disabled={isPlaying} compact={compactBetPanel} onChange={onAmountChange} />
+          )}
           {hidePrimaryAction ? null : (
             <div className={clsx("grid gap-2", hasResult && !isPlaying && onNewRound ? "grid-cols-2" : "grid-cols-1")}>
               {hasResult && !isPlaying && onNewRound ? (
@@ -152,13 +223,31 @@ export function InstantGameShell({
                 className={clsx("w-full", fillStage && "min-h-[clamp(2.5rem,5.5dvh,3rem)]")}
                 isLoading={isPlaying}
                 disabled={!canPlay || isPlaying}
-                onClick={onPlay}
+                onClick={handlePlayClick}
               >
                 {playLabel}
               </Button>
             </div>
           )}
         </div>
+
+        <InstantBetModal
+          isOpen={betViaModal && isBetModalOpen}
+          title={betModalTitle ?? `Bet on ${title}`}
+          confirmLabel={playLabel}
+          amount={amount}
+          balance={balance}
+          isLoading={isPlaying}
+          onClose={closeBetModal}
+          onAmountChange={onAmountChange}
+          onConfirm={handleBetConfirm}
+        />
+
+        {gameOrders ? (
+          <div className="glass-card shrink-0 overflow-hidden rounded-2xl">
+            <GameOrdersSection game={gameOrders} roundId={ordersRoundId} compact={compactOrders} />
+          </div>
+        ) : null}
       </div>
     </div>
   );

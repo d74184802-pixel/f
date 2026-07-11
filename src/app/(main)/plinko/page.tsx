@@ -24,12 +24,19 @@ export default function PlinkoPage() {
 
   return (
     <AppShell>
-      <InstantGameShell
+      <div className="-mx-1 flex h-full min-h-0 flex-1 flex-col sm:mx-0">
+        <InstantGameShell
         title="Plinko"
-        subtitle="Drop the ball for a chance to win up to 5×"
-        accentClass="bg-gradient-to-br from-teal-900 to-slate-950"
+        subtitle=""
+        accentClass="bg-gradient-to-br from-[#0a2f2c] via-teal-900 to-slate-950"
+        stageClassName="!border-teal-400/10 !p-0.5 !shadow-none"
         fillStage
+        expandStageWithOrders
+        compactOrders
+        betViaModal
+        betModalTitle="Plinko bet"
         compactBetPanel
+        tightLayout
         balance={balance}
         amount={amount}
         onAmountChange={setAmount}
@@ -39,9 +46,11 @@ export default function PlinkoPage() {
         hasResult={Boolean(lastResult && !isPlaying)}
         onNewRound={resetRound}
         onPlay={() => void handlePlay()}
+        gameOrders="plinko"
       >
         <PlinkoStage key={roundKey} isPlaying={isPlaying} result={lastResult} />
       </InstantGameShell>
+      </div>
     </AppShell>
   );
 }

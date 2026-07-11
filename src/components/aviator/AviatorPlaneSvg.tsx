@@ -37,12 +37,20 @@ export function AviatorPlaneSvg({ className, size = 56, spinning = true }: Aviat
         </linearGradient>
       </defs>
 
-      {/* Propeller blur */}
-      <g className={spinning ? "aviator-propeller" : undefined}>
-        <ellipse cx="18" cy="40" rx="3" ry="14" fill="#FECACA" opacity="0.85" />
-        <ellipse cx="18" cy="40" rx="14" ry="3" fill="#FECACA" opacity="0.85" />
-        <circle cx="18" cy="40" r="4" fill="#7F1D1D" />
-      </g>
+      {/* Propeller */}
+      {spinning ? (
+        <g className="aviator-propeller">
+          <ellipse cx="18" cy="40" rx="3" ry="14" fill="#FECACA" opacity="0.85" />
+          <ellipse cx="18" cy="40" rx="14" ry="3" fill="#FECACA" opacity="0.85" />
+          <circle cx="18" cy="40" r="4" fill="#7F1D1D" />
+        </g>
+      ) : (
+        <g>
+          <line x1="18" y1="24" x2="18" y2="56" stroke="#FEE2E2" strokeWidth="3" strokeLinecap="round" />
+          <line x1="4" y1="40" x2="32" y2="40" stroke="#FEE2E2" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="18" cy="40" r="4.5" fill="#7F1D1D" stroke="#450A0A" strokeWidth="0.8" />
+        </g>
+      )}
 
       {/* Tail */}
       <path d="M8 38 L18 36 L18 44 L8 44 Z" fill="#B91C1C" />

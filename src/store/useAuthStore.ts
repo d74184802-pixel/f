@@ -45,9 +45,9 @@ interface AuthState {
   updateUser: (user: Partial<User>) => void;
 }
 
-const COOKIE_TOKEN = "bigwin_token";
-const COOKIE_ROLE = "bigwin_role";
-const COOKIE_ADMIN_VERIFIED = "bigwin_admin_verified";
+const COOKIE_TOKEN = "fiewin_token";
+const COOKIE_ROLE = "fiewin_role";
+const COOKIE_ADMIN_VERIFIED = "fiewin_admin_verified";
 
 function applySessionCookies(token: string, role: UserRole, isAdminVerified: boolean): void {
   Cookies.set(COOKIE_TOKEN, token, { sameSite: "strict", secure: process.env.NODE_ENV === "production" });
@@ -289,7 +289,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: "bigwin-auth",
+      name: "fiewin-auth",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         token: state.token,

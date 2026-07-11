@@ -11,6 +11,7 @@ import { AviatorBetPanel } from "@/src/components/aviator/AviatorBetPanel";
 import { AviatorFlightGraph } from "@/src/components/aviator/AviatorFlightGraph";
 import { AviatorHistoryStrip } from "@/src/components/aviator/AviatorHistoryStrip";
 import { AviatorLiveTicker } from "@/src/components/aviator/AviatorLiveTicker";
+import { GameOrdersSection } from "@/src/components/game/orders/GameOrdersSection";
 import { useAviatorLifecycle } from "@/src/hooks/useAviatorLifecycle";
 import { useSocket } from "@/src/hooks/useSocket";
 import { routes } from "@/src/config/routes";
@@ -153,7 +154,7 @@ export default function AviatorPage() {
             multiplier={displayMultiplier}
             phase={phase}
             bettingSecondsLeft={secondsLeft}
-            className="min-h-[140px] flex-1"
+            className="min-h-[clamp(100px,22dvh,180px)] flex-1"
           />
           {isHydrating ? (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
@@ -162,8 +163,9 @@ export default function AviatorPage() {
           ) : null}
         </section>
 
-        <div className="shrink-0 border-t border-white/[0.06] bg-[#101018] p-2.5 pb-[max(0.35rem,env(safe-area-inset-bottom))]">
-          <AviatorBetPanel
+        <div className="max-h-[min(18rem,42dvh)] shrink-0 overflow-y-auto overscroll-contain border-t border-white/[0.06] bg-[#101018]">
+          <div className="p-2.5">
+            <AviatorBetPanel
             slot={slot}
             phase={phase}
             amount={slotDrafts[slot].amount}
@@ -180,6 +182,8 @@ export default function AviatorPage() {
             onPlace={() => void handlePlace(slot)}
             onCashOut={() => void handleCashOut(slot)}
           />
+          </div>
+          <GameOrdersSection game="aviator" roundId={round?.id} variant="dark" />
         </div>
       </div>
     </AppShell>

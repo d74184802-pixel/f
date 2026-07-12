@@ -3,6 +3,7 @@
 import { AppShell } from "@/src/components/layout/AppShell";
 import { BalanceCard } from "@/src/components/wallet/BalanceCard";
 import { WalletHistoryPanel } from "@/src/components/wallet/WalletHistoryPanel";
+import { FastwinPageHeader } from "@/src/components/home/fastwin/FastwinPageHeader";
 import { useSocket } from "@/src/hooks/useSocket";
 
 export default function WalletPage() {
@@ -10,13 +11,12 @@ export default function WalletPage() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        <div>
-          <h1 className="text-3xl font-black text-slate-950 dark:text-white">Wallet</h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Add money, withdraw, and track pending, approved, or rejected requests.
-          </p>
-        </div>
+      <div className="space-y-4 pb-2">
+        <FastwinPageHeader
+          eyebrow="Wallet"
+          title="My Wallet"
+          subtitle="Add money, withdraw, and track pending, approved, or rejected requests."
+        />
         <BalanceCard />
         <WalletHistoryPanel />
       </div>

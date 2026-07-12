@@ -11,6 +11,8 @@ import { Input } from "@/src/components/common/Input";
 import { Loader } from "@/src/components/common/Loader";
 import { WalletOtpDialog } from "@/src/components/auth/WalletOtpDialog";
 import { WithdrawAgentPanel } from "@/src/components/wallet/WithdrawAgentPanel";
+import { FastwinCard } from "@/src/components/home/fastwin/FastwinCard";
+import { FastwinPageHeader } from "@/src/components/home/fastwin/FastwinPageHeader";
 import { routes } from "@/src/config/routes";
 import { useRequireAuth, useRequireWithdrawAgent } from "@/src/hooks/useAuth";
 import { loadBankDetailsFromSession } from "@/src/lib/security/bankStorage";
@@ -136,7 +138,7 @@ function WithdrawUserForm() {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 pb-2">
       <WalletOtpDialog
         open={otpOpen}
         title="Verify withdrawal"
@@ -161,123 +163,126 @@ function WithdrawUserForm() {
           }
         }}
       />
-      <div>
-        <h1 className="text-3xl font-black text-slate-950 dark:text-white">Withdraw</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Enter your UPI ID to request a withdrawal. Bank details are optional.
-        </p>
-      </div>
-      <form onSubmit={submit} className="glass-card space-y-5 rounded-2xl p-4">
-        <div className="rounded-2xl border border-emerald-300/30 bg-emerald-50 p-4 dark:border-emerald-300/20 dark:bg-emerald-300/10">
-          <p className="text-sm text-slate-600 dark:text-slate-300">Available balance</p>
-          <p className="mt-1 text-2xl font-black text-slate-950 dark:text-white">₹{balance.toLocaleString("en-IN")}</p>
-        </div>
 
-        {withdrawalRequirements && !withdrawalRequirements.isEligible ? (
-          <div className="rounded-2xl border border-amber-400/30 bg-amber-50 p-4 dark:border-amber-400/25 dark:bg-amber-400/10">
-            <div className="flex items-start gap-2">
-              <Lock className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-500" size={18} />
-              <div>
-                <p className="font-semibold text-amber-900 dark:text-amber-100">Withdrawal locked</p>
-                <p className="mt-1 text-sm leading-6 text-amber-800 dark:text-amber-100/80">
-                  Play at least {formatCurrency(withdrawalRequirements.minPlayAmount)} before withdrawing. You have played{" "}
-                  {formatCurrency(withdrawalRequirements.totalPlayed)} so far.
-                </p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-amber-200 dark:bg-amber-950/40">
-                  <div
-                    className="h-full rounded-full bg-amber-400 transition-all"
-                    style={{
-                      width: `${Math.min(100, (withdrawalRequirements.totalPlayed / withdrawalRequirements.minPlayAmount) * 100)}%`,
-                    }}
-                  />
+      <FastwinPageHeader
+        eyebrow="Wallet"
+        title="Withdraw"
+        subtitle="Enter your UPI ID to request a withdrawal. Bank details are optional."
+      />
+
+      <FastwinCard>
+        <form onSubmit={submit} className="space-y-5">
+          <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4">
+            <p className="text-sm text-slate-500">Available balance</p>
+            <p className="mt-1 text-2xl font-black text-slate-950">₹{balance.toLocaleString("en-IN")}</p>
+          </div>
+
+          {withdrawalRequirements && !withdrawalRequirements.isEligible ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <div className="flex items-start gap-2">
+                <Lock className="mt-0.5 shrink-0 text-amber-600" size={18} />
+                <div>
+                  <p className="font-semibold text-amber-900">Withdrawal locked</p>
+                  <p className="mt-1 text-sm leading-6 text-amber-800/80">
+                    Play at least {formatCurrency(withdrawalRequirements.minPlayAmount)} before withdrawing. You have played{" "}
+                    {formatCurrency(withdrawalRequirements.totalPlayed)} so far.
+                  </p>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-amber-200">
+                    <div
+                      className="h-full rounded-full bg-amber-400 transition-all"
+                      style={{
+                        width: `${Math.min(100, (withdrawalRequirements.totalPlayed / withdrawalRequirements.minPlayAmount) * 100)}%`,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
+          ) : null}
+
+          <div className="space-y-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Required</p>
+
+            <label className="block text-sm font-medium text-slate-700">
+              Select Withdrawal Agent
+              {isLoadingAgents ? (
+                <div className="mt-2 flex justify-center py-3">
+                  <Loader />
+                </div>
+              ) : (
+                <select
+                  {...register("withdrawalAgentId")}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-950 outline-none focus:border-sky-400"
+                >
+                  <option value="">Choose an agent</option>
+                  {withdrawAgents.map((agent) => (
+                    <option key={agent.id} value={agent.id}>
+                      {agent.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {errors.withdrawalAgentId?.message ? (
+                <p className="mt-1 text-xs text-red-600">{errors.withdrawalAgentId.message}</p>
+              ) : null}
+            </label>
+
+            <Input
+              label="Amount"
+              type="number"
+              leftIcon={<IndianRupee size={16} />}
+              error={errors.amount?.message}
+              {...register("amount")}
+            />
+            <Input
+              label="UPI ID"
+              inputMode="email"
+              placeholder="name@upi"
+              leftIcon={<Smartphone size={16} />}
+              error={errors.upiId?.message}
+              required
+              {...register("upiId")}
+            />
           </div>
-        ) : null}
 
-        <div className="space-y-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Required</p>
-
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-            Select Withdrawal Agent
-            {isLoadingAgents ? (
-              <div className="mt-2 flex justify-center py-3">
-                <Loader />
-              </div>
-            ) : (
-              <select
-                {...register("withdrawalAgentId")}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-950 outline-none dark:border-white/10 dark:bg-slate-950/60 dark:text-white"
-              >
-                <option value="">Choose an agent</option>
-                {withdrawAgents.map((agent) => (
-                  <option key={agent.id} value={agent.id}>
-                    {agent.name}
-                  </option>
-                ))}
-              </select>
-            )}
-            {errors.withdrawalAgentId?.message ? (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-300">{errors.withdrawalAgentId.message}</p>
-            ) : null}
-          </label>
-
-          <Input
-            label="Amount"
-            type="number"
-            leftIcon={<IndianRupee size={16} />}
-            error={errors.amount?.message}
-            {...register("amount")}
-          />
-          <Input
-            label="UPI ID"
-            inputMode="email"
-            placeholder="name@upi"
-            leftIcon={<Smartphone size={16} />}
-            error={errors.upiId?.message}
-            required
-            {...register("upiId")}
-          />
-        </div>
-
-        <div className="space-y-4 border-t border-slate-200 pt-4 dark:border-white/10">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Optional bank details</p>
-            <p className="mt-1 text-xs text-slate-500">Add these only if you want the agent to pay via bank transfer.</p>
+          <div className="space-y-4 border-t border-slate-100 pt-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Optional bank details</p>
+              <p className="mt-1 text-xs text-slate-400">Add these only if you want the agent to pay via bank transfer.</p>
+            </div>
+            <Input
+              label="Account Holder Name (optional)"
+              leftIcon={<UserRound size={16} />}
+              error={errors.accountHolderName?.message}
+              {...register("accountHolderName")}
+            />
+            <Input
+              label="Account Number (optional)"
+              inputMode="numeric"
+              leftIcon={<Landmark size={16} />}
+              error={errors.accountNumber?.message}
+              {...register("accountNumber")}
+            />
+            <Input
+              label="IFSC (optional)"
+              autoCapitalize="characters"
+              leftIcon={<Building2 size={16} />}
+              error={errors.ifscCode?.message}
+              {...register("ifscCode")}
+            />
+            <Input
+              label="Bank Name (optional)"
+              leftIcon={<Building2 size={16} />}
+              error={errors.bankName?.message}
+              {...register("bankName")}
+            />
           </div>
-          <Input
-            label="Account Holder Name (optional)"
-            leftIcon={<UserRound size={16} />}
-            error={errors.accountHolderName?.message}
-            {...register("accountHolderName")}
-          />
-          <Input
-            label="Account Number (optional)"
-            inputMode="numeric"
-            leftIcon={<Landmark size={16} />}
-            error={errors.accountNumber?.message}
-            {...register("accountNumber")}
-          />
-          <Input
-            label="IFSC (optional)"
-            autoCapitalize="characters"
-            leftIcon={<Building2 size={16} />}
-            error={errors.ifscCode?.message}
-            {...register("ifscCode")}
-          />
-          <Input
-            label="Bank Name (optional)"
-            leftIcon={<Building2 size={16} />}
-            error={errors.bankName?.message}
-            {...register("bankName")}
-          />
-        </div>
 
-        <Button type="submit" size="lg" className="w-full" isLoading={isLoading} disabled={!isFormValid || isLoading}>
-          Request Withdrawal
-        </Button>
-      </form>
+          <Button type="submit" variant="sky" size="lg" className="w-full rounded-xl" isLoading={isLoading} disabled={!isFormValid || isLoading}>
+            Request Withdrawal
+          </Button>
+        </form>
+      </FastwinCard>
     </div>
   );
 }
@@ -286,11 +291,12 @@ function WithdrawAgentView() {
   useRequireWithdrawAgent();
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-3xl font-black text-slate-950 dark:text-white">Payouts</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Pending, approved, and rejected withdrawal requests.</p>
-      </div>
+    <div className="space-y-4 pb-2">
+      <FastwinPageHeader
+        eyebrow="Agent"
+        title="Payouts"
+        subtitle="Pending, approved, and rejected withdrawal requests."
+      />
       <WithdrawAgentPanel />
     </div>
   );

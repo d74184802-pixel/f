@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { Lock, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/src/components/common/Button";
+import { BrandMark } from "@/src/components/common/BrandMark";
 import { Input } from "@/src/components/common/Input";
 import { OtpVerificationStep } from "@/src/components/auth/OtpVerificationStep";
 import { routes } from "@/src/config/routes";
@@ -86,24 +87,28 @@ export default function ForgotPasswordPage() {
     }
   });
 
+  const stepSubtitle =
+    step === "phone"
+      ? "Enter your registered phone number."
+      : step === "otp"
+        ? "Verify OTP to reset your password."
+        : "Choose a new password.";
+
   return (
-    <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-900 px-4 py-[calc(2rem+env(safe-area-inset-top))] text-white">
+    <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col bg-white text-slate-950">
+      <div className="bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] px-5 pb-10 pt-[calc(2rem+env(safe-area-inset-top))] text-white">
+        <div className="mb-4">
+          <BrandMark tone="onDark" size="lg" href={routes.home} />
+        </div>
+        <h1 className="text-3xl font-black tracking-tight">Forgot Password</h1>
+        <p className="mt-2 text-sm text-white/85">{stepSubtitle}</p>
+      </div>
+
       <motion.section
-        className="glass-card w-full rounded-2xl p-5"
+        className="-mt-6 mx-4 mb-6 flex-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.08)]"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <div className="mb-8">
-          <h1 className="text-3xl font-black">Forgot Password</h1>
-          <p className="mt-2 text-sm text-slate-400">
-            {step === "phone"
-              ? "Enter your registered phone number."
-              : step === "otp"
-                ? "Verify OTP to reset your password."
-                : "Choose a new password."}
-          </p>
-        </div>
-
         {step === "phone" ? (
           <form className="space-y-4" onSubmit={sendOtp}>
             <Input
@@ -113,7 +118,7 @@ export default function ForgotPasswordPage() {
               error={phoneForm.formState.errors.phone?.message}
               {...phoneForm.register("phone")}
             />
-            <Button type="submit" size="lg" className="w-full" isLoading={isLoading}>
+            <Button type="submit" variant="sky" size="lg" className="w-full rounded-xl" isLoading={isLoading}>
               Send OTP
             </Button>
           </form>
@@ -139,14 +144,14 @@ export default function ForgotPasswordPage() {
               error={resetForm.formState.errors.newPassword?.message}
               {...resetForm.register("newPassword")}
             />
-            <Button type="submit" size="lg" className="w-full" isLoading={isLoading}>
+            <Button type="submit" variant="sky" size="lg" className="w-full rounded-xl" isLoading={isLoading}>
               Reset Password
             </Button>
           </form>
         ) : null}
 
-        <p className="mt-6 text-center text-sm text-slate-400">
-          <Link href={routes.login} className="font-semibold text-emerald-300">
+        <p className="mt-6 text-center text-sm text-slate-500">
+          <Link href={routes.login} className="font-semibold text-sky-600 hover:text-sky-700">
             Back to login
           </Link>
         </p>

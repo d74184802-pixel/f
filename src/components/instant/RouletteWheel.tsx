@@ -1,6 +1,19 @@
 "use client";
 
+import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
+import {
+  createRouletteSpinController,
+  pointerAngleForPocket,
+  type RouletteSpinFrame,
+  type RouletteSpinPhase,
+} from "@/src/lib/animation/rouletteSpinPhysics";
+import {
+  notifyRouletteBallDrop,
+  notifyRouletteLand,
+  startRouletteWaitSpin,
+  syncRouletteSpinAudio,
+} from "@/src/lib/sounds/rouletteSounds";
 
 /** European single-zero wheel order (clockwise from 0). */
 export const WHEEL_ORDER = [
@@ -13,184 +26,367 @@ export const RED_NUMBERS = new Set([
 ]);
 
 const STEP = 360 / WHEEL_ORDER.length;
-const SIZE = 300;
+const SIZE = 340;
 const RADIUS = SIZE / 2;
+const ROTOR_INSET = 38;
+const ROTOR_SIZE = SIZE - ROTOR_INSET * 2;
+const ROTOR_RADIUS = ROTOR_SIZE / 2;
+const BALL_OUTER_RADIUS = RADIUS - 22;
+const BALL_INNER_RADIUS = RADIUS - 48;
+const MAX_OMEGA = 920;
+
+function lerpRadius(t: number): number {
+  return BALL_OUTER_RADIUS + (BALL_INNER_RADIUS - BALL_OUTER_RADIUS) * t;
+}
+
+function phaseToAudioPhase(phase: RouletteSpinPhase): "cruise" | "decel" | "settle" {
+  if (phase === "cruising" || phase === "accelerating") return "cruise";
+  if (phase === "decelerating") return "decel";
+  return "settle";
+}
 
 export function pocketColor(value: number): string {
-  if (value === 0) return "#0f7a4f";
-  return RED_NUMBERS.has(value) ? "#c81e29" : "#141821";
+  if (value === 0) return "#0d7a45";
+  return RED_NUMBERS.has(value) ? "#b91c1c" : "#111827";
+}
+
+export function pocketColorName(value: number): "Red" | "Black" | "Green" {
+  if (value === 0) return "Green";
+  return RED_NUMBERS.has(value) ? "Red" : "Black";
 }
 
 const CONIC = `conic-gradient(from ${-STEP / 2}deg, ${WHEEL_ORDER.map(
   (value, index) => `${pocketColor(value)} ${index * STEP}deg ${(index + 1) * STEP}deg`,
 ).join(", ")})`;
 
-/** Thin dark radial lines that separate the pockets (frets). */
-const FRETS = `repeating-conic-gradient(from ${-STEP / 2}deg, transparent 0deg ${STEP - 0.7}deg, rgba(0,0,0,0.55) ${STEP - 0.7}deg ${STEP}deg)`;
+const FRETS = `repeating-conic-gradient(from ${-STEP / 2}deg, transparent 0deg ${STEP - 0.85}deg, rgba(212,175,55,0.55) ${STEP - 0.85}deg ${STEP - 0.45}deg, rgba(0,0,0,0.65) ${STEP - 0.45}deg ${STEP}deg)`;
+
+const WOOD_BOWL = [
+  "radial-gradient(ellipse 120% 80% at 28% 18%, rgba(255,255,255,0.14), transparent 45%)",
+  "radial-gradient(ellipse 90% 70% at 72% 82%, rgba(0,0,0,0.35), transparent 50%)",
+  "repeating-linear-gradient(105deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 7px)",
+  "linear-gradient(145deg, #6b3f1f 0%, #4a2810 28%, #3d1f0a 52%, #5c3317 78%, #2a1508 100%)",
+].join(", ");
 
 interface RouletteWheelProps {
   spin: number | null;
   isSpinning: boolean;
   isSettling: boolean;
+  isPlaying?: boolean;
   won?: boolean;
+  onSpinComplete?: () => void;
 }
 
-export function RouletteWheel({ spin, isSpinning, isSettling, won }: RouletteWheelProps) {
-  const targetIndex = spin !== null ? WHEEL_ORDER.indexOf(spin) : 0;
+function applyRestingPose(
+  spinValue: number,
+  wheelEl: HTMLDivElement | null,
+  ballOrbitEl: HTMLDivElement | null,
+  ballEl: HTMLSpanElement | null,
+): void {
+  const targetIndex = WHEEL_ORDER.indexOf(spinValue);
+  if (targetIndex < 0) return;
 
-  const wheelRotation = isSettling ? 360 * 6 - targetIndex * STEP : isSpinning ? 360 * 2 : 0;
-  const orbitRotation = isSettling ? -360 * 11 : isSpinning ? -360 * 4 : 0;
+  const angle = pointerAngleForPocket(targetIndex, WHEEL_ORDER.length);
+  if (wheelEl) wheelEl.style.transform = `rotate(${angle}deg)`;
+  if (ballOrbitEl) ballOrbitEl.style.transform = "rotate(0deg)";
+  if (ballEl) ballEl.style.transform = `translateY(-${BALL_INNER_RADIUS}px)`;
+}
 
-  const wheelTransition = isSettling
-    ? "transform 2.4s cubic-bezier(0.16, 0.86, 0.22, 1)"
-    : isSpinning
-      ? "transform 0.8s ease-in"
-      : "none";
-  const orbitTransition = isSettling
-    ? "transform 2.4s cubic-bezier(0.16, 0.86, 0.22, 1)"
-    : isSpinning
-      ? "transform 0.8s ease-in"
-      : "none";
+function GoldDeflectors() {
+  return (
+    <>
+      {[0, 90, 180, 270].map((deg) => (
+        <div
+          key={deg}
+          className="absolute left-1/2 top-1/2 h-2.5 w-2.5"
+          style={{
+            transform: `rotate(${deg}deg) translateY(-${RADIUS - 14}px) translateX(-50%)`,
+            transformOrigin: "50% 0",
+          }}
+        >
+          <div
+            className="h-full w-full rotate-45 rounded-[1px]"
+            style={{
+              background: "linear-gradient(135deg, #fef08a, #ca8a04 45%, #854d0e)",
+              boxShadow: "0 1px 2px rgba(0,0,0,0.6)",
+            }}
+          />
+        </div>
+      ))}
+    </>
+  );
+}
 
-  // Ball rides the outer deck while spinning, then drops into the pocket.
-  const ballRadius = isSettling ? RADIUS - 34 : RADIUS - 14;
-  const ballTransition = isSettling
-    ? "transform 0.6s cubic-bezier(0.5, 0, 0.75, 0) 1.7s"
-    : "transform 0.3s ease-out";
+function CenterTurret() {
+  const arm = "M46 48 L54 48 L53 18 Q50 14 47 18 Z";
+  return (
+    <div
+      className="relative grid place-items-center rounded-full"
+      style={{
+        width: ROTOR_SIZE * 0.34,
+        height: ROTOR_SIZE * 0.34,
+        background: WOOD_BOWL,
+        boxShadow:
+          "0 8px 20px rgba(0,0,0,0.55), inset 0 2px 4px rgba(255,255,255,0.12), inset 0 -4px 8px rgba(0,0,0,0.45)",
+      }}
+    >
+      <svg viewBox="0 0 100 100" className="absolute inset-[8%]" aria-hidden>
+        <defs>
+          <linearGradient id="roulette-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fef9c3" />
+            <stop offset="45%" stopColor="#eab308" />
+            <stop offset="100%" stopColor="#92400e" />
+          </linearGradient>
+        </defs>
+        {[0, 90, 180, 270].map((deg) => (
+          <g key={deg} transform={`rotate(${deg} 50 50)`}>
+            <path d={arm} fill="url(#roulette-gold)" stroke="#78350f" strokeWidth="0.6" />
+            <ellipse cx="50" cy="16" rx="5.5" ry="4" fill="url(#roulette-gold)" stroke="#78350f" strokeWidth="0.5" />
+          </g>
+        ))}
+        <circle cx="50" cy="50" r="9" fill="url(#roulette-gold)" stroke="#78350f" strokeWidth="0.8" />
+        <circle cx="50" cy="50" r="4.5" fill="#451a03" />
+      </svg>
+    </div>
+  );
+}
+
+export function RouletteWheel({
+  spin,
+  isSpinning: _isSpinning,
+  isSettling: _isSettling,
+  isPlaying = false,
+  won,
+  onSpinComplete,
+}: RouletteWheelProps) {
+  const wheelRef = useRef<HTMLDivElement>(null);
+  const ballOrbitRef = useRef<HTMLDivElement>(null);
+  const ballRef = useRef<HTMLSpanElement>(null);
+
+  const controller = useMemo(() => createRouletteSpinController({ segmentCount: WHEEL_ORDER.length }), []);
+  const spinToStartedRef = useRef(false);
+  const ballDropNotifiedRef = useRef(false);
+  const wonRef = useRef(won ?? false);
+  const spinRef = useRef(spin);
+  const onSpinCompleteRef = useRef(onSpinComplete);
+  const [landed, setLanded] = useState(false);
+  const applyFrameRef = useRef<(wheelDeg: number, ballOrbitDeg: number, ballRadiusT: number, wheelOmega: number, phase: RouletteSpinPhase) => void>(() => {});
+
+  onSpinCompleteRef.current = onSpinComplete;
+
+  const winIndex = spin !== null ? WHEEL_ORDER.indexOf(spin) : -1;
+
+  applyFrameRef.current = (
+    wheelDeg: number,
+    ballOrbitDeg: number,
+    ballRadiusT: number,
+    wheelOmega: number,
+    phase: RouletteSpinPhase,
+  ) => {
+    if (wheelRef.current) {
+      wheelRef.current.style.transform = `rotate(${wheelDeg}deg)`;
+    }
+    if (ballOrbitRef.current) {
+      ballOrbitRef.current.style.transform = `rotate(${ballOrbitDeg}deg)`;
+    }
+    if (ballRef.current) {
+      ballRef.current.style.transform = `translateY(-${lerpRadius(ballRadiusT)}px)`;
+    }
+
+    const speed = Math.min(1, Math.abs(wheelOmega) / MAX_OMEGA);
+    syncRouletteSpinAudio(speed, phaseToAudioPhase(phase), ballOrbitDeg);
+
+    if (!ballDropNotifiedRef.current && ballRadiusT > 0.08) {
+      ballDropNotifiedRef.current = true;
+      notifyRouletteBallDrop();
+    }
+  };
+
+  useEffect(() => {
+    wonRef.current = won ?? false;
+  }, [won]);
+
+  useEffect(() => {
+    if (isPlaying || spin === null) return;
+    // Never snap over a live decelerate — that caused the mid/end jump
+    if (controller.isRunning()) return;
+    applyRestingPose(spin, wheelRef.current, ballOrbitRef.current, ballRef.current);
+  }, [controller, isPlaying, spin]);
+
+  useEffect(() => {
+    spinRef.current = spin;
+
+    if (!isPlaying) {
+      // Let an in-flight decelerate finish; only tear down when idle
+      if (!controller.isRunning()) {
+        spinToStartedRef.current = false;
+        ballDropNotifiedRef.current = false;
+      }
+      return undefined;
+    }
+
+    setLanded(false);
+
+    const callbacks = {
+      onUpdate: (frame: RouletteSpinFrame) => {
+        applyFrameRef.current(
+          frame.wheelDeg,
+          frame.ballOrbitDeg,
+          frame.ballRadiusT,
+          frame.wheelOmega,
+          frame.phase,
+        );
+      },
+      onComplete: () => {
+        setLanded(true);
+        const result = spinRef.current;
+        if (result !== null) {
+          applyRestingPose(result, wheelRef.current, ballOrbitRef.current, ballRef.current);
+        }
+        notifyRouletteLand(wonRef.current);
+        onSpinCompleteRef.current?.();
+        spinToStartedRef.current = false;
+        ballDropNotifiedRef.current = false;
+      },
+    };
+
+    if (spin !== null && !spinToStartedRef.current) {
+      const targetIndex = WHEEL_ORDER.indexOf(spin);
+      if (targetIndex >= 0) {
+        spinToStartedRef.current = true;
+        if (!controller.isRunning()) {
+          startRouletteWaitSpin();
+          controller.spinWaiting(callbacks);
+        }
+        controller.spinTo(targetIndex, callbacks);
+      }
+      return undefined;
+    }
+
+    if (!controller.isRunning() && spin === null) {
+      startRouletteWaitSpin();
+      controller.spinWaiting(callbacks);
+    }
+
+    return undefined;
+  }, [controller, isPlaying, spin]);
+
+  // Green glow only after land — not mid-decel when result is already known
+  const showWinGlow = landed || Boolean(!isPlaying && spin !== null && winIndex >= 0);
 
   return (
-    <div className="relative" style={{ width: SIZE, height: SIZE }}>
-      {/* Top pointer */}
-      <div className="absolute left-1/2 top-[-6px] z-40 -translate-x-1/2">
-        <div
-          className="h-0 w-0"
-          style={{
-            borderLeft: "9px solid transparent",
-            borderRight: "9px solid transparent",
-            borderTop: "16px solid #fcd34d",
-            filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.6))",
-          }}
-        />
-      </div>
-
-      {/* Outer bronze rim */}
+    <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
+      {/* Fixed outer wooden bowl */}
       <div
-        className={clsx(
-          "absolute inset-0 rounded-full",
-          isSettling && won && "ring-4 ring-emerald-400/70",
-        )}
+        className="absolute inset-0 rounded-full"
         style={{
-          background: "conic-gradient(#8a5a1b, #fcd34d, #7c4a12, #fde68a, #9a6413, #f5c451, #8a5a1b)",
-          boxShadow: "0 18px 45px rgba(0,0,0,0.55), inset 0 0 18px rgba(0,0,0,0.6)",
-          padding: 12,
+          background: WOOD_BOWL,
+          boxShadow:
+            "0 22px 50px rgba(0,0,0,0.65), inset 0 0 0 3px #ca8a04, inset 0 0 0 6px #451a03, inset 0 4px 12px rgba(255,255,255,0.08)",
         }}
       >
-        {/* Ball deck (static, sits between rim and pockets) */}
+        {/* Brass track ring */}
+        <div
+          className="absolute rounded-full"
+          style={{
+            inset: 10,
+            background:
+              "radial-gradient(circle, transparent 58%, rgba(0,0,0,0.55) 59%, #78350f 62%, #ca8a04 64%, #fde68a 66%, #92400e 68%, #451a03 72%, transparent 73%)",
+          }}
+        />
+        <GoldDeflectors />
+      </div>
+
+      {/* Rotating pocket ring */}
+      <div
+        ref={wheelRef}
+        className={clsx("absolute rounded-full", showWinGlow && won && "ring-2 ring-emerald-400/50")}
+        style={{
+          width: ROTOR_SIZE,
+          height: ROTOR_SIZE,
+          left: ROTOR_INSET,
+          top: ROTOR_INSET,
+          transform: "rotate(0deg)",
+          transition: "none",
+          willChange: "transform",
+          background: "radial-gradient(circle at 50% 42%, #2a1810, #120c06 78%)",
+          boxShadow: "inset 0 3px 10px rgba(0,0,0,0.75), inset 0 -2px 6px rgba(255,255,255,0.05)",
+          padding: 10,
+        }}
+      >
         <div
           className="relative h-full w-full rounded-full"
           style={{
-            background: "radial-gradient(circle at 50% 42%, #3a2a15, #1c140a 72%, #0c0904)",
-            boxShadow: "inset 0 3px 10px rgba(0,0,0,0.7), inset 0 -2px 6px rgba(255,255,255,0.06)",
-            padding: 14,
+            background: CONIC,
+            boxShadow: "inset 0 0 0 2px rgba(0,0,0,0.35), inset 0 0 0 4px rgba(212,175,55,0.25)",
           }}
         >
-          {/* Rotating pocket ring */}
-          <div
-            className="relative h-full w-full rounded-full"
-            style={{
-              background: CONIC,
-              transform: `rotate(${wheelRotation}deg)`,
-              transition: wheelTransition,
-              boxShadow: "inset 0 0 0 2px rgba(0,0,0,0.4)",
-            }}
-          >
-            {/* Fret separators */}
-            <div className="absolute inset-0 rounded-full" style={{ background: FRETS }} />
+          <div className="absolute inset-0 rounded-full" style={{ background: FRETS }} />
 
-            {WHEEL_ORDER.map((value, index) => (
-              <span
-                key={value}
-                className="absolute left-1/2 top-1/2 font-bold text-white"
-                style={{
-                  fontSize: 10,
-                  lineHeight: 1,
-                  textShadow: "0 1px 1px rgba(0,0,0,0.7)",
-                  transform: `rotate(${index * STEP}deg) translateY(-${RADIUS - 26}px)`,
-                  transformOrigin: "0 0",
-                  marginLeft: -4,
-                  marginTop: -5,
-                }}
-              >
-                {value}
-              </span>
-            ))}
-          </div>
+          {showWinGlow && winIndex >= 0 && (
+            <div
+              className="pointer-events-none absolute inset-0 rounded-full"
+              style={{
+                background: `conic-gradient(from ${-STEP / 2 + winIndex * STEP}deg, rgba(74,222,128,0.55) 0deg ${STEP * 0.82}deg, transparent ${STEP * 0.82}deg)`,
+                boxShadow: "inset 0 0 12px rgba(74,222,128,0.35)",
+              }}
+            />
+          )}
+
+          {WHEEL_ORDER.map((value, index) => (
+            <span
+              key={value}
+              className="absolute left-1/2 top-1/2 font-bold text-white"
+              style={{
+                fontSize: 11,
+                lineHeight: 1,
+                textShadow: "0 1px 2px rgba(0,0,0,0.85)",
+                transform: `rotate(${index * STEP + STEP / 2}deg) translateY(-${ROTOR_RADIUS - 18}px) rotate(180deg)`,
+                transformOrigin: "0 0",
+                marginLeft: -5,
+                marginTop: -6,
+              }}
+            >
+              {value}
+            </span>
+          ))}
         </div>
       </div>
 
-      {/* Ball orbit */}
+      {/* Ball */}
       <div
+        ref={ballOrbitRef}
         className="pointer-events-none absolute inset-0 z-30"
-        style={{ transform: `rotate(${orbitRotation}deg)`, transition: orbitTransition }}
+        style={{ transform: "rotate(0deg)", transition: "none", willChange: "transform" }}
       >
         <span
+          ref={ballRef}
           className="absolute left-1/2 top-1/2 block rounded-full"
           style={{
-            width: 12,
-            height: 12,
-            marginLeft: -6,
-            marginTop: -6,
-            transform: `translateY(-${ballRadius}px)`,
-            transition: ballTransition,
-            background: "radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1 70%, #94a3b8)",
-            boxShadow: "0 0 8px rgba(255,255,255,0.9), inset 0 -2px 3px rgba(0,0,0,0.35)",
+            width: 13,
+            height: 13,
+            marginLeft: -6.5,
+            marginTop: -6.5,
+            transform: `translateY(-${BALL_OUTER_RADIUS}px)`,
+            transition: "none",
+            background: "radial-gradient(circle at 32% 28%, #ffffff, #d1d5db 45%, #6b7280 90%)",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.5), 0 0 8px rgba(255,255,255,0.35), inset 0 -2px 4px rgba(60,60,60,0.4)",
           }}
         />
       </div>
 
-      {/* Glossy light reflection */}
+      {/* Bowl highlight */}
       <div
-        className="pointer-events-none absolute inset-3 z-30 rounded-full"
+        className="pointer-events-none absolute inset-0 z-20 rounded-full"
         style={{
           background:
-            "linear-gradient(150deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 30%, transparent 55%)",
+            "linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 28%, transparent 52%)",
         }}
       />
 
-      {/* Center hub / turret */}
-      <div className="absolute inset-0 z-20 grid place-items-center">
-        <div
-          className="grid place-items-center rounded-full"
-          style={{
-            width: SIZE * 0.32,
-            height: SIZE * 0.32,
-            background: "radial-gradient(circle at 40% 32%, #fef3c7, #b45309 62%, #78350f)",
-            boxShadow: "0 6px 16px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.4)",
-          }}
-        >
-          <div
-            className="grid place-items-center rounded-full"
-            style={{
-              width: "72%",
-              height: "72%",
-              background: "radial-gradient(circle at 42% 34%, #78350f, #451a03)",
-              boxShadow: "inset 0 2px 6px rgba(0,0,0,0.6)",
-            }}
-          >
-            {isSettling && spin !== null ? (
-              <span
-                className="grid h-11 w-11 place-items-center rounded-full text-lg font-black text-white shadow-lg ring-2 ring-white/40"
-                style={{ background: pocketColor(spin) }}
-              >
-                {spin}
-              </span>
-            ) : (
-              <span className="text-[11px] font-black tracking-[0.15em] text-amber-200/90">
-                {isSpinning ? "•••" : "SPIN"}
-              </span>
-            )}
-          </div>
-        </div>
+      {/* Fixed center turret */}
+      <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center">
+        <CenterTurret />
       </div>
     </div>
   );

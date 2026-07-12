@@ -9,8 +9,8 @@ import { routes } from "@/src/config/routes";
 import { useRequireAuth, useSessionSync, useTransferAccess } from "@/src/hooks/useAuth";
 
 const IMMERSIVE_PATHS = new Set<string>([routes.aviator]);
-const FIT_VIEWPORT_PATHS = new Set<string>([routes.plinko, routes.bomb, routes.dice, routes.wheel]);
-const HIDE_NAVBAR_PATHS = new Set<string>([routes.home, routes.profileReferral]);
+const FIT_VIEWPORT_PATHS = new Set<string>([routes.plinko, routes.dice]);
+const HIDE_NAVBAR_PATHS = new Set<string>([routes.home, routes.profile, routes.profileReferral]);
 
 interface AppShellProps {
   children: React.ReactNode;

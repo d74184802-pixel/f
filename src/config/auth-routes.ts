@@ -8,7 +8,6 @@ export const PROTECTED_PATH_PREFIXES = [
   routes.bomb,
   routes.dice,
   routes.plinko,
-  routes.wheel,
   routes.roulette,
   routes.andarBahar,
   routes.teenPatti,

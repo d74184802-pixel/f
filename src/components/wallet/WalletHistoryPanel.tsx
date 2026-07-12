@@ -54,22 +54,22 @@ function HistoryRow({ entry }: { entry: WalletHistoryEntry }) {
   return (
     <li className="px-1 py-2.5">
       <div className="flex items-start gap-2.5">
-        <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300">
+        <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
           <HistoryKindIcon kind={entry.kind} />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-950 dark:text-white">{kindLabel(entry.kind)}</p>
-              <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
+              <p className="truncate text-xs font-semibold text-slate-900">{kindLabel(entry.kind)}</p>
+              <p className="mt-0.5 truncate text-[10px] text-slate-400">
                 {formatShortDate(entry.createdAt)}
                 {entry.subtitle ? ` · ${entry.subtitle}` : ""}
               </p>
             </div>
 
             <div className="shrink-0 text-right">
-              <p className="text-xs font-bold text-slate-950 dark:text-white">{formatCurrency(entry.amount)}</p>
+              <p className="text-xs font-bold text-slate-900">{formatCurrency(entry.amount)}</p>
               <div className="mt-1 flex justify-end">
                 <WalletRequestStatusBadge status={entry.status} />
               </div>
@@ -77,13 +77,13 @@ function HistoryRow({ entry }: { entry: WalletHistoryEntry }) {
           </div>
 
           {entry.reference ? (
-            <p className="mt-1 truncate text-[10px] text-slate-400 dark:text-slate-500">
+            <p className="mt-1 truncate text-[10px] text-slate-400">
               {entry.referenceLabel}: {entry.reference}
             </p>
           ) : null}
 
           {entry.note ? (
-            <p className="mt-1 line-clamp-2 text-[10px] text-red-600 dark:text-red-300">
+            <p className="mt-1 line-clamp-2 text-[10px] text-red-600">
               {entry.status === "REJECTED" ? "Rejected: " : "Note: "}
               {entry.note}
             </p>
@@ -165,15 +165,15 @@ export function WalletHistoryPanel() {
   );
 
   return (
-    <section className="glass-card rounded-2xl p-3.5">
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-sky-50 text-sky-600">
             <History size={16} aria-hidden />
           </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-950 dark:text-white">History</h2>
-            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <h2 className="text-sm font-bold text-slate-900">History</h2>
+            <p className="mt-0.5 text-[11px] text-slate-400">
               Add money and withdrawal requests with live status
             </p>
           </div>
@@ -183,7 +183,7 @@ export function WalletHistoryPanel() {
           type="button"
           onClick={() => void handleRefresh()}
           disabled={isLoading || isRefreshing}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
         >
           <RefreshCw size={12} className={clsx(isRefreshing && "animate-spin")} aria-hidden />
           Refresh
@@ -199,8 +199,8 @@ export function WalletHistoryPanel() {
             className={clsx(
               "rounded-full px-2.5 py-1 text-[11px] font-semibold transition",
               filter === item.id
-                ? "bg-emerald-500 text-white"
-                : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300",
+                ? "bg-sky-500 text-white"
+                : "bg-slate-100 text-slate-600",
             )}
           >
             {item.label}
@@ -209,7 +209,7 @@ export function WalletHistoryPanel() {
       </div>
 
       {isLoading ? (
-        <div className="space-y-1 border-t border-slate-200 pt-1 dark:border-white/10">
+        <div className="space-y-1 border-t border-slate-200 pt-1">
           <Skeleton className="h-12" />
           <Skeleton className="h-12" />
           <Skeleton className="h-12" />
@@ -218,13 +218,13 @@ export function WalletHistoryPanel() {
           </div>
         </div>
       ) : filteredEntries.length === 0 ? (
-        <p className="border-t border-slate-200 py-8 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <p className="border-t border-slate-200 py-8 text-center text-xs text-slate-400">
           {filter === "all"
             ? "No add money or withdrawal requests yet."
             : `No ${filter === "add" ? "add money" : "withdrawal"} requests yet.`}
         </p>
       ) : (
-        <ul className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-white/10 dark:border-white/10">
+        <ul className="divide-y divide-slate-200 border-t border-slate-200">
           {filteredEntries.map((entry) => (
             <HistoryRow key={entry.id} entry={entry} />
           ))}

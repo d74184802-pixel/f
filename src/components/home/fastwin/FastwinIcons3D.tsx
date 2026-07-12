@@ -1,9 +1,13 @@
+"use client";
+
+import { useId } from "react";
 import clsx from "clsx";
 import { AviatorPlaneSvg } from "@/src/components/aviator/AviatorPlaneSvg";
 
 type IconProps = {
   className?: string;
   size?: number;
+  animated?: boolean;
 };
 
 function IconShell({
@@ -111,10 +115,14 @@ export function PeopleReferralIcon3D({ className, size = 52 }: IconProps) {
   );
 }
 
-export function AviatorIcon3D({ className, size = 88 }: IconProps) {
+export function AviatorIcon3D({ className, size = 88, animated = true }: IconProps) {
   return (
     <span
-      className={clsx("relative inline-flex items-center justify-center", className)}
+      className={clsx(
+        "relative inline-flex items-center justify-center",
+        animated && "home-icon-fly",
+        className,
+      )}
       style={{ width: size * 1.2, height: size }}
       aria-hidden
     >
@@ -142,7 +150,7 @@ export function AviatorIcon3D({ className, size = 88 }: IconProps) {
       <span className="relative z-[1] -translate-y-0.5 rotate-[-8deg]">
         <AviatorPlaneSvg
           size={size}
-          spinning={false}
+          spinning={animated}
           className="drop-shadow-[0_10px_22px_rgba(0,0,0,0.38)]"
         />
       </span>
@@ -150,9 +158,15 @@ export function AviatorIcon3D({ className, size = 88 }: IconProps) {
   );
 }
 
-export function RocketIcon3D({ className }: { className?: string }) {
+export function RocketIcon3D({ className, size = 56 }: IconProps) {
   return (
-    <svg viewBox="0 0 64 64" className={clsx("h-14 w-14", className)} aria-hidden>
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(className)}
+      aria-hidden
+    >
       <defs>
         <linearGradient id="rocket-body" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#fca5a5" />
@@ -174,89 +188,133 @@ export function RocketIcon3D({ className }: { className?: string }) {
   );
 }
 
-export function BombIcon3D({ className }: { className?: string }) {
+export function BombIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 64 64" className={clsx("h-16 w-16", className)} aria-hidden>
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-pulse", className)}
+      aria-hidden
+    >
       <defs>
-        <radialGradient id="bomb-body" cx="38%" cy="32%" r="58%">
+        <radialGradient id={`${uid}-bomb-body`} cx="38%" cy="32%" r="58%">
           <stop offset="0%" stopColor="#4b5563" />
           <stop offset="45%" stopColor="#1f2937" />
           <stop offset="100%" stopColor="#030712" />
         </radialGradient>
-        <linearGradient id="bomb-shine" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={`${uid}-bomb-shine`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
           <stop offset="100%" stopColor="rgba(255,255,255,0)" />
         </linearGradient>
-        <linearGradient id="bomb-fuse" x1="0%" y1="100%" x2="100%" y2="0%">
+        <linearGradient id={`${uid}-bomb-fuse`} x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#92400e" />
           <stop offset="100%" stopColor="#fbbf24" />
         </linearGradient>
       </defs>
 
       <ellipse cx="32" cy="54" rx="14" ry="5" fill="rgba(0,0,0,0.18)" />
-
-      <circle cx="32" cy="36" r="22" fill="url(#bomb-body)" />
-      <ellipse cx="24" cy="28" rx="8" ry="10" fill="url(#bomb-shine)" opacity="0.85" />
-
+      <circle cx="32" cy="36" r="22" fill={`url(#${uid}-bomb-body)`} />
+      <ellipse cx="24" cy="28" rx="8" ry="10" fill={`url(#${uid}-bomb-shine)`} opacity="0.85" />
       <path
         d="M34 16 C38 10 44 8 48 12 C44 14 40 18 36 22"
         fill="none"
-        stroke="url(#bomb-fuse)"
+        stroke={`url(#${uid}-bomb-fuse)`}
         strokeWidth="3"
         strokeLinecap="round"
       />
-
-      <circle cx="49" cy="11" r="5" fill="#f97316" opacity="0.35" />
-      <circle cx="50" cy="10" r="3" fill="#fde047" />
-      <path d="M52 8 L54 6 M54 10 L56 9 M51 6 L52 4" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" />
-
+      <g className={animated ? "home-icon-spark" : undefined}>
+        <circle cx="49" cy="11" r="5" fill="#f97316" opacity="0.35" />
+        <circle cx="50" cy="10" r="3" fill="#fde047" />
+        <path d="M52 8 L54 6 M54 10 L56 9 M51 6 L52 4" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" />
+      </g>
       <rect x="28" y="12" width="8" height="5" rx="2" fill="#374151" stroke="#6b7280" strokeWidth="1" />
     </svg>
   );
 }
 
-export function ParityIcon3D({ className }: { className?: string }) {
+export function ParityIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 64 64" className={clsx("h-16 w-16", className)} aria-hidden>
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-parity", className)}
+      aria-hidden
+    >
       <defs>
-        <radialGradient id="ball-red" cx="35%" cy="30%" r="65%">
+        <radialGradient id={`${uid}-ball-red`} cx="35%" cy="30%" r="65%">
           <stop offset="0%" stopColor="#fca5a5" />
           <stop offset="100%" stopColor="#dc2626" />
         </radialGradient>
-        <radialGradient id="ball-violet" cx="35%" cy="30%" r="65%">
+        <radialGradient id={`${uid}-ball-violet`} cx="35%" cy="30%" r="65%">
           <stop offset="0%" stopColor="#c4b5fd" />
           <stop offset="100%" stopColor="#7c3aed" />
         </radialGradient>
-        <radialGradient id="ball-green" cx="35%" cy="30%" r="65%">
+        <radialGradient id={`${uid}-ball-green`} cx="35%" cy="30%" r="65%">
           <stop offset="0%" stopColor="#86efac" />
           <stop offset="100%" stopColor="#16a34a" />
         </radialGradient>
       </defs>
-      <circle cx="22" cy="34" r="12" fill="url(#ball-red)" style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.25))" }} />
-      <text x="22" y="38" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">2</text>
-      <circle cx="40" cy="28" r="12" fill="url(#ball-violet)" style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.25))" }} />
+      <circle
+        cx="22"
+        cy="34"
+        r="12"
+        fill={`url(#${uid}-ball-red)`}
+        className={animated ? "home-icon-delay-1" : undefined}
+        style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.25))" }}
+      />
+      <text x="22" y="38" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">
+        2
+      </text>
+      <circle
+        cx="40"
+        cy="28"
+        r="12"
+        fill={`url(#${uid}-ball-violet)`}
+        style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.25))" }}
+      />
       <path d="M40 24 L36 32 L44 30 Z" fill="#fde047" />
-      <circle cx="40" cy="44" r="12" fill="url(#ball-green)" style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.25))" }} />
-      <text x="40" y="48" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">3</text>
+      <circle
+        cx="40"
+        cy="44"
+        r="12"
+        fill={`url(#${uid}-ball-green)`}
+        className={animated ? "home-icon-delay-2" : undefined}
+        style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.25))" }}
+      />
+      <text x="40" y="48" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">
+        3
+      </text>
     </svg>
   );
 }
 
-export function DiceIcon3D({ className }: { className?: string }) {
+export function DiceIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 64 64" className={clsx("h-16 w-16", className)} aria-hidden>
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-tumble", className)}
+      aria-hidden
+      style={{ transformOrigin: "50% 50%" }}
+    >
       <defs>
-        <linearGradient id="dice-top" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={`${uid}-dice-top`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" />
           <stop offset="100%" stopColor="#e2e8f0" />
         </linearGradient>
-        <linearGradient id="dice-side" x1="0%" y1="0%" x2="0%" y2="100%">
+        <linearGradient id={`${uid}-dice-side`} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#cbd5e1" />
           <stop offset="100%" stopColor="#94a3b8" />
         </linearGradient>
       </defs>
-      <path d="M18 28 L32 18 L46 28 L32 38 Z" fill="url(#dice-top)" stroke="#fff" strokeWidth="1" />
-      <path d="M18 28 L18 44 L32 54 L32 38 Z" fill="url(#dice-side)" />
+      <path d="M18 28 L32 18 L46 28 L32 38 Z" fill={`url(#${uid}-dice-top)`} stroke="#fff" strokeWidth="1" />
+      <path d="M18 28 L18 44 L32 54 L32 38 Z" fill={`url(#${uid}-dice-side)`} />
       <path d="M46 28 L46 44 L32 54 L32 38 Z" fill="#64748b" />
       <circle cx="26" cy="30" r="2.5" fill="#2563eb" />
       <circle cx="38" cy="30" r="2.5" fill="#2563eb" />
@@ -268,7 +326,8 @@ export function DiceIcon3D({ className }: { className?: string }) {
   );
 }
 
-export function PlinkoIcon3D({ className }: { className?: string }) {
+export function PlinkoIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
   const pegs: { x: number; y: number }[] = [];
   for (let row = 0; row < 4; row += 1) {
     const count = row + 3;
@@ -279,9 +338,15 @@ export function PlinkoIcon3D({ className }: { className?: string }) {
   }
 
   return (
-    <svg viewBox="0 0 64 64" className={clsx("h-16 w-16", className)} aria-hidden>
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-float", className)}
+      aria-hidden
+    >
       <defs>
-        <radialGradient id="plinko-ball" cx="35%" cy="30%" r="65%">
+        <radialGradient id={`${uid}-plinko-ball`} cx="35%" cy="30%" r="65%">
           <stop offset="0%" stopColor="#fde68a" />
           <stop offset="100%" stopColor="#f59e0b" />
         </radialGradient>
@@ -291,74 +356,237 @@ export function PlinkoIcon3D({ className }: { className?: string }) {
       ))}
       <circle
         cx="32"
-        cy="50"
-        r="9"
-        fill="url(#plinko-ball)"
+        cy="18"
+        r="7"
+        fill={`url(#${uid}-plinko-ball)`}
+        className={animated ? "home-icon-plinko-ball" : undefined}
         style={{ filter: "drop-shadow(0 4px 8px rgba(245,158,11,0.5))" }}
       />
     </svg>
   );
 }
 
-export function WheelIcon3D({ className }: { className?: string }) {
+export function WheelIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 64 64" className={clsx("h-16 w-16", className)} aria-hidden>
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={className}
+      aria-hidden
+    >
       <defs>
-        <radialGradient id="wheel-rim" cx="50%" cy="40%" r="55%">
+        <radialGradient id={`${uid}-wheel-rim`} cx="50%" cy="40%" r="55%">
           <stop offset="0%" stopColor="#f8fafc" />
           <stop offset="100%" stopColor="#cbd5e1" />
         </radialGradient>
       </defs>
       <ellipse cx="32" cy="54" rx="14" ry="4" fill="rgba(0,0,0,0.12)" />
-      <circle cx="32" cy="32" r="22" fill="url(#wheel-rim)" stroke="#94a3b8" strokeWidth="2" />
-      <path d="M32 14 A18 18 0 0 1 50 32 L32 32 Z" fill="#fbbf24" />
-      <path d="M50 32 A18 18 0 0 1 32 50 L32 32 Z" fill="#ef4444" />
-      <path d="M32 50 A18 18 0 0 1 14 32 L32 32 Z" fill="#8b5cf6" />
-      <path d="M14 32 A18 18 0 0 1 32 14 L32 32 Z" fill="#22c55e" />
-      <path d="M41 20 A18 18 0 0 1 50 32 L32 32 Z" fill="#3b82f6" opacity="0.9" />
-      <path d="M41 44 A18 18 0 0 1 50 32 L32 32 Z" fill="#f97316" opacity="0.9" />
-      <circle cx="32" cy="32" r="6" fill="#fff" stroke="#94a3b8" strokeWidth="1.5" />
+      <g className={animated ? "home-icon-spin-slow" : undefined}>
+        <circle cx="32" cy="32" r="22" fill={`url(#${uid}-wheel-rim)`} stroke="#94a3b8" strokeWidth="2" />
+        <path d="M32 14 A18 18 0 0 1 50 32 L32 32 Z" fill="#fbbf24" />
+        <path d="M50 32 A18 18 0 0 1 32 50 L32 32 Z" fill="#ef4444" />
+        <path d="M32 50 A18 18 0 0 1 14 32 L32 32 Z" fill="#8b5cf6" />
+        <path d="M14 32 A18 18 0 0 1 32 14 L32 32 Z" fill="#22c55e" />
+        <path d="M41 20 A18 18 0 0 1 50 32 L32 32 Z" fill="#3b82f6" opacity="0.9" />
+        <path d="M41 44 A18 18 0 0 1 50 32 L32 32 Z" fill="#f97316" opacity="0.9" />
+        <circle cx="32" cy="32" r="6" fill="#fff" stroke="#94a3b8" strokeWidth="1.5" />
+      </g>
       <path d="M32 8 L34 16 L30 16 Z" fill="#ef4444" />
     </svg>
   );
 }
 
-function EmojiGlyph({ emoji, className, size = 64 }: IconProps & { emoji: string }) {
+export function RouletteIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <span
-      className={clsx("inline-grid shrink-0 place-items-center", className)}
-      style={{
-        width: size,
-        height: size,
-        fontSize: size * 0.66,
-        lineHeight: 1,
-        filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.32))",
-      }}
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-float", className)}
       aria-hidden
     >
-      {emoji}
-    </span>
+      <defs>
+        <radialGradient id={`${uid}-rim`} cx="50%" cy="35%" r="60%">
+          <stop offset="0%" stopColor="#fde68a" />
+          <stop offset="100%" stopColor="#b45309" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="32" cy="56" rx="16" ry="4" fill="rgba(0,0,0,0.2)" />
+      <circle cx="32" cy="34" r="24" fill={`url(#${uid}-rim)`} />
+      <g className={animated ? "home-icon-spin-slow" : undefined}>
+        <circle cx="32" cy="34" r="18" fill="#14532d" stroke="#fef3c7" strokeWidth="1.5" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+          const a0 = (i * 45 - 90) * (Math.PI / 180);
+          const a1 = ((i + 1) * 45 - 90) * (Math.PI / 180);
+          const r = 18;
+          const x0 = 32 + Math.cos(a0) * r;
+          const y0 = 34 + Math.sin(a0) * r;
+          const x1 = 32 + Math.cos(a1) * r;
+          const y1 = 34 + Math.sin(a1) * r;
+          const color = i % 2 === 0 ? "#dc2626" : "#0f172a";
+          return (
+            <path
+              key={i}
+              d={`M32 34 L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z`}
+              fill={i === 0 ? "#16a34a" : color}
+            />
+          );
+        })}
+        <circle cx="32" cy="34" r="5" fill="#fef3c7" stroke="#b45309" strokeWidth="1.5" />
+      </g>
+    </svg>
   );
 }
 
-export function RouletteIcon3D(props: IconProps) {
-  return <EmojiGlyph emoji="🎡" {...props} />;
+export function AndarBaharIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-deal", className)}
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id={`${uid}-card`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fff" />
+          <stop offset="100%" stopColor="#e2e8f0" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="56" rx="14" ry="3.5" fill="rgba(0,0,0,0.18)" />
+      <g transform="translate(8 14) rotate(-18 12 18)">
+        <rect width="24" height="34" rx="3" fill={`url(#${uid}-card)`} stroke="#cbd5e1" strokeWidth="1" />
+        <text x="6" y="14" fontSize="10" fontWeight="900" fill="#dc2626">
+          A
+        </text>
+        <text x="5" y="24" fontSize="12" fill="#dc2626">
+          ♥
+        </text>
+      </g>
+      <g transform="translate(22 10) rotate(8 12 18)" className={animated ? "home-icon-delay-1" : undefined}>
+        <rect width="24" height="34" rx="3" fill={`url(#${uid}-card)`} stroke="#94a3b8" strokeWidth="1" />
+        <text x="6" y="14" fontSize="10" fontWeight="900" fill="#0f172a">
+          K
+        </text>
+        <text x="5" y="24" fontSize="12" fill="#0f172a">
+          ♠
+        </text>
+      </g>
+    </svg>
+  );
 }
 
-export function AndarBaharIcon3D(props: IconProps) {
-  return <EmojiGlyph emoji="🃏" {...props} />;
+export function TeenPattiIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-float", className)}
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id={`${uid}-tp`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fffbeb" />
+          <stop offset="100%" stopColor="#fde68a" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="56" rx="15" ry="3.5" fill="rgba(0,0,0,0.18)" />
+      {[
+        { x: 10, rot: -16, delay: "" },
+        { x: 20, rot: 0, delay: "home-icon-delay-1" },
+        { x: 30, rot: 16, delay: "home-icon-delay-2" },
+      ].map((card, i) => (
+        <g
+          key={i}
+          transform={`translate(${card.x} 12) rotate(${card.rot} 12 18)`}
+          className={animated ? card.delay || undefined : undefined}
+        >
+          <rect width="24" height="34" rx="3" fill={`url(#${uid}-tp)`} stroke="#d97706" strokeWidth="1.2" />
+          <text x="5" y="15" fontSize="9" fontWeight="900" fill={i === 1 ? "#dc2626" : "#0f172a"}>
+            {["A", "K", "Q"][i]}
+          </text>
+          <text x="5" y="26" fontSize="11" fill={i === 1 ? "#dc2626" : "#0f172a"}>
+            {["♠", "♥", "♦"][i]}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
 }
 
-export function TeenPattiIcon3D(props: IconProps) {
-  return <EmojiGlyph emoji="🂡" {...props} />;
+export function HorseRacingIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-bob", className)}
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id={`${uid}-silk`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#67e8f9" />
+          <stop offset="100%" stopColor="#0284c7" />
+        </linearGradient>
+        <linearGradient id={`${uid}-body`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#a16207" />
+          <stop offset="100%" stopColor="#713f12" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="56" rx="16" ry="3.5" fill="rgba(0,0,0,0.2)" />
+      <path
+        d="M18 40 C20 28 28 22 36 24 C44 26 48 34 46 42 L40 44 C42 36 38 30 32 30 C26 30 22 36 24 42 Z"
+        fill={`url(#${uid}-body)`}
+      />
+      <path d="M36 24 C40 16 48 14 52 18 C48 20 44 24 40 28 Z" fill={`url(#${uid}-body)`} />
+      <circle cx="50" cy="17" r="2" fill="#1c1917" />
+      <path d="M28 30 L36 28 L38 36 L30 38 Z" fill={`url(#${uid}-silk)`} />
+      <path d="M24 42 L20 52 M30 44 L28 54 M36 44 L38 54" stroke="#78350f" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M14 38 C10 36 8 40 12 42" stroke="#78350f" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+    </svg>
+  );
 }
 
-export function HorseRacingIcon3D(props: IconProps) {
-  return <EmojiGlyph emoji="🐎" {...props} />;
-}
-
-export function MonopolyIcon3D(props: IconProps) {
-  return <EmojiGlyph emoji="🎩" {...props} />;
+export function MonopolyIcon3D({ className, size = 64, animated = true }: IconProps) {
+  const uid = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={clsx(animated && "home-icon-float", className)}
+      aria-hidden
+    >
+      <defs>
+        <radialGradient id={`${uid}-hat`} cx="40%" cy="30%" r="65%">
+          <stop offset="0%" stopColor="#1e293b" />
+          <stop offset="100%" stopColor="#020617" />
+        </radialGradient>
+        <linearGradient id={`${uid}-band`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#fbbf24" />
+          <stop offset="100%" stopColor="#d97706" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="56" rx="16" ry="3.5" fill="rgba(0,0,0,0.2)" />
+      <ellipse cx="32" cy="42" rx="22" ry="6" fill={`url(#${uid}-hat)`} />
+      <rect x="18" y="18" width="28" height="24" rx="4" fill={`url(#${uid}-hat)`} />
+      <rect x="16" y="34" width="32" height="6" rx="2" fill={`url(#${uid}-band)`} />
+      <ellipse cx="32" cy="18" rx="14" ry="4" fill="#0f172a" />
+      <g className={animated ? "home-icon-spin-slow" : undefined}>
+        <circle cx="48" cy="16" r="7" fill="#7c3aed" stroke="#fbbf24" strokeWidth="1.5" />
+        <text x="48" y="19" textAnchor="middle" fontSize="8" fontWeight="900" fill="#fff">
+          $
+        </text>
+      </g>
+    </svg>
+  );
 }
 
 export function HomeNavIcon3D({ active }: { active?: boolean }) {
@@ -439,10 +667,7 @@ export function MyNavIcon3D({ active }: { active?: boolean }) {
         fill={active ? "#f97316" : "#fb923c"}
         style={{ filter: "drop-shadow(0 3px 4px rgba(249,115,22,0.35))" }}
       />
-      <path
-        d="M8 18 L16 8 L24 18 Z"
-        fill={active ? "url(#helmet-a)" : "url(#helmet)"}
-      />
+      <path d="M8 18 L16 8 L24 18 Z" fill={active ? "url(#helmet-a)" : "url(#helmet)"} />
       <rect x="10" y="16" width="12" height="3" rx="1" fill="#fdba74" />
       <defs>
         <linearGradient id="helmet" x1="0" y1="0" x2="0" y2="1">

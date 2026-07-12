@@ -137,23 +137,17 @@ export function TransferMovePanel() {
 
   return (
     <div className="space-y-3">
-      <section className="glass-card space-y-3 rounded-xl p-4">
-        <div className="rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-300">
-            From account
-          </p>
+      <section className="space-y-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-sky-600">From account</p>
           <div className="mt-2 flex items-start gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-sky-100 text-sky-600">
               <User size={18} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-slate-950 dark:text-white">{authUser.name}</p>
-              <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-                ID: {authUser.id}
-              </p>
-              <p className="mt-1 text-sm font-bold text-emerald-600 dark:text-emerald-300">
-                Balance: {formatCurrency(authUser.balance)}
-              </p>
+              <p className="font-semibold text-slate-900">{authUser.name}</p>
+              <p className="mt-0.5 truncate text-xs text-slate-500">ID: {authUser.id}</p>
+              <p className="mt-1 text-sm font-bold text-sky-600">Balance: {formatCurrency(authUser.balance)}</p>
             </div>
           </div>
         </div>
@@ -189,11 +183,9 @@ export function TransferMovePanel() {
         </div>
 
         {recipient ? (
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 text-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Recipient
-            </p>
-            <p className="mt-1 font-semibold text-slate-950 dark:text-white">{recipient.name}</p>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Recipient</p>
+            <p className="mt-1 font-semibold text-slate-900">{recipient.name}</p>
             <p className="text-xs text-slate-500">
               {formatTransferRole(recipient.role)} · {recipient.phone}
             </p>
@@ -220,8 +212,9 @@ export function TransferMovePanel() {
 
         <Button
           type="button"
+          variant="sky"
           size="lg"
-          className="w-full"
+          className="w-full rounded-xl"
           icon={<ArrowLeftRight size={18} />}
           isLoading={isSubmitting}
           disabled={!recipient || !amount}
@@ -231,8 +224,8 @@ export function TransferMovePanel() {
         </Button>
       </section>
 
-      <section className="glass-card rounded-xl p-4">
-        <h2 className="mb-3 text-base font-bold">Recent transfers</h2>
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 className="mb-3 text-base font-bold text-slate-900">Recent transfers</h2>
         {isLoading ? (
           <div className="flex justify-center py-6">
             <Loader />
@@ -242,7 +235,7 @@ export function TransferMovePanel() {
         ) : (
           <div className="space-y-2">
             {history.map((item) => (
-              <div key={item.id} className="rounded-lg border border-white/10 bg-white/[0.04] p-3 text-sm">
+              <div key={item.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-semibold">{formatCurrency(item.amount)}</p>
                   <p className="text-[10px] text-slate-400">

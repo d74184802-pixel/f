@@ -6,6 +6,7 @@ import { AppShell } from "@/src/components/layout/AppShell";
 import { HistoryGameTabs, type HistoryGameTab } from "@/src/components/history/HistoryGameTabs";
 import { ColorHistoryPanel } from "@/src/components/history/ColorHistoryPanel";
 import { AviatorHistoryPanel } from "@/src/components/history/AviatorHistoryPanel";
+import { FastwinPageHeader } from "@/src/components/home/fastwin/FastwinPageHeader";
 
 export default function HistoryPage() {
   const searchParams = useSearchParams();
@@ -22,13 +23,12 @@ export default function HistoryPage() {
 
   return (
     <AppShell>
-      <div className="space-y-3">
-        <div>
-          <h1 className="text-2xl font-black text-slate-950 dark:text-white">History</h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Color game and Aviator are tracked separately.
-          </p>
-        </div>
+      <div className="space-y-4 pb-2">
+        <FastwinPageHeader
+          eyebrow="Games"
+          title="History"
+          subtitle="Color game and Aviator are tracked separately."
+        />
 
         <HistoryGameTabs active={tab} onChange={setTab} />
 

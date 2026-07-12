@@ -27,17 +27,20 @@ export default function AndarBaharPage() {
     <AppShell>
       <InstantGameShell
         title="Andar Bahar"
-        subtitle="Pick a side · 1.96× on a match"
-        accentClass="bg-gradient-to-br from-blue-950 to-slate-950"
+        subtitle="Classic Indian cards · pick a side · 1.96×"
+        accentClass="bg-gradient-to-b from-[#064e3b] via-[#022c22] to-[#020617]"
         balance={balance}
         amount={amount}
         onAmountChange={setAmount}
         isPlaying={isPlaying}
         canPlay={amount <= balance}
-        playLabel={lastResult && !isPlaying ? "Deal again" : "Deal"}
+        playLabel={lastResult && !isPlaying ? "Deal again" : "Deal cards"}
+        betModalTitle="Andar Bahar bet"
         hasResult={Boolean(lastResult && !isPlaying)}
         onNewRound={resetRound}
         onPlay={() => void handlePlay()}
+        scrollableLayout
+        hugStageContent
         gameOrders="andar-bahar"
       >
         <AndarBaharStage

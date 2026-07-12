@@ -89,32 +89,30 @@ export default function TransferPage() {
 
   return (
     <AppShell>
-      <div className="space-y-3">
-        <div>
-          <div className="mb-1 flex items-center gap-2 text-emerald-600 dark:text-emerald-300">
+      <div className="space-y-4 pb-2">
+        <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] p-4 text-white shadow-[0_10px_28px_rgba(14,165,233,0.35)]">
+          <div className="mb-1 flex items-center gap-2 text-white/80">
             <ArrowLeftRight size={18} />
-            <span className="text-xs font-semibold uppercase tracking-wide">
-              Recharge Requests
-            </span>
+            <span className="text-xs font-semibold uppercase tracking-wide">Recharge Requests</span>
           </div>
-          <h1 className="text-2xl font-black text-slate-950 dark:text-white">{pageTitle}</h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{pageSubtitle}</p>
-        </div>
+          <h1 className="text-2xl font-black tracking-tight">{pageTitle}</h1>
+          <p className="mt-1 text-xs text-white/85">{pageSubtitle}</p>
+        </section>
 
         {showTransferTab && showAgentTab ? (
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-white/[0.04]">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
             <button
               type="button"
               onClick={() => setPreferredTab("agent")}
               className={clsx(
                 "flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition",
                 activeTab === "agent"
-                  ? "bg-emerald-500 text-white"
-                  : "text-slate-500 dark:text-slate-400",
+                  ? "bg-sky-500 text-white shadow-[0_4px_12px_rgba(14,165,233,0.3)]"
+                  : "text-slate-500",
               )}
             >
               <IndianRupee size={14} />
-             Recharge Requests
+              Recharge Requests
             </button>
             <button
               type="button"
@@ -122,8 +120,8 @@ export default function TransferPage() {
               className={clsx(
                 "flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition",
                 activeTab === "transfer"
-                  ? "bg-emerald-500 text-white"
-                  : "text-slate-500 dark:text-slate-400",
+                  ? "bg-sky-500 text-white shadow-[0_4px_12px_rgba(14,165,233,0.3)]"
+                  : "text-slate-500",
               )}
             >
               <ArrowLeftRight size={14} />

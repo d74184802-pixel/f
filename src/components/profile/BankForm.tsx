@@ -108,10 +108,10 @@ export function BankForm() {
   };
 
   return (
-    <section className="glass-card rounded-2xl p-4">
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="mb-4">
-        <h2 className="text-lg font-black text-slate-950 dark:text-white">Bank Details</h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <h2 className="text-lg font-black text-slate-900">Bank Details</h2>
+        <p className="mt-1 text-sm text-slate-400">
           UPI ID is required. Account number and IFSC are optional. OTP verification is required before saving.
         </p>
       </div>
@@ -149,7 +149,7 @@ export function BankForm() {
             required
             {...register("upiId")}
           />
-          <Button type="submit" size="lg" className="rounded-xl" isLoading={isSaving} disabled={isSaving}>
+          <Button type="submit" variant="sky" size="lg" className="rounded-xl" isLoading={isSaving} disabled={isSaving}>
             Save Payment Details
           </Button>
         </form>

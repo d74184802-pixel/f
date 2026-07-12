@@ -3,6 +3,7 @@
 import { useState } from "react";
 import clsx from "clsx";
 import { Minus, Plus } from "lucide-react";
+import { InstantBetModal } from "@/src/components/instant/InstantBetModal";
 import { formatCurrency } from "@/src/utils/formatCurrency";
 import { formatMultiplier } from "@/src/utils/aviatorMath";
 import {
@@ -20,6 +21,7 @@ interface AviatorBetPanelProps {
   slot: AviatorBetSlot;
   phase: AviatorPhase;
   amount: number;
+  balance: number;
   autoCashOut: string;
   autoEnabled: boolean;
   activeBet: AviatorBet | null;
@@ -38,6 +40,7 @@ export function AviatorBetPanel({
   slot,
   phase,
   amount,
+  balance,
   autoCashOut,
   autoEnabled,
   activeBet,
@@ -52,6 +55,7 @@ export function AviatorBetPanel({
   onCashOut,
 }: AviatorBetPanelProps) {
   const [tab, setTab] = useState<PanelTab>(autoEnabled ? "auto" : "bet");
+  const [isBetSheetOpen, setIsBetSheetOpen] = useState(false);
 
   const canBet = phase === "betting" && !activeBet;
   const canCashOut =
@@ -61,11 +65,6 @@ export function AviatorBetPanel({
 
   const settled = activeBet?.status === "cashed_out" || activeBet?.status === "lost";
   const locked = Boolean(activeBet) && !canCashOut;
-
-  const adjustAmount = (delta: number) => {
-    const next = Math.round((amount + delta) * 100) / 100;
-    onAmountChange(Math.min(AVIATOR_MAX_BET, Math.max(AVIATOR_MIN_BET, next)));
-  };
 
   const handleTab = (next: PanelTab) => {
     setTab(next);
@@ -114,55 +113,15 @@ export function AviatorBetPanel({
               {activeBet.status === "lost" && <p className="mt-0.5 font-bold text-red-400">Lost</p>}
             </div>
           ) : tab === "bet" ? (
-            <>
-              <div className="flex items-center rounded-lg bg-[#101118]">
-                <button
-                  type="button"
-                  disabled={disabled || !canBet}
-                  onClick={() => adjustAmount(-10)}
-                  className="grid h-9 w-8 shrink-0 place-items-center text-white/40 hover:text-white disabled:opacity-30"
-                  aria-label="Decrease bet"
-                >
-                  <Minus size={14} />
-                </button>
-                <input
-                  type="number"
-                  min={AVIATOR_MIN_BET}
-                  max={AVIATOR_MAX_BET}
-                  value={amount}
-                  disabled={disabled || !canBet}
-                  onChange={(e) => onAmountChange(Number(e.target.value) || AVIATOR_MIN_BET)}
-                  className="min-w-0 flex-1 bg-transparent text-center text-base font-bold tabular-nums text-white outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={disabled || !canBet}
-                  onClick={() => adjustAmount(10)}
-                  className="grid h-9 w-8 shrink-0 place-items-center text-white/40 hover:text-white disabled:opacity-30"
-                  aria-label="Increase bet"
-                >
-                  <Plus size={14} />
-                </button>
-              </div>
-              <div className="grid grid-cols-5 gap-0.5">
-                {AVIATOR_QUICK_AMOUNTS.map((quick) => (
-                  <button
-                    key={quick}
-                    type="button"
-                    disabled={disabled || !canBet}
-                    onClick={() => onAmountChange(quick)}
-                    className={clsx(
-                      "rounded py-1 text-[9px] font-bold transition",
-                      amount === quick
-                        ? "bg-white/12 text-white"
-                        : "bg-white/[0.05] text-white/45 hover:bg-white/10",
-                    )}
-                  >
-                    {quick >= 1000 ? `${quick / 1000}k` : quick}
-                  </button>
-                ))}
-              </div>
-            </>
+            <button
+              type="button"
+              disabled={disabled || !canBet}
+              onClick={() => setIsBetSheetOpen(true)}
+              className="flex w-full items-center justify-between rounded-lg bg-[#101118] px-3 py-2.5 text-left disabled:opacity-30"
+            >
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-white/45">Bet amount</span>
+              <span className="text-base font-bold tabular-nums text-white">{formatCurrency(amount)}</span>
+            </button>
           ) : (
             <>
               <div className="flex items-center rounded-lg bg-[#101118]">
@@ -239,7 +198,7 @@ export function AviatorBetPanel({
             <button
               type="button"
               disabled={disabled || !canBet || settled}
-              onClick={onPlace}
+              onClick={() => setIsBetSheetOpen(true)}
               className={clsx(
                 "flex min-h-[4.5rem] w-full flex-col items-center justify-center rounded-xl px-2 py-2 text-center transition active:translate-y-px disabled:opacity-45",
                 canBet
@@ -265,6 +224,22 @@ export function AviatorBetPanel({
           )}
         </div>
       </div>
+
+      <InstantBetModal
+        isOpen={isBetSheetOpen}
+        title={`Aviator · Panel ${slot}`}
+        confirmLabel="Place bet"
+        amount={amount}
+        balance={balance}
+        isLoading={isPlacing}
+        quickAmounts={[...AVIATOR_QUICK_AMOUNTS]}
+        onClose={() => setIsBetSheetOpen(false)}
+        onAmountChange={onAmountChange}
+        onConfirm={() => {
+          setIsBetSheetOpen(false);
+          onPlace();
+        }}
+      />
     </div>
   );
 }

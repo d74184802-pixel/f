@@ -6,8 +6,6 @@ import toast from "react-hot-toast";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { FastwinGameCard, type FastwinGameVariant } from "@/src/components/home/fastwin/FastwinGameCard";
 import {
-  CalendarIcon3D,
-  GiftIcon3D,
   RefreshIcon3D,
 } from "@/src/components/home/fastwin/FastwinIcons3D";
 import { FastwinReferralBanner } from "@/src/components/home/fastwin/FastwinReferralBanner";
@@ -20,15 +18,16 @@ const HOME_GAME_VARIANTS: Record<string, FastwinGameVariant> = {
   crash: "aviator",
   "fast-parity": "fast-parity",
   bomb: "bomb",
-  dice: "dice",
-  plinko: "plinko",
-  "lucky-wheel": "wheel",
   roulette: "roulette",
   "andar-bahar": "andar-bahar",
+  dice: "dice",
+  plinko: "plinko",
   "teen-patti": "teen-patti",
   "horse-racing": "horse-racing",
   monopoly: "monopoly",
 };
+
+const GAME_BY_ID = new Map(GAME_CATALOG.map((game) => [game.id, game]));
 
 export default function HomePage() {
   const router = useRouter();
@@ -104,9 +103,9 @@ export default function HomePage() {
         <FastwinReferralBanner onRefer={() => router.push(routes.profileReferral)} />
 
         <section className="grid grid-cols-2 gap-3 pb-2">
-          {GAME_CATALOG.map((game) => {
-            const variant = HOME_GAME_VARIANTS[game.id];
-            if (!variant) return null;
+          {Object.entries(HOME_GAME_VARIANTS).map(([gameId, variant]) => {
+            const game = GAME_BY_ID.get(gameId);
+            if (!game) return null;
 
             return (
               <FastwinGameCard

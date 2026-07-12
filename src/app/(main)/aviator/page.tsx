@@ -169,6 +169,7 @@ export default function AviatorPage() {
             slot={slot}
             phase={phase}
             amount={slotDrafts[slot].amount}
+            balance={balance}
             autoCashOut={slotDrafts[slot].autoCashOut}
             autoEnabled={slotDrafts[slot].autoEnabled}
             activeBet={getBetForSlot(slot)}

@@ -37,9 +37,15 @@ interface InstantGameShellProps {
   expandStageWithOrders?: boolean;
   /** Smaller orders panel — frees vertical space for the game board. */
   compactOrders?: boolean;
-  /** Open bet amount modal before play (Plinko). */
+  /** Open bet amount modal before play (default for all instant games). */
   betViaModal?: boolean;
   betModalTitle?: string;
+  /** Stage renders its own bet controls — skip the shell bet panel entirely (Bomb). */
+  hideBetPanel?: boolean;
+  /** Let content grow past the viewport and scroll (Bomb). */
+  scrollableLayout?: boolean;
+  /** When scrollable, size stage to content instead of a tall min-height. */
+  hugStageContent?: boolean;
   gameOrders?: GameOrdersGameId;
   ordersRoundId?: string;
   children: React.ReactNode;
@@ -68,8 +74,11 @@ export function InstantGameShell({
   ordersRoundId,
   expandStageWithOrders = false,
   compactOrders = false,
-  betViaModal = false,
+  betViaModal = true,
   betModalTitle,
+  hideBetPanel = false,
+  scrollableLayout = false,
+  hugStageContent = false,
   children,
 }: InstantGameShellProps) {
   const hasOrders = Boolean(gameOrders);
@@ -103,7 +112,9 @@ export function InstantGameShell({
   return (
     <div
       className={clsx(
-        "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+        scrollableLayout
+          ? "flex min-w-0 flex-col"
+          : "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
         tightLayout ? "gap-[clamp(0.2rem,0.7dvh,0.45rem)]" : "gap-[clamp(0.375rem,1.2dvh,0.75rem)]",
       )}
     >
@@ -143,33 +154,40 @@ export function InstantGameShell({
 
       <div
         className={clsx(
-          "flex min-h-0 flex-1 flex-col",
-          expandStageWithOrders ? "overflow-hidden" : "overflow-y-auto overscroll-contain",
-          tightLayout ? "gap-[clamp(0.2rem,0.7dvh,0.45rem)]" : "gap-[clamp(0.375rem,1.2dvh,0.75rem)]",
+          "flex flex-col",
+          scrollableLayout ? "gap-3" : "min-h-0 flex-1",
+          !scrollableLayout && (expandStageWithOrders ? "overflow-hidden" : "overflow-y-auto overscroll-contain"),
+          !scrollableLayout && (tightLayout ? "gap-[clamp(0.2rem,0.7dvh,0.45rem)]" : "gap-[clamp(0.375rem,1.2dvh,0.75rem)]"),
         )}
       >
         <div
           className={clsx(
-            "min-h-0",
+            scrollableLayout && "shrink-0",
+            !scrollableLayout && "min-h-0",
             fillStage && expandStageWithOrders && "flex min-h-[min(46dvh,100%)] flex-1 flex-col overflow-hidden",
-            fillStage && !expandStageWithOrders && "flex flex-1 flex-col overflow-hidden",
-            !fillStage && hasOrders && "max-h-[min(280px,38dvh)] shrink-0",
-            !fillStage && !hasOrders && "flex-1 overflow-y-auto",
+            fillStage && !expandStageWithOrders && !scrollableLayout && "flex flex-1 flex-col overflow-hidden",
+            !fillStage && !scrollableLayout && hasOrders && "max-h-[min(280px,38dvh)] shrink-0",
+            !fillStage && !scrollableLayout && !hasOrders && "flex-1 overflow-y-auto",
             !fillStage && stageOverflow === "visible" && "overflow-visible",
           )}
         >
           <div
             className={clsx(
               "min-w-0 rounded-2xl border border-slate-900/10 bg-slate-950 text-white shadow-[0_8px_32px_rgba(15,23,42,0.12)] dark:border-white/10",
-              fillStage
+              scrollableLayout
                 ? clsx(
-                    "flex h-full min-h-0 flex-col overflow-hidden",
-                    tightLayout ? "p-1.5" : "p-[clamp(0.375rem,1.2dvh,0.75rem)]",
+                    "flex flex-col p-2.5 sm:p-3",
+                    hugStageContent ? "min-h-0 overflow-visible" : "min-h-[clamp(22rem,58dvh,32rem)] overflow-hidden",
                   )
-                : clsx(
-                    "overflow-hidden p-2 sm:p-3",
-                    hasOrders ? "min-h-[clamp(140px,24dvh,200px)]" : "min-h-[220px]",
-                  ),
+                : fillStage
+                  ? clsx(
+                      "flex h-full min-h-0 flex-col overflow-hidden",
+                      tightLayout ? "p-1.5" : "p-[clamp(0.375rem,1.2dvh,0.75rem)]",
+                    )
+                  : clsx(
+                      "overflow-hidden p-2 sm:p-3",
+                      hasOrders ? "min-h-[clamp(140px,24dvh,200px)]" : "min-h-[220px]",
+                    ),
               stageClassName,
               accentClass,
             )}
@@ -178,6 +196,7 @@ export function InstantGameShell({
           </div>
         </div>
 
+        {hideBetPanel ? null : (
         <div
           className={clsx(
             "glass-card shrink-0 rounded-2xl",
@@ -230,6 +249,7 @@ export function InstantGameShell({
             </div>
           )}
         </div>
+        )}
 
         <InstantBetModal
           isOpen={betViaModal && isBetModalOpen}
@@ -245,7 +265,13 @@ export function InstantGameShell({
 
         {gameOrders ? (
           <div className="glass-card shrink-0 overflow-hidden rounded-2xl">
-            <GameOrdersSection game={gameOrders} roundId={ordersRoundId} compact={compactOrders} />
+            <GameOrdersSection
+              game={gameOrders}
+              roundId={ordersRoundId}
+              compact={compactOrders}
+              // Scrollable pages: let orders grow; page scroll handles overflow
+              scrollable={!scrollableLayout}
+            />
           </div>
         ) : null}
       </div>

@@ -46,6 +46,7 @@ export default function DicePage() {
         isPlaying={isPlaying}
         canPlay={(mode !== "exact" || value !== null) && amount <= balance}
         playLabel={lastResult && !isPlaying ? "Roll again" : "Roll dice"}
+        betModalTitle="Dice bet"
         hasResult={Boolean(lastResult && !isPlaying)}
         onNewRound={handleNewRound}
         onPlay={() => void handlePlay()}

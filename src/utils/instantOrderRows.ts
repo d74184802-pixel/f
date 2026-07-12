@@ -84,7 +84,14 @@ function formatInstantChoice(game: InstantGameId, choice: Record<string, unknown
   }
 
   if (game === "teen-patti") {
-    return { select: String(choice.bet ?? "").toUpperCase() || "HAND", selectTone: "emerald" };
+    const raw = String(choice.bet ?? "");
+    const select =
+      raw === "Beter" || raw.toLowerCase() === "dealer"
+        ? "DEALER"
+        : raw.toLowerCase() === "player"
+          ? "PLAYER"
+          : raw.toUpperCase() || "HAND";
+    return { select, selectTone: "emerald" };
   }
 
   if (game === "horse-racing") {

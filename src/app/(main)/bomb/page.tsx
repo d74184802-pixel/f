@@ -39,11 +39,11 @@ export default function BombPage() {
       <InstantGameShell
         title="Bomb"
         subtitle=""
-        accentClass="bg-gradient-to-br from-red-950 to-slate-950"
-        fillStage
+        accentClass="bg-gradient-to-b from-[#1d1f26] via-[#191b21] to-[#15161b]"
+        scrollableLayout
         hidePrimaryAction
-        compactBetPanel
-        tightLayout
+        hideBetPanel
+        compactOrders
         balance={balance}
         amount={amount}
         onAmountChange={setAmount}
@@ -68,6 +68,9 @@ export default function BombPage() {
           isStarting={isStarting}
           isCashingOut={isCashingOut}
           canStart={amount <= balance}
+          amount={amount}
+          balance={balance}
+          onAmountChange={setAmount}
           onTargetChange={setTargetMultiplier}
           onStart={() => void start()}
           onCashout={() => void cashout()}

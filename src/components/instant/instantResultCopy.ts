@@ -7,9 +7,16 @@ export function getInstantResultHeadline(result: InstantPlayResponse): string {
   if (result.won) {
     return "You won!";
   }
+
+  const game = String(result.game ?? "");
+
   if (result.payout > 0) {
-    return "You lost on this drop";
+    if (game === "plinko") return "You lost on this drop";
+    if (game === "monopoly" || game === "wheel") return "No profit this spin";
+    return "Stake returned · no profit";
   }
+
+  if (game === "monopoly" || game === "wheel") return "No win this spin";
   return "No win this round";
 }
 
@@ -61,8 +68,16 @@ export function getInstantResultDetail(game: InstantGameId, result: InstantPlayR
       return `Joker ${joker} matched on ${winningSide.toUpperCase()} · ${result.won ? `Payout ${formatCurrency(result.payout)}` : "Wrong side"}`;
     }
     case "teen-patti": {
-      const winner = String(result.outcome.winner ?? "");
-      return `${winner === "tie" ? "Tie" : `${winner.toUpperCase()} won the hand`} · ${result.won ? `Payout ${formatCurrency(result.payout)}` : "No win"}`;
+      const raw = String(result.outcome.winner ?? "");
+      const winner =
+        raw === "Beter" || raw.toLowerCase() === "dealer"
+          ? "Dealer"
+          : raw === "tie"
+            ? "Tie"
+            : raw === "player"
+              ? "Player"
+              : raw;
+      return `${winner === "Tie" ? "Tie" : `${winner} won the hand`} · ${result.won ? `Payout ${formatCurrency(result.payout)}` : "No win"}`;
     }
     case "horse-racing": {
       const mult = Number(result.outcome.multiplier ?? 0);
@@ -71,8 +86,15 @@ export function getInstantResultDetail(game: InstantGameId, result: InstantPlayR
         : "Your horse did not finish first";
     }
     case "monopoly": {
-      const label = String(result.outcome.label ?? "—");
-      return `Board stopped on ${label} · ${result.won ? `Payout ${formatCurrency(result.payout)}` : "No profit"}`;
+      const label = String(result.outcome.label ?? result.outcome.multiplier ?? "—");
+      const display = String(label).includes("×") ? String(label) : `${label}×`;
+      if (result.won) {
+        return `Landed on ${display} · Payout ${formatCurrency(result.payout)}`;
+      }
+      if (result.payout > 0) {
+        return `Landed on ${display} · Returned ${formatCurrency(result.payout)} · no profit`;
+      }
+      return `Landed on ${display} · No payout`;
     }
     default:
       return result.won ? `Payout ${formatCurrency(result.payout)}` : "Try again";

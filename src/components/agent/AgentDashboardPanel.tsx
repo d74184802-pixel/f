@@ -25,13 +25,13 @@ import type { AgentPendingRequest } from "@/src/types/agent.types";
 
 function StatCard({ label, value, tone = "default" }: { label: string; value: string | number; tone?: "default" | "green" | "red" }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-white/[0.04]">
-      <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">{label}</p>
+    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+      <p className="text-[11px] font-bold uppercase text-slate-400">{label}</p>
       <p
         className={clsx(
-          "mt-2 text-xl font-black",
-          tone === "green" && "text-emerald-600 dark:text-emerald-300",
-          tone === "red" && "text-red-500 dark:text-red-300",
+          "mt-2 text-xl font-black text-slate-900",
+          tone === "green" && "text-sky-600",
+          tone === "red" && "text-red-500",
         )}
       >
         {value}
@@ -57,13 +57,13 @@ function PendingRequestCard({
   };
 
   return (
-    <div className="glass-card space-y-3 rounded-xl p-4">
+    <div className="space-y-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate font-black">{request.user.name}</p>
-          {request.user.phone ? <p className="text-xs text-slate-500 dark:text-slate-400">{request.user.phone}</p> : null}
+          <p className="truncate font-black text-slate-900">{request.user.name}</p>
+          {request.user.phone ? <p className="text-xs text-slate-500">{request.user.phone}</p> : null}
         </div>
-        <p className="shrink-0 text-lg font-black text-emerald-600 dark:text-emerald-300">
+        <p className="shrink-0 text-lg font-black text-sky-600">
           {formatCurrency(request.amount)}
         </p>
       </div>
@@ -79,7 +79,7 @@ function PendingRequestCard({
             href={request.screenshotUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-300"
+            className="inline-flex items-center gap-1 font-bold text-sky-600"
           >
             <LinkIcon size={12} />
             Screenshot
@@ -90,7 +90,7 @@ function PendingRequestCard({
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Button type="button" size="sm" disabled={isBusy} icon={<CheckCircle2 size={15} />} onClick={() => onApprove(request)}>
+        <Button type="button" variant="sky" size="sm" className="rounded-xl" disabled={isBusy} icon={<CheckCircle2 size={15} />} onClick={() => onApprove(request)}>
           Approve
         </Button>
         <Button type="button" size="sm" variant="secondary" disabled={isBusy} icon={<XCircle size={15} />} onClick={() => onReject(request)}>
@@ -233,13 +233,13 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
       </section>
 
 
-      <section className="glass-card rounded-xl p-4">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-black">Agent Profile</h2>
-            <p className="mt-2 truncate text-sm">{user?.name ?? "Agent"}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{user?.phone ?? "Phone not available"}</p>
-            <p className="mt-2 break-all text-xs text-slate-500 dark:text-slate-400">UPI: {currentUpiId || "Update required"}</p>
+            <h2 className="text-sm font-black text-slate-900">Agent Profile</h2>
+            <p className="mt-2 truncate text-sm text-slate-900">{user?.name ?? "Agent"}</p>
+            <p className="text-xs text-slate-500">{user?.phone ?? "Phone not available"}</p>
+            <p className="mt-2 break-all text-xs text-slate-500">UPI: {currentUpiId || "Update required"}</p>
           </div>
           <Button
             type="button"
@@ -263,7 +263,7 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
             {canPromptNotifications ? (
               <button
                 type="button"
-                className="rounded-full border border-emerald-400/30 px-2 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-200"
+                className="rounded-full border border-sky-300 px-2 py-1 text-[10px] font-bold text-sky-700"
                 onClick={() => {
                   setDismissedNotificationPrompt(true);
                   void requestAgentNotificationPermission();

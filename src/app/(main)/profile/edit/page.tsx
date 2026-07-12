@@ -6,11 +6,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Phone, UserRound } from "lucide-react";
+import { Phone, UserRound } from "lucide-react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { OtpVerificationStep } from "@/src/components/auth/OtpVerificationStep";
+import { FastwinBackHeader } from "@/src/components/home/fastwin/FastwinBackHeader";
+import { FastwinCard } from "@/src/components/home/fastwin/FastwinCard";
 import { sendChangePhoneOtpApi, verifyChangePhoneOtpApi } from "@/src/api/otp.api";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
@@ -94,18 +96,10 @@ export default function ProfileEditPage() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        <div className="flex items-center gap-3">
-          <Button type="button" variant="ghost" className="rounded-xl" icon={<ArrowLeft size={18} />} onClick={() => router.back()}>
-            Back
-          </Button>
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-black text-slate-950 dark:text-white">Edit Profile</h1>
-            <p className="mt-1 text-sm text-slate-400">Update your name or phone number.</p>
-          </div>
-        </div>
+      <div className="space-y-4">
+        <FastwinBackHeader title="Edit Profile" />
 
-        <section className="glass-card rounded-2xl p-4">
+        <FastwinCard>
           {phoneOtpStep ? (
             <OtpVerificationStep
               phoneLabel={pendingPhone}
@@ -121,16 +115,16 @@ export default function ProfileEditPage() {
               <Input label="Phone" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
 
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <Button type="button" variant="secondary" className="rounded-xl" onClick={() => router.back()}>
+                <Button type="button" variant="secondary" className="rounded-xl border-slate-200 bg-white" onClick={() => router.back()}>
                   Cancel
                 </Button>
-                <Button type="submit" className="rounded-xl" isLoading={isSaving} disabled={!isDirty}>
+                <Button type="submit" variant="sky" className="rounded-xl" isLoading={isSaving} disabled={!isDirty}>
                   Save
                 </Button>
               </div>
             </form>
           )}
-        </section>
+        </FastwinCard>
       </div>
     </AppShell>
   );

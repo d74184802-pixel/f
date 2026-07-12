@@ -16,7 +16,7 @@ const TABS: { id: HistoryGameTab; label: string }[] = [
 
 export function HistoryGameTabs({ active, onChange }: HistoryGameTabsProps) {
   return (
-    <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-white/10 dark:bg-black/30">
+    <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1">
       {TABS.map((tab) => (
         <button
           key={tab.id}
@@ -27,8 +27,8 @@ export function HistoryGameTabs({ active, onChange }: HistoryGameTabsProps) {
             active === tab.id
               ? tab.id === "aviator"
                 ? "bg-gradient-to-b from-red-500 to-red-600 text-white shadow-[0_4px_16px_rgba(239,68,68,0.2)]"
-                : "bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 shadow-[0_4px_16px_rgba(16,185,129,0.2)]"
-              : "text-slate-500 hover:text-slate-800 dark:text-white/45 dark:hover:text-white/75",
+                : "bg-gradient-to-b from-sky-400 to-sky-600 text-white shadow-[0_4px_16px_rgba(14,165,233,0.2)]"
+              : "text-slate-500 hover:text-slate-800",
           )}
         >
           {tab.label}

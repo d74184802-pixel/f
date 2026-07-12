@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { Gift, Lock, Phone, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/src/components/common/Button";
+import { BrandMark } from "@/src/components/common/BrandMark";
 import { Input } from "@/src/components/common/Input";
 import { routes } from "@/src/config/routes";
 import { useAuthStore } from "@/src/store/useAuthStore";
@@ -61,71 +62,66 @@ function SignupForm() {
   });
 
   return (
-    <motion.section
-      className="glass-card w-full rounded-2xl p-5"
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      <div className="mb-8">
-        <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-violet-500 text-xl font-black text-white dark:bg-violet-400 dark:text-slate-950">
-          F
+    <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col bg-white text-slate-950">
+      <div className="bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] px-5 pb-10 pt-[calc(2rem+env(safe-area-inset-top))] text-white">
+        <div className="mb-4">
+          <BrandMark tone="onDark" size="lg" href={routes.home} />
         </div>
-        <h1 className="text-3xl font-black text-slate-950 dark:text-white">Create Account</h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-          Enter your details and choose a secure password.
-        </p>
+        <h1 className="text-3xl font-black tracking-tight">Create Account</h1>
+        <p className="mt-2 text-sm text-white/85">Enter your details and choose a secure password.</p>
       </div>
 
-      <form className="space-y-4" onSubmit={submit}>
-        <Input label="Name" leftIcon={<User size={16} />} error={errors.name?.message} {...register("name")} />
-        <Input label="Phone" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
-        <Input
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          leftIcon={<Lock size={16} />}
-          error={errors.password?.message}
-          {...register("password")}
-        />
-        <Input
-          label="Referral code (optional)"
-          leftIcon={<Gift size={16} />}
-          error={errors.referralCode?.message}
-          placeholder="AB12CD34"
-          helperText="Get ₹100 bonus when you sign up with a valid referral code"
-          autoCapitalize="characters"
-          {...register("referralCode")}
-        />
-        <Button type="submit" size="lg" className="w-full" isLoading={isLoading}>
-          Create Account
-        </Button>
-      </form>
+      <motion.section
+        className="-mt-6 mx-4 mb-6 flex-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.08)]"
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <form className="space-y-4" onSubmit={submit}>
+          <Input label="Name" leftIcon={<User size={16} />} error={errors.name?.message} {...register("name")} />
+          <Input label="Phone" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
+          <Input
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            leftIcon={<Lock size={16} />}
+            error={errors.password?.message}
+            {...register("password")}
+          />
+          <Input
+            label="Referral code (optional)"
+            leftIcon={<Gift size={16} />}
+            error={errors.referralCode?.message}
+            placeholder="AB12CD34"
+            helperText="Get ₹100 bonus when you sign up with a valid referral code"
+            autoCapitalize="characters"
+            {...register("referralCode")}
+          />
+          <Button type="submit" variant="sky" size="lg" className="w-full rounded-xl" isLoading={isLoading}>
+            Create Account
+          </Button>
+        </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-        Already registered?{" "}
-        <Link
-          href={routes.login}
-          className="font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-300 dark:hover:text-emerald-200"
-        >
-          Login
-        </Link>
-      </p>
-    </motion.section>
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Already registered?{" "}
+          <Link href={routes.login} className="font-semibold text-sky-600 hover:text-sky-700">
+            Login
+          </Link>
+        </p>
+      </motion.section>
+    </main>
   );
 }
 
 export default function SignupPage() {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-slate-100 px-4 py-[calc(2rem+env(safe-area-inset-top))] text-slate-950 dark:bg-slate-900 dark:text-white">
-      <Suspense
-        fallback={
-          <div className="glass-card w-full rounded-2xl p-5 text-center text-sm text-slate-500 dark:text-slate-400">
-            Loading…
-          </div>
-        }
-      >
-        <SignupForm />
-      </Suspense>
-    </main>
+    <Suspense
+      fallback={
+        <main className="mx-auto grid min-h-dvh max-w-[420px] place-items-center bg-white px-4 text-slate-500">
+          <p className="text-sm">Loading…</p>
+        </main>
+      }
+    >
+      <SignupForm />
+    </Suspense>
   );
 }

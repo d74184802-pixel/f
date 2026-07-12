@@ -24,7 +24,7 @@ const TABS: { id: AgentTab; label: string }[] = [
 function statusBadgeClass(status: WithdrawalRequestStatus): string {
   switch (status) {
     case "APPROVED":
-      return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-200";
+      return "bg-sky-500/15 text-sky-700";
     case "REJECTED":
       return "bg-red-500/15 text-red-700 dark:text-red-200";
     default:
@@ -51,12 +51,12 @@ function RequestCard({
   const isPending = request.status === "PENDING";
 
   return (
-    <div className="glass-card space-y-3 rounded-2xl p-4">
+    <div className="space-y-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-bold text-slate-950 dark:text-white">{request.user.name}</p>
-          {request.user.phone ? <p className="text-xs text-slate-500 dark:text-slate-400">{request.user.phone}</p> : null}
-          <p className="mt-1 text-xl font-black text-emerald-700 dark:text-emerald-300">{formatCurrency(request.amount)}</p>
+          <p className="font-bold text-slate-900">{request.user.name}</p>
+          {request.user.phone ? <p className="text-xs text-slate-500">{request.user.phone}</p> : null}
+          <p className="mt-1 text-xl font-black text-sky-700">{formatCurrency(request.amount)}</p>
         </div>
         <span className={clsx("rounded-full px-2 py-0.5 text-[10px] font-bold uppercase", statusBadgeClass(request.status))}>
           {request.status}
@@ -83,7 +83,7 @@ function RequestCard({
 
       {isPending && onApprove && onReject ? (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" size="sm" className="w-full" disabled={isBusy} onClick={onApprove}>
+          <Button type="button" variant="sky" size="sm" className="w-full rounded-xl" disabled={isBusy} onClick={onApprove}>
             Approve
           </Button>
           <Button type="button" variant="secondary" size="sm" className="w-full" disabled={isBusy} onClick={onReject}>
@@ -199,8 +199,8 @@ export function WithdrawAgentPanel() {
             className={clsx(
               "flex-1 rounded-xl border px-2 py-2 text-center text-xs font-bold transition",
               tab === item.id
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-100"
-                : "border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400",
+                ? "border-sky-400 bg-sky-50 text-sky-700"
+                : "border-slate-200 bg-slate-50 text-slate-600",
             )}
           >
             {item.label}
@@ -227,7 +227,7 @@ export function WithdrawAgentPanel() {
       ) : null}
 
       {!isLoadingAgentRequests && filteredRequests.length === 0 ? (
-        <p className="glass-card rounded-2xl p-4 text-sm text-slate-600 dark:text-slate-400">
+        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500 shadow-sm">
           No {tab.toLowerCase()} withdrawal requests.
         </p>
       ) : null}

@@ -59,8 +59,8 @@ function AviatorBetRow({ bet }: { bet: AviatorBet }) {
       <div className="text-right">
         {bet.status === "cashed_out" && bet.cashOutMultiplier ? (
           <>
-            <p className="text-sm font-black text-emerald-700 dark:text-emerald-300">{formatCurrency(bet.payout ?? 0)}</p>
-            <p className="text-[10px] text-emerald-600 dark:text-emerald-300/80">@ {formatMultiplier(bet.cashOutMultiplier)}</p>
+            <p className="text-sm font-black text-sky-700">{formatCurrency(bet.payout ?? 0)}</p>
+            <p className="text-[10px] text-sky-600">@ {formatMultiplier(bet.cashOutMultiplier)}</p>
           </>
         ) : (
           <p className="text-sm font-black text-slate-950 dark:text-white">{formatCurrency(bet.amount)}</p>
@@ -69,10 +69,10 @@ function AviatorBetRow({ bet }: { bet: AviatorBet }) {
           className={clsx(
             "text-[10px] capitalize",
             label === "won"
-              ? "text-emerald-700 dark:text-emerald-300"
+              ? "text-sky-700"
               : label === "lost"
-                ? "text-red-700 dark:text-red-300"
-                : "text-slate-500 dark:text-slate-400",
+                ? "text-red-700"
+                : "text-slate-500",
           )}
         >
           {label}
@@ -132,8 +132,8 @@ export function AviatorHistoryPanel() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="glass-card rounded-xl p-3">
-        <h2 className="mb-1 text-base font-bold text-slate-950 dark:text-white">Aviator bets</h2>
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <h2 className="mb-1 text-base font-bold text-slate-900">Aviator bets</h2>
         <p className="mb-3 text-[10px] text-slate-400">Crash game only — separate from color bets.</p>
 
         <label className="mb-3 block text-xs text-slate-400">
@@ -205,8 +205,8 @@ export function AviatorHistoryPanel() {
         ) : null}
       </div>
 
-      <div className="glass-card rounded-xl p-3">
-        <h2 className="mb-2 text-base font-bold">Recent crash points</h2>
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <h2 className="mb-2 text-base font-bold text-slate-900">Recent crash points</h2>
         {crashes.length === 0 ? (
           <p className="text-xs text-slate-400">No completed Aviator rounds yet.</p>
         ) : (

@@ -7,11 +7,11 @@ export const INSTANT_ANIMATION_MS: Record<InstantGameId, number> = {
   dice: 1200,
   plinko: 4200,
   wheel: 2200,
-  roulette: 2400,
-  "andar-bahar": 1600,
-  "teen-patti": 1600,
-  "horse-racing": 2600,
-  monopoly: 2400,
+  roulette: 7000,
+  "andar-bahar": 2200,
+  "teen-patti": 2200,
+  "horse-racing": 3200,
+  monopoly: 4800,
 };
 
 export function sleep(ms: number): Promise<void> {

@@ -71,17 +71,6 @@ export const GAME_CATALOG: GameDefinition[] = [
     live: true,
   },
   {
-    id: "lucky-wheel",
-    title: "Lucky Wheel",
-    overlayTitle: "Lucky Wheel",
-    tagline: "Spin for surprise rewards",
-    badge: "popular",
-    duration: "Instant",
-    art: "wheel",
-    href: routes.wheel,
-    live: true,
-  },
-  {
     id: "roulette",
     title: "Roulette",
     overlayTitle: "Roulette",

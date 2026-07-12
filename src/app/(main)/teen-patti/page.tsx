@@ -27,17 +27,20 @@ export default function TeenPattiPage() {
     <AppShell>
       <InstantGameShell
         title="Teen Patti"
-        subtitle="Back the stronger 3-card hand · 1.96×"
-        accentClass="bg-gradient-to-br from-amber-900 to-slate-950"
+        subtitle="Classic 3-card showdown · pick a seat · 1.96×"
+        accentClass="bg-gradient-to-b from-[#7c2d12] via-[#451a03] to-[#020617]"
         balance={balance}
         amount={amount}
         onAmountChange={setAmount}
         isPlaying={isPlaying}
         canPlay={amount <= balance}
-        playLabel={lastResult && !isPlaying ? "Deal again" : "Deal"}
+        playLabel={lastResult && !isPlaying ? "Deal again" : "Deal hands"}
+        betModalTitle="Teen Patti bet"
         hasResult={Boolean(lastResult && !isPlaying)}
         onNewRound={resetRound}
         onPlay={() => void handlePlay()}
+        scrollableLayout
+        hugStageContent
         gameOrders="teen-patti"
       >
         <TeenPattiStage

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { playInstantGameApi } from "@/src/api/instant.api";
 import { INSTANT_ANIMATION_MS, PLINKO_DROP_MS, sleep } from "@/src/components/instant/instantAnimations";
@@ -20,8 +20,16 @@ export function useInstantGame(game: InstantGameId) {
   const [isAnimating, setIsAnimating] = useState(false);
   const [lastResult, setLastResult] = useState<InstantPlayResponse | null>(null);
   const [roundKey, setRoundKey] = useState(0);
+  const animationDoneRef = useRef<(() => void) | null>(null);
+
+  const notifyAnimationComplete = useCallback(() => {
+    animationDoneRef.current?.();
+    animationDoneRef.current = null;
+  }, []);
 
   const resetRound = useCallback(() => {
+    animationDoneRef.current?.();
+    animationDoneRef.current = null;
     setLastResult(null);
     setIsLoading(false);
     setIsAnimating(false);
@@ -33,21 +41,39 @@ export function useInstantGame(game: InstantGameId) {
       setIsLoading(true);
       setIsAnimating(false);
       setLastResult(null);
-      setRoundKey((key) => key + 1);
       const startedAt = Date.now();
 
       try {
         const result = await playInstantGameApi(game, { amount, ...choice });
         applyBalanceFromBackend(result.balance);
-        recordOrder(instantPlayToSessionOrder(game, result));
-        setLastResult(result);
+        const normalized = { ...result, game: result.game || game };
+        recordOrder(instantPlayToSessionOrder(game, normalized));
+        setLastResult(normalized);
         setIsLoading(false);
         setIsAnimating(true);
 
         const elapsed = Date.now() - startedAt;
         const minPlayMs = game === "plinko" ? PLINKO_DROP_MS : 0;
-        const remaining = Math.max(minPlayMs, INSTANT_ANIMATION_MS[game] - elapsed);
-        await sleep(remaining);
+        const animationMs = INSTANT_ANIMATION_MS[game];
+
+        if (game === "roulette" || game === "monopoly") {
+          // Wait until the wheel/board lands (or safety timeout) — never cut the curve short
+          const safetyMs = Math.max(animationMs - elapsed, game === "monopoly" ? 4200 : 6500);
+          await new Promise<void>((resolve) => {
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              animationDoneRef.current = null;
+              resolve();
+            };
+            animationDoneRef.current = finish;
+            window.setTimeout(finish, safetyMs);
+          });
+        } else {
+          const remaining = Math.max(minPlayMs, animationMs - elapsed);
+          await sleep(remaining);
+        }
 
         if (result.won) {
           toast.success(`Won ${formatCurrency(result.payout)}`);
@@ -59,6 +85,7 @@ export function useInstantGame(game: InstantGameId) {
       } finally {
         setIsLoading(false);
         setIsAnimating(false);
+        animationDoneRef.current = null;
       }
     },
     [amount, applyBalanceFromBackend, game, recordOrder],
@@ -74,6 +101,7 @@ export function useInstantGame(game: InstantGameId) {
     lastResult,
     roundKey,
     resetRound,
+    notifyAnimationComplete,
     /** @deprecated use resetRound */
     clearResult: resetRound,
     play,

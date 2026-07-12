@@ -17,7 +17,7 @@ interface GameOrdersSectionProps {
   className?: string;
   /** Cap table height so game controls stay visible on small screens. */
   scrollable?: boolean;
-  /** Smaller tabs and table — used on Plinko to leave room for the board. */
+  /** Smaller tabs and denser table rows (typography only — does not force height). */
   compact?: boolean;
 }
 
@@ -48,6 +48,7 @@ export function GameOrdersSection({
   roundId,
   variant = "light",
   className,
+  /** When true, table scrolls inside a capped box (viewport-fit games). */
   scrollable = true,
   compact = false,
 }: GameOrdersSectionProps) {
@@ -82,7 +83,7 @@ export function GameOrdersSection({
               onClick={() => setActiveTab(tab)}
               className={clsx(
                 "flex-1 text-center font-semibold transition",
-                compact ? "py-1.5 text-[11px]" : "py-2.5 text-sm",
+                compact ? "py-2 text-xs sm:py-2.5 sm:text-sm" : "py-2.5 text-sm",
                 isActive
                   ? isDark
                     ? "border-b-2 border-emerald-400 text-emerald-300"
@@ -98,17 +99,13 @@ export function GameOrdersSection({
         })}
       </div>
 
+      {/* No fixed height — grow with rows; page scroll handles overflow */}
       {scrollable ? (
-        <div
-          className={clsx(
-            "overflow-y-auto overscroll-contain",
-            compact ? "max-h-[min(4.5rem,9.5dvh)]" : "max-h-[min(11rem,26dvh)]",
-          )}
-        >
+        <div className="max-h-[min(20rem,42dvh)] overflow-y-auto overscroll-contain sm:max-h-[min(24rem,48dvh)]">
           {tabContent}
         </div>
       ) : (
-        tabContent
+        <div className="overflow-x-auto">{tabContent}</div>
       )}
     </section>
   );

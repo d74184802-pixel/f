@@ -102,7 +102,7 @@ export default function HomePage() {
 
         <FastwinReferralBanner onRefer={() => router.push(routes.profileReferral)} />
 
-        <section className="grid grid-cols-2 gap-3 pb-2">
+        <section className="grid grid-cols-2 gap-3 pb-2 [&>*]:min-w-0">
           {Object.entries(HOME_GAME_VARIANTS).map(([gameId, variant]) => {
             const game = GAME_BY_ID.get(gameId);
             if (!game) return null;
@@ -111,8 +111,12 @@ export default function HomePage() {
               <FastwinGameCard
                 key={game.id}
                 variant={variant}
-                title={(game.overlayTitle ?? game.title).toUpperCase().replace(/\s+/g, "-")}
-                duration={game.duration ?? "Instant"}
+                title={game.title}
+                overlayTitle={game.overlayTitle ?? game.title}
+                tagline={game.tagline}
+                badge={game.badge}
+                duration={game.duration}
+                live={game.live}
                 onClick={() => {
                   if (game.href) {
                     router.push(game.href);

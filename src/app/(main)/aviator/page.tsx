@@ -83,19 +83,19 @@ export default function AviatorPage() {
 
   return (
     <AppShell>
-      <div className="flex h-full min-h-0 flex-1 flex-col bg-[#0b0b0f]">
-        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] bg-[#101018] px-2.5 py-2">
-          <div className="flex items-center gap-2">
+      <div className="flex flex-col bg-[#0b0b0f]">
+        <header className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] bg-[#101018]/95 px-2.5 py-2 backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-2">
             <Link
               href={routes.home}
-              className="grid h-8 w-8 place-items-center rounded-lg text-white/60 transition hover:bg-white/[0.06] hover:text-white"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/60 transition hover:bg-white/[0.06] hover:text-white"
               aria-label="Back"
             >
               <ArrowLeft size={18} />
             </Link>
             <AviatorPlaneSvg size={32} spinning={phase === "flying"} />
-            <div>
-              <h1 className="text-sm font-black uppercase tracking-wide text-white">Aviator</h1>
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-black uppercase tracking-wide text-white">Aviator</h1>
               <p className="flex items-center gap-1 text-[9px] font-semibold">
                 <span
                   className={clsx(
@@ -122,7 +122,7 @@ export default function AviatorPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 rounded-lg bg-[#1b1c24] px-2.5 py-1.5">
+          <div className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1b1c24] px-2.5 py-1.5">
             <Wallet size={13} className="text-emerald-400" />
             <span className="text-sm font-bold tabular-nums text-white">{formatCurrency(balance)}</span>
           </div>
@@ -149,12 +149,12 @@ export default function AviatorPage() {
         <AviatorHistoryStrip items={recentCrashes} />
         <AviatorLiveTicker />
 
-        <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        <section className="relative shrink-0">
           <AviatorFlightGraph
             multiplier={displayMultiplier}
             phase={phase}
             bettingSecondsLeft={secondsLeft}
-            className="min-h-[clamp(100px,22dvh,180px)] flex-1"
+            className="h-[clamp(10.5rem,28dvh,12.5rem)] w-full"
           />
           {isHydrating ? (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
@@ -163,9 +163,8 @@ export default function AviatorPage() {
           ) : null}
         </section>
 
-        <div className="max-h-[min(18rem,42dvh)] shrink-0 overflow-y-auto overscroll-contain border-t border-white/[0.06] bg-[#101018]">
-          <div className="p-2.5">
-            <AviatorBetPanel
+        <div className="shrink-0 border-t border-white/[0.06] bg-[#101018] p-2.5">
+          <AviatorBetPanel
             slot={slot}
             phase={phase}
             amount={slotDrafts[slot].amount}
@@ -183,9 +182,16 @@ export default function AviatorPage() {
             onPlace={() => void handlePlace(slot)}
             onCashOut={() => void handleCashOut(slot)}
           />
-          </div>
-          <GameOrdersSection game="aviator" roundId={round?.id} variant="dark" />
         </div>
+
+        <GameOrdersSection
+          game="aviator"
+          roundId={round?.id}
+          variant="dark"
+          compact
+          scrollable={false}
+          className="pb-1"
+        />
       </div>
     </AppShell>
   );

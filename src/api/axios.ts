@@ -3,9 +3,17 @@ import { getAuthToken } from "@/src/lib/auth/session";
 import { notifyUnauthorized } from "@/src/lib/auth/unauthorized";
 import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/safeError";
 
+const useDirectApi =
+  process.env.NEXT_PUBLIC_DIRECT_API === "true" ||
+  process.env.NEXT_PUBLIC_DIRECT_API === "1";
+
+const apiBase = useDirectApi
+  ? (process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "")
+  : "";
+
 export const api = axios.create({
-  // Use same-origin in dev to avoid CORS; Next rewrites `/api/*` to the backend.
-  baseURL: "",
+  // Dev: same-origin + Next rewrites. Netlify static: direct Railway URL.
+  baseURL: apiBase,
   timeout: 20_000,
   withCredentials: true,
   headers: {

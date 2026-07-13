@@ -119,15 +119,15 @@ export function AviatorIcon3D({ className, size = 88, animated = true }: IconPro
   return (
     <span
       className={clsx(
-        "relative inline-flex items-center justify-center",
+        "relative mx-auto inline-flex items-center justify-center",
         animated && "home-icon-fly",
         className,
       )}
-      style={{ width: size * 1.2, height: size }}
+      style={{ width: size, height: size }}
       aria-hidden
     >
       <svg
-        className="absolute left-0 top-[58%] -translate-y-1/2"
+        className="pointer-events-none absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2"
         width={size * 0.62}
         height={size * 0.28}
         viewBox="0 0 60 18"
@@ -458,7 +458,7 @@ export function AndarBaharIcon3D({ className, size = 64, animated = true }: Icon
         </linearGradient>
       </defs>
       <ellipse cx="32" cy="56" rx="14" ry="3.5" fill="rgba(0,0,0,0.18)" />
-      <g transform="translate(8 14) rotate(-18 12 18)">
+      <g transform="translate(14 14) rotate(-18 12 18)">
         <rect width="24" height="34" rx="3" fill={`url(#${uid}-card)`} stroke="#cbd5e1" strokeWidth="1" />
         <text x="6" y="14" fontSize="10" fontWeight="900" fill="#dc2626">
           A
@@ -467,7 +467,7 @@ export function AndarBaharIcon3D({ className, size = 64, animated = true }: Icon
           ♥
         </text>
       </g>
-      <g transform="translate(22 10) rotate(8 12 18)" className={animated ? "home-icon-delay-1" : undefined}>
+      <g transform="translate(28 10) rotate(8 12 18)" className={animated ? "home-icon-delay-1" : undefined}>
         <rect width="24" height="34" rx="3" fill={`url(#${uid}-card)`} stroke="#94a3b8" strokeWidth="1" />
         <text x="6" y="14" fontSize="10" fontWeight="900" fill="#0f172a">
           K
@@ -498,8 +498,8 @@ export function TeenPattiIcon3D({ className, size = 64, animated = true }: IconP
       </defs>
       <ellipse cx="32" cy="56" rx="15" ry="3.5" fill="rgba(0,0,0,0.18)" />
       {[
-        { x: 10, rot: -16, delay: "" },
-        { x: 20, rot: 0, delay: "home-icon-delay-1" },
+        { x: 14, rot: -16, delay: "" },
+        { x: 22, rot: 0, delay: "home-icon-delay-1" },
         { x: 30, rot: 16, delay: "home-icon-delay-2" },
       ].map((card, i) => (
         <g

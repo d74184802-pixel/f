@@ -10,7 +10,12 @@ import { useRequireAuth, useSessionSync, useTransferAccess } from "@/src/hooks/u
 
 const IMMERSIVE_PATHS = new Set<string>([routes.aviator]);
 const FIT_VIEWPORT_PATHS = new Set<string>([routes.plinko, routes.dice]);
-const HIDE_NAVBAR_PATHS = new Set<string>([routes.home, routes.profile, routes.profileReferral]);
+const HIDE_NAVBAR_PATHS = new Set<string>([
+  routes.home,
+  routes.profile,
+  routes.profileReferral,
+  routes.aviator,
+]);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -35,7 +40,7 @@ export function AppShell({ children }: AppShellProps) {
           className={clsx(
             "flex w-full min-w-0 flex-1 flex-col overflow-x-hidden",
             immersive
-              ? "min-h-0 overflow-hidden px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-0"
+              ? "min-h-0 overflow-y-auto overscroll-y-contain px-0 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]"
               : fitViewport
                 ? "min-h-0 overflow-hidden px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[clamp(0.5rem,1.5dvh,0.75rem)]"
                 : isReferralPage

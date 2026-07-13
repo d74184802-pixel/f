@@ -1097,9 +1097,14 @@ textarea {
   }
 }
 
-.home-icon-stage {
-  transform-style: preserve-3d;
-  perspective: 520px;
+.home-icon-float,
+.home-icon-fly,
+.home-icon-pulse,
+.home-icon-tumble,
+.home-icon-bob,
+.home-icon-deal,
+.home-icon-parity {
+  transform-origin: center center;
 }
 
 .home-icon-float {
@@ -1117,6 +1122,7 @@ textarea {
 .home-icon-tumble {
   animation: home-icon-tumble 2.4s ease-in-out infinite;
   transform-style: preserve-3d;
+  perspective: 520px;
 }
 
 .home-icon-spin-slow {

@@ -1,13 +1,14 @@
 import { routes } from "@/src/config/routes";
 
 function getAppOrigin(): string {
-  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-  if (configuredOrigin) {
-    return configuredOrigin;
-  }
-
   if (typeof window !== "undefined") {
     return window.location.origin;
+  }
+
+  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  const apiOrigin = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+  if (configuredOrigin && configuredOrigin !== apiOrigin) {
+    return configuredOrigin;
   }
 
   return "";

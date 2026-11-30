@@ -4,12 +4,10 @@ import { getAuthRouteGuardScript } from "@/src/lib/auth/routeGuardScript";
 import "@/src/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Fiewin Color Trading",
-  description: "Real-time color trading game interface",
+  title: "Fiewin",
+  description: "Real-time trading game interface",
   icons: {
-    icon: "/icons/fiewin_round_logo.png",
-    shortcut: "/icons/fiewin_round_logo.png",
-    apple: "/icons/fiewin_round_logo.png",
+    icon: "/favicon.ico",
   },
 };
 
@@ -39,7 +37,9 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script dangerouslySetInnerHTML={{ __html: getAuthRouteGuardScript() }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: getAuthRouteGuardScript() }}
+        />
       </head>
       <body>
         <App>{children}</App>

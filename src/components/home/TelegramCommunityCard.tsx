@@ -23,7 +23,7 @@ export function TelegramCommunityCard() {
     <section className="glass-card rounded-xl p-2.5">
       <div className="mb-2">
         <p className="text-xs font-bold text-slate-950 dark:text-white">
-          Fiewin Official on Telegram
+          Fastwin Official on Telegram
         </p>
         <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
           Join our community for support, tips, and the latest news.

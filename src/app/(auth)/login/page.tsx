@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
-import { KeyRound, Lock, Phone } from "lucide-react";
-import { motion } from "framer-motion";
+import { ChevronLeft, KeyRound, Lock, Phone } from "lucide-react";
 import { Button } from "@/src/components/common/Button";
 import { BrandMark } from "@/src/components/common/BrandMark";
 import { Input } from "@/src/components/common/Input";
@@ -27,12 +26,16 @@ function LoginPageContent() {
 
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors },
   } = useForm<LoginFormValues>({
     defaultValues: { phone: "", password: "" },
   });
+  const phone = useWatch({ control, name: "phone" });
+  const password = useWatch({ control, name: "password" });
+  const canLogin = loginSchema.safeParse({ phone, password }).success;
 
   const submit = handleSubmit(async (values) => {
     const parsed = loginSchema.safeParse(values);
@@ -93,21 +96,9 @@ function LoginPageContent() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col bg-white text-slate-950">
-      <div className="bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] px-5 pb-10 pt-[calc(2rem+env(safe-area-inset-top))] text-white">
-        <div className="mb-4">
-          <BrandMark tone="onDark" size="lg" href={routes.home} />
-        </div>
-        <h1 className="text-3xl font-black tracking-tight">{show2FA ? "Admin Verification" : "Welcome back"}</h1>
-        <p className="mt-2 text-sm text-white/85">
-          {show2FA ? "Enter the passcode to access Admin Dashboard." : "Sign in with your phone and password."}
-        </p>
-      </div>
-
-      <motion.section
-        className="-mt-6 mx-4 flex-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.08)]"
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+      <header className="flex h-12 items-center bg-[#0095fa] px-2 text-white shadow-sm"><button type="button" onClick={() => router.back()} aria-label="Go back"><ChevronLeft size={24}/></button><h1 className="ml-2 text-lg">{show2FA ? "Admin Verification" : "Login"}</h1></header>
+      <div className="flex justify-center pt-8 pb-6"><BrandMark href={null} size="lg" className="!h-12" /></div>
+      <section className="px-4">
         {show2FA ? (
           <form className="space-y-4" onSubmit={submit2fa}>
             <Input
@@ -118,42 +109,52 @@ function LoginPageContent() {
               error={twoFaErrors.code?.message}
               {...register2fa("code")}
             />
-            <Button type="submit" variant="sky" size="lg" className="w-full rounded-xl" isLoading={isLoading}>
+            <Button
+              type="submit"
+              variant="sky"
+              size="lg"
+              className="w-full rounded-xl"
+              isLoading={isLoading}
+            >
               Verify & Continue
             </Button>
           </form>
         ) : (
-          <form className="space-y-4" onSubmit={submit}>
-            <Input label="Phone" type="tel" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
+          <form className="space-y-3" onSubmit={submit}>
             <Input
-              label="Password"
+              aria-label="Mobile number" placeholder="Enter Mobile Number" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
+              type="tel"
+              inputMode="numeric"
+              leftIcon={<Phone size={16} />}
+              error={errors.phone?.message}
+              {...register("phone")}
+            />
+            <Input
+              aria-label="Password" placeholder="Password (≥6 characters)" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
               type="password"
               autoComplete="current-password"
               leftIcon={<Lock size={16} />}
               error={errors.password?.message}
               {...register("password")}
             />
-            <Button type="submit" variant="sky" size="lg" className="w-full rounded-xl" isLoading={isLoading}>
+            <Button
+              type="submit"
+              variant="sky"
+              size="lg"
+              disabled={!canLogin}
+              className="!mt-6 w-full !rounded-lg !bg-none !bg-[#0095fa] !text-white !shadow-[0_2px_9px_rgba(0,0,0,0.25)] disabled:!bg-[#a3a3a3] disabled:!opacity-100"
+              isLoading={isLoading}
+            >
               Login
             </Button>
           </form>
         )}
 
         {!show2FA ? (
-          <p className="mt-4 text-center text-sm text-slate-500">
-            <Link href={routes.forgotPassword} className="font-semibold text-sky-600 hover:text-sky-700">
-              Forgot password?
-            </Link>
-          </p>
+          <div className="mt-6 grid grid-cols-2 gap-4 text-center text-sm text-[#218ca6]"><Link href={routes.signup} className="rounded border border-[#82b6c1] bg-white px-2 py-3 shadow-sm">Create an account</Link><Link href={routes.forgotPassword} className="rounded border border-[#82b6c1] bg-white px-2 py-3 shadow-sm">Forgot Password?</Link></div>
         ) : null}
 
-        <p className="mt-6 text-center text-sm text-slate-500">
-          New to FieWin?{" "}
-          <Link href={routes.signup} className="font-semibold text-sky-600 hover:text-sky-700">
-            Create account
-          </Link>
-        </p>
-      </motion.section>
+      </section>
     </main>
   );
 }

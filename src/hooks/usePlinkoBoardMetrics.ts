@@ -21,8 +21,14 @@ function computeScale(width: number, height: number): number {
   return Math.min(Math.max(Math.min(widthScale, heightScale), 0.9), 1.85);
 }
 
-export function usePlinkoBoardMetrics(ref: RefObject<HTMLElement | null>): PlinkoBoardMetrics {
-  const [metrics, setMetrics] = useState<PlinkoBoardMetrics>({ width: 0, height: 0, scale: 1 });
+export function usePlinkoBoardMetrics(
+  ref: RefObject<HTMLElement | null>,
+): PlinkoBoardMetrics {
+  const [metrics, setMetrics] = useState<PlinkoBoardMetrics>({
+    width: 0,
+    height: 0,
+    scale: 1,
+  });
 
   useEffect(() => {
     const element = ref.current;
@@ -44,13 +50,13 @@ export function usePlinkoBoardMetrics(ref: RefObject<HTMLElement | null>): Plink
     const observer = new ResizeObserver(() => update());
     observer.observe(element);
     window.addEventListener("resize", update);
-    window.addEventListener("fiewin:layout-settle", update);
+    window.addEventListener("Fastwin:layout-settle", update);
     window.addEventListener("orientationchange", update);
 
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", update);
-      window.removeEventListener("fiewin:layout-settle", update);
+      window.removeEventListener("Fastwin:layout-settle", update);
       window.removeEventListener("orientationchange", update);
     };
   }, [ref]);

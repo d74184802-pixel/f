@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   BadgePercent,
   ChevronRight,
@@ -32,7 +32,6 @@ const MENU_ITEMS = [
 ] as const;
 
 export default function ProfilePage() {
-  const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const isLoading = useAuthStore((state) => state.isLoading);
@@ -91,10 +90,10 @@ export default function ProfilePage() {
           {MENU_ITEMS.map((item, index) => {
             const Icon = item.icon;
             return (
-              <button
+              <Link
                 key={item.href}
-                type="button"
-                onClick={() => router.push(item.href)}
+                href={item.href}
+                prefetch
                 className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition active:bg-slate-50 ${
                   index > 0 ? "border-t border-slate-100" : ""
                 }`}
@@ -104,7 +103,7 @@ export default function ProfilePage() {
                 </span>
                 <span className="flex-1 text-sm font-bold text-slate-900">{item.label}</span>
                 <ChevronRight size={18} className="shrink-0 text-slate-300" />
-              </button>
+              </Link>
             );
           })}
         </section>

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import logo from "@/public/images/fastwin-logo.webp";
 import clsx from "clsx";
 import { routes } from "@/src/config/routes";
 
@@ -11,37 +13,29 @@ type BrandMarkProps = {
 };
 
 const SIZE = {
-  sm: "text-sm",
-  md: "text-base",
-  lg: "text-xl",
+  sm: "h-6",
+  md: "h-8",
+  lg: "h-10",
 } as const;
 
-/** Shared FieWin wordmark — yellow W accent, used in navbar and auth. */
+/** Shared Fastwin logo used in navigation and authentication headers. */
 export function BrandMark({
   href = routes.home,
-  tone = "default",
   size = "md",
   className,
 }: BrandMarkProps) {
   const content = (
-    <span
-      className={clsx(
-        "font-black tracking-tight",
-        SIZE[size],
-        tone === "onDark" ? "text-white" : "text-slate-900 dark:text-white",
-        className,
-      )}
-    >
-      Fie
-      <span className={tone === "onDark" ? "text-yellow-300" : "text-sky-500 dark:text-yellow-300"}>W</span>
-      in
-    </span>
+    <Image src={logo} alt="Fastwin" className={clsx("w-auto object-contain", SIZE[size], className)} />
   );
 
   if (href === null) return content;
 
   return (
-    <Link href={href} className="inline-flex items-center" aria-label="FieWin home">
+    <Link
+      href={href}
+      className="inline-flex items-center"
+      aria-label="Fastwin home"
+    >
       {content}
     </Link>
   );

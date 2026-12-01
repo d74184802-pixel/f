@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
-import { Gift, Lock, Phone, User } from "lucide-react";
-import { motion } from "framer-motion";
+import { ChevronLeft, Gift, Lock, Phone, User } from "lucide-react";
 import { Button } from "@/src/components/common/Button";
 import { BrandMark } from "@/src/components/common/BrandMark";
 import { Input } from "@/src/components/common/Input";
@@ -23,11 +22,14 @@ function SignupForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     setError,
     setValue,
     formState: { errors },
-  } = useForm<SignupFormValues>();
+  } = useForm<SignupFormValues & { confirmPassword: string }>();
+  const values = useWatch({ control });
+  const canRegister = signupSchema.safeParse(values).success && !!values.password && values.password === values.confirmPassword;
 
   useEffect(() => {
     const fromLink = searchParams.get("ref") ?? searchParams.get("referralCode");
@@ -37,6 +39,10 @@ function SignupForm() {
   }, [searchParams, setValue]);
 
   const submit = handleSubmit(async (values) => {
+    if (values.password !== values.confirmPassword) {
+      setError("confirmPassword", { message: "Passwords do not match" });
+      return;
+    }
     const parsed = signupSchema.safeParse(values);
     if (!parsed.success) {
       parsed.error.issues.forEach((issue) => {
@@ -63,51 +69,41 @@ function SignupForm() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col bg-white text-slate-950">
-      <div className="bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] px-5 pb-10 pt-[calc(2rem+env(safe-area-inset-top))] text-white">
-        <div className="mb-4">
-          <BrandMark tone="onDark" size="lg" href={routes.home} />
-        </div>
-        <h1 className="text-3xl font-black tracking-tight">Create Account</h1>
-        <p className="mt-2 text-sm text-white/85">Enter your details and choose a secure password.</p>
-      </div>
-
-      <motion.section
-        className="-mt-6 mx-4 mb-6 flex-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.08)]"
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <form className="space-y-4" onSubmit={submit}>
-          <Input label="Name" leftIcon={<User size={16} />} error={errors.name?.message} {...register("name")} />
-          <Input label="Phone" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
+      <header className="flex h-12 items-center bg-[#0095fa] px-2 text-white shadow-sm"><button type="button" onClick={() => router.back()} aria-label="Go back"><ChevronLeft size={24}/></button><h1 className="ml-2 text-lg">Register</h1></header>
+      <div className="flex justify-center pt-8 pb-6"><BrandMark href={null} size="lg" className="!h-12" /></div>
+      <section className="px-4">
+        <form className="space-y-2" onSubmit={submit}>
+          <Input aria-label="Name" placeholder="Name" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800" leftIcon={<User size={16} />} error={errors.name?.message} {...register("name")} />
+          <Input aria-label="Mobile number" placeholder="+91   Mobile Number" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800" inputMode="numeric" leftIcon={<Phone size={16} />} error={errors.phone?.message} {...register("phone")} />
           <Input
-            label="Password"
+            aria-label="Login password" placeholder="Login Password (8+ characters)" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800"
             type="password"
             autoComplete="new-password"
             leftIcon={<Lock size={16} />}
             error={errors.password?.message}
             {...register("password")}
           />
+          <Input aria-label="Confirm login password" placeholder="Confirm Login Password" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800" type="password" autoComplete="new-password" leftIcon={<Lock size={16} />} error={errors.confirmPassword?.message} {...register("confirmPassword")} />
           <Input
-            label="Referral code (optional)"
+            aria-label="Referral code (optional)" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800"
             leftIcon={<Gift size={16} />}
             error={errors.referralCode?.message}
-            placeholder="AB12CD34"
-            helperText="Get ₹100 bonus when you sign up with a valid referral code"
+            placeholder="Referral code (optional)"
             autoCapitalize="characters"
             {...register("referralCode")}
           />
-          <Button type="submit" variant="sky" size="lg" className="w-full rounded-xl" isLoading={isLoading}>
-            Create Account
+          <Button type="submit" variant="sky" size="lg" disabled={!canRegister} className="!mt-5 w-full !rounded-lg !bg-none !bg-[#0095fa] !text-white !shadow-[0_2px_9px_rgba(0,0,0,0.25)] disabled:!bg-[#a3a3a3] disabled:!opacity-100" isLoading={isLoading}>
+            Register
           </Button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-500">
-          Already registered?{" "}
+          Already have an account?{" "}
           <Link href={routes.login} className="font-semibold text-sky-600 hover:text-sky-700">
-            Login
+            Log in
           </Link>
         </p>
-      </motion.section>
+      </section>
     </main>
   );
 }

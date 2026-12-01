@@ -10,6 +10,7 @@ import { Button } from "@/src/components/common/Button";
 import { getInstantResultDetail, getInstantResultHeadline } from "@/src/components/instant/instantResultCopy";
 import { RouletteBetModal, rouletteBetLabel, type RouletteBet } from "@/src/components/instant/RouletteBetModal";
 import { RouletteTableFelt } from "@/src/components/instant/RouletteTableFelt";
+import { GameOrdersSection } from "@/src/components/game/orders/GameOrdersSection";
 import { pocketColor, pocketColorName, RouletteWheel } from "@/src/components/instant/RouletteWheel";
 import { routes } from "@/src/config/routes";
 import { useRequireAuth } from "@/src/hooks/useAuth";
@@ -122,7 +123,8 @@ export default function RoulettePage() {
           </div>
 
           {/* Wheel + vertical history */}
-          <div className="relative flex items-start justify-center gap-1 px-2 pb-4 pt-14">
+          <div className="relative grid place-items-center pb-4 pt-14">
+            <div className="origin-center max-[400px]:scale-[0.82]">
             <RouletteWheel
               key={roundKey}
               spin={spin}
@@ -132,8 +134,9 @@ export default function RoulettePage() {
               won={lastResult?.won}
               onSpinComplete={notifyAnimationComplete}
             />
+            </div>
 
-            <div className="flex shrink-0 flex-col gap-1 pt-10">
+            <div className="absolute right-2 top-24 z-10 flex flex-col gap-1">
               {history.length === 0 ? (
                 <span className="w-7 text-[9px] font-semibold uppercase leading-tight text-emerald-100/40">Hist</span>
               ) : (
@@ -232,6 +235,9 @@ export default function RoulettePage() {
               {isPlaying ? "Spinning…" : "Place bet"}
             </Button>
           )}
+        </div>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-slate-900">
+          <GameOrdersSection game="roulette" defaultTab="mine" scrollable={false} />
         </div>
       </div>
 

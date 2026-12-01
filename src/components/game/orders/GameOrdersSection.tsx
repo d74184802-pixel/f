@@ -19,6 +19,7 @@ interface GameOrdersSectionProps {
   scrollable?: boolean;
   /** Smaller tabs and denser table rows (typography only — does not force height). */
   compact?: boolean;
+  defaultTab?: "everyone" | "mine";
 }
 
 function EveryoneOrdersContent({
@@ -51,8 +52,9 @@ export function GameOrdersSection({
   /** When true, table scrolls inside a capped box (viewport-fit games). */
   scrollable = true,
   compact = false,
+  defaultTab = "everyone",
 }: GameOrdersSectionProps) {
-  const [activeTab, setActiveTab] = useState<OrdersTab>("everyone");
+  const [activeTab, setActiveTab] = useState<OrdersTab>(defaultTab);
   const isDark = variant === "dark";
 
   const tabContent =

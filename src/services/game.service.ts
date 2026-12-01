@@ -3,7 +3,14 @@ import {
   ROUND_DURATION_SECONDS,
 } from "@/src/utils/constants";
 import { deriveColorsFromNumber } from "@/src/utils/payout";
-import type { Bet, ColorChoice, GameResult, GameRound, NumberChoice, PlaceBetPayload } from "@/src/types/game.types";
+import type {
+  Bet,
+  ColorChoice,
+  GameResult,
+  GameRound,
+  NumberChoice,
+  PlaceBetPayload,
+} from "@/src/types/game.types";
 
 function wait(ms = 300): Promise<void> {
   return new Promise((resolve) => {
@@ -11,8 +18,8 @@ function wait(ms = 300): Promise<void> {
   });
 }
 
-export const CURRENT_ROUND_STORAGE_KEY = "fiewin-current-round";
-const PUBLISHED_RESULT_STORAGE_KEY = "fiewin-published-result-by-round";
+export const CURRENT_ROUND_STORAGE_KEY = "Fastwin-current-round";
+const PUBLISHED_RESULT_STORAGE_KEY = "Fastwin-published-result-by-round";
 
 type PublishedResultByRound = Record<
   string,
@@ -37,7 +44,10 @@ function readPublishedResultMap(): PublishedResultByRound {
 
 function writePublishedResultMap(map: PublishedResultByRound): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(PUBLISHED_RESULT_STORAGE_KEY, JSON.stringify(map));
+  window.localStorage.setItem(
+    PUBLISHED_RESULT_STORAGE_KEY,
+    JSON.stringify(map),
+  );
 }
 
 function createRound(now = Date.now()): GameRound {
@@ -61,7 +71,8 @@ function readStoredRound(): GameRound | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as GameRound;
-    if (!parsed?.id || !parsed?.startsAt || !parsed?.endsAt || !parsed?.phase) return null;
+    if (!parsed?.id || !parsed?.startsAt || !parsed?.endsAt || !parsed?.phase)
+      return null;
     return parsed;
   } catch {
     return null;
@@ -99,9 +110,17 @@ export const gameService = {
     return round;
   },
 
-  publishUpcomingResult(roundId: string, number: NumberChoice, overrideColor: ColorChoice | null): void {
+  publishUpcomingResult(
+    roundId: string,
+    number: NumberChoice,
+    overrideColor: ColorChoice | null,
+  ): void {
     const map = readPublishedResultMap();
-    map[roundId] = { number, overrideColor, publishedAt: new Date().toISOString() };
+    map[roundId] = {
+      number,
+      overrideColor,
+      publishedAt: new Date().toISOString(),
+    };
     writePublishedResultMap(map);
   },
 
@@ -110,8 +129,12 @@ export const gameService = {
     const published = map[roundId];
     if (!published) return null;
     const derived = deriveColorsFromNumber(published.number);
-    const colors = published.overrideColor ? Array.from(new Set([published.overrideColor, ...derived])) : derived;
-    const color = (published.overrideColor ?? colors[0] ?? "red") as ColorChoice;
+    const colors = published.overrideColor
+      ? Array.from(new Set([published.overrideColor, ...derived]))
+      : derived;
+    const color = (published.overrideColor ??
+      colors[0] ??
+      "red") as ColorChoice;
 
     return {
       roundId,

@@ -15,6 +15,9 @@ import type { AviatorBet } from "@/src/types/aviator.types";
 import type { GameOrdersGameId } from "@/src/types/gameOrders.types";
 import type { InstantGameId } from "@/src/types/instant.types";
 import { UserBetHistoryList } from "@/src/components/history/UserBetHistoryList";
+import { getInstantHistoryApi } from "@/src/api/instant.api";
+import { instantPlayToSessionOrder } from "@/src/utils/instantOrderRows";
+import type { InstantSessionOrder } from "@/src/types/gameOrders.types";
 
 const TONE_CLASS = {
   emerald: "bg-gradient-to-br from-emerald-500 to-emerald-700",
@@ -34,11 +37,36 @@ function InstantMyOrdersList({
   compact?: boolean;
 }) {
   const allOrders = useInstantOrdersStore((state) => state.orders);
+  const [savedOrders, setSavedOrders] = useState<InstantSessionOrder[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historyError, setHistoryError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void getInstantHistoryApi(game).then((bets) => {
+      if (!active) return;
+      setSavedOrders(bets.map((bet) => ({
+        ...instantPlayToSessionOrder(game, {
+          betId: bet.id, game, choice: bet.choice, outcome: bet.outcome,
+          won: bet.status === "win" || bet.status === "won", status: bet.status === "active" ? "active" : undefined,
+          amount: bet.amount, payout: bet.payout, grossWin: 0, fee: 0, netChange: 0, balance: 0,
+        }),
+        createdAt: bet.createdAt,
+      })));
+    }).catch(() => { if (active) setHistoryError(true); }).finally(() => { if (active) setLoadingHistory(false); });
+    return () => { active = false; };
+  }, [game]);
   const orders = useMemo(
-    () => allOrders.filter((order) => order.game === game),
-    [allOrders, game],
+    () => {
+      const merged = new Map(savedOrders.map((order) => [order.id, order]));
+      allOrders.filter((order) => order.game === game).forEach((order) => merged.set(order.id, order));
+      return [...merged.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+    [allOrders, game, savedOrders],
   );
   const isDark = variant === "dark";
+
+  if (loadingHistory && orders.length === 0) return <div className="flex justify-center py-6"><Loader /></div>;
+  if (historyError && orders.length === 0) return <p className="px-3 py-6 text-center text-xs text-red-500">Could not load your orders. Please try again later.</p>;
 
   if (orders.length === 0) {
     return (
@@ -266,5 +294,5 @@ export function MyOrdersContent({ game, variant = "light", compact = false }: My
     return <AviatorMyOrdersList variant={variant} />;
   }
 
-  return <InstantMyOrdersList game={game} variant={variant} compact={compact} />;
+  return <InstantMyOrdersList key={game} game={game} variant={variant} compact={compact} />;
 }

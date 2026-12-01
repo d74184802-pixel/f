@@ -29,7 +29,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-[420px] -translate-x-1/2 border-t border-slate-200/80 bg-white px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
+    <nav className={clsx("fixed bottom-0 left-1/2 z-30 w-full max-w-[420px] -translate-x-1/2 border-t border-slate-200/80 bg-white px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]", pathname === routes.home && "md:bottom-6 md:rounded-full md:border md:p-3 md:shadow-lg")}>
       <div className="grid grid-cols-4">
         {NAV_ITEMS.map((item) => {
           const isActive =
@@ -42,6 +42,7 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
+              prefetch
               className={clsx(
                 "flex min-h-[3.6rem] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition",
                 isActive ? "text-[#2563eb]" : "text-[#60a5fa]",

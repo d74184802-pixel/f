@@ -103,13 +103,12 @@ export function GameSection() {
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-3">
-      {/* <p className="flex items-center gap-1 px-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
-        <Radio size={12} className={isConnected || isMocked ? "soft-pulse" : ""} />
-        {isMocked ? "Mock live mode" : isConnected ? "Live Mode" : "Connecting"}
-      </p> */}
-
       <div className="glass-card w-full max-w-full min-w-0 rounded-xl">
-        <PeriodHeader currentRound={currentRound} secondsLeft={secondsLeft} isLocked={isLocked} />
+        <PeriodHeader
+          currentRound={currentRound}
+          secondsLeft={secondsLeft}
+          isLocked={isLocked}
+        />
 
         <section className="flex w-full min-w-0 gap-1.5 px-3 py-3">
           {colors.map((color) => (

@@ -14,7 +14,9 @@ function getSystemTheme(): "light" | "dark" {
     return "dark";
   }
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
 }
 
 export function applyThemePreference(theme: ThemePreference): void {
@@ -40,7 +42,7 @@ export const useThemeStore = create<ThemeState>()(
       },
     }),
     {
-      name: "fiewin-theme",
+      name: "Fastwin-theme",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ theme: state.theme }),
       onRehydrateStorage: () => (state) => {

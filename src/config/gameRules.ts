@@ -44,7 +44,7 @@ export const GAME_RULES: Record<GameRulesId, GameRulesDefinition> = {
   general: {
     id: "general",
     title: "Game Rules",
-    subtitle: "How FieWin games work",
+    subtitle: "How Fastwin games work",
     showReferral: true,
     sections: [
       {

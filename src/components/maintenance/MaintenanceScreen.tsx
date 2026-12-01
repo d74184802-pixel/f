@@ -12,11 +12,11 @@ export function MaintenanceScreen() {
       <div className="glass-card relative z-10 w-full max-w-md rounded-2xl border border-slate-200/80 p-8 text-center shadow-xl dark:border-white/10">
         <div className="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-emerald-400/20 to-violet-500/20 ring-1 ring-emerald-400/30">
           <Image
-            src="/icons/fiewin_round_logo.png"
-            alt="Fiewin"
+            src="/images/fastwin-logo.webp"
+            alt="Fastwin"
             width={56}
             height={56}
-            className="h-14 w-14 rounded-full object-cover"
+            className="h-14 w-14 object-contain"
             priority
           />
         </div>
@@ -29,8 +29,8 @@ export function MaintenanceScreen() {
           We&apos;ll be back soon
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          Fiewin is undergoing scheduled maintenance. We&apos;re improving the experience and will be
-          online again shortly.
+          Fastwin is undergoing scheduled maintenance. We&apos;re improving the
+          experience and will be online again shortly.
         </p>
 
         <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-left dark:border-white/10 dark:bg-white/[0.04]">

@@ -4,7 +4,7 @@ import { getAuthRouteGuardScript } from "@/src/lib/auth/routeGuardScript";
 import "@/src/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Fiewin",
+  title: "Fastwin",
   description: "Real-time trading game interface",
   icons: {
     icon: "/favicon.ico",
@@ -19,7 +19,7 @@ export default function RootLayout({
   const themeScript = `
     (() => {
       try {
-        const stored = localStorage.getItem("fiewin-theme");
+        const stored = localStorage.getItem("Fastwin-theme");
         const parsed = stored ? JSON.parse(stored) : null;
         const theme = parsed?.state?.theme || "light";
         const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;

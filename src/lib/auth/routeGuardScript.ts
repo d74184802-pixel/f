@@ -1,4 +1,8 @@
-import { ADMIN_PATH_PREFIX, GUEST_ONLY_PATHS, PROTECTED_PATH_PREFIXES } from "@/src/config/auth-routes";
+import {
+  ADMIN_PATH_PREFIX,
+  GUEST_ONLY_PATHS,
+  PROTECTED_PATH_PREFIXES,
+} from "@/src/config/auth-routes";
 
 /**
  * Runs before React hydrates — protects routes when using `output: "export"` (middleware does not run on static hosts).
@@ -11,7 +15,7 @@ export function getAuthRouteGuardScript(): string {
   return `(() => {
     try {
       var path = window.location.pathname;
-      var token = localStorage.getItem("fiewin-auth-token");
+      var token = localStorage.getItem("Fastwin-auth-token");
       var protectedPrefixes = ${protectedJson};
       var guestPaths = ${guestJson};
       var adminPrefix = ${adminPrefix};
@@ -28,7 +32,7 @@ export function getAuthRouteGuardScript(): string {
 
       function adminVerified() {
         return document.cookie.split(";").some(function (c) {
-          return c.trim().indexOf("fiewin_admin_verified=true") === 0;
+          return c.trim().indexOf("Fastwin_admin_verified=true") === 0;
         });
       }
 
@@ -46,7 +50,7 @@ export function getAuthRouteGuardScript(): string {
       if (token && guestPaths.indexOf(path) !== -1) {
         if (!adminVerified()) {
           try {
-            var raw = localStorage.getItem("fiewin-auth");
+            var raw = localStorage.getItem("Fastwin-auth");
             var parsed = raw ? JSON.parse(raw) : null;
             var role = parsed && parsed.state && parsed.state.role;
             if (role === "admin") {

@@ -1,4 +1,4 @@
-const BANK_DETAILS_SESSION_KEY = "fiewin-bank-details-session";
+const BANK_DETAILS_SESSION_KEY = "Fastwin-bank-details-session";
 
 export interface SavedBankDetails {
   accountNumber?: string;
@@ -34,7 +34,10 @@ export function saveBankDetailsToSession(details: SavedBankDetails): void {
     return;
   }
 
-  window.sessionStorage.setItem(BANK_DETAILS_SESSION_KEY, JSON.stringify(details));
+  window.sessionStorage.setItem(
+    BANK_DETAILS_SESSION_KEY,
+    JSON.stringify(details),
+  );
 }
 
 export function clearBankDetailsFromSession(): void {

@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { Clock3, Flame, Play, Star, TrendingUp } from "lucide-react";
 import Image from "next/image";
+import Link, { useLinkStatus } from "next/link";
 import {
   BombIcon3D,
   DiceIcon3D,
@@ -35,6 +36,7 @@ interface FastwinGameCardProps {
   badge: GameBadge;
   duration?: string;
   live?: boolean;
+  href?: string;
   onClick?: () => void;
 }
 
@@ -61,6 +63,11 @@ const BADGE_CONFIG: Record<
     icon: Star,
   },
 };
+
+function NavigationIndicator() {
+  const { pending } = useLinkStatus();
+  return pending ? <span role="status" className="absolute inset-0 z-20 grid place-items-center rounded-[1.15rem] bg-slate-950/50 text-sm font-bold text-white"><span className="rounded-full bg-slate-900/80 px-4 py-2">Loading…</span></span> : null;
+}
 
 const HERO_STYLES: Record<
   FastwinGameVariant,
@@ -92,7 +99,7 @@ const HERO_STYLES: Record<
     iconSize: 96,
   },
   wheel: {
-    gradient: "linear-gradient(145deg, #7c2d12 0%, #ea580c 50%, #c2410c 100%)",
+    gradient: "#218cf3",
     titleAccent: "text-slate-900",
     iconSize: 96,
   },
@@ -153,6 +160,7 @@ export function FastwinGameCard({
   badge,
   duration,
   live = true,
+  href,
   onClick,
 }: FastwinGameCardProps) {
   const heroImage = HERO_IMAGES[variant];
@@ -163,19 +171,15 @@ export function FastwinGameCard({
   const heroLabel = overlayTitle ?? title;
   const showImageTitle = variant === "roulette";
 
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={clsx(
-        "group flex w-full min-w-0 flex-col overflow-hidden rounded-[1.15rem] bg-white text-left",
+  const cardClassName = clsx(
+        "home-game-card group relative flex w-full min-w-0 flex-col overflow-hidden rounded-[1.15rem] bg-white text-left",
         "shadow-[0_4px_20px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/90",
-        "transition-shadow duration-200 active:scale-[0.98]",
-        "hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] hover:ring-slate-300",
-      )}
-    >
+        "transition-[transform,box-shadow] duration-300 active:scale-[0.97]",
+        "hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(15,23,42,0.18)] hover:ring-slate-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500",
+      );
+  const content = <>
       <div
-        className="relative h-[10.5rem] w-full shrink-0 overflow-hidden sm:h-[11rem]"
+        className="relative aspect-square w-full shrink-0 overflow-hidden"
         style={heroImage ? undefined : { background: hero.gradient }}
       >
         {heroImage ? (
@@ -184,7 +188,8 @@ export function FastwinGameCard({
             alt={heroLabel}
             fill
             sizes="(max-width: 640px) 50vw, 25vw"
-            className="object-cover object-center"
+            loading={variant === "fast-parity" ? "eager" : "lazy"}
+            className="object-cover object-center transition-transform duration-500 group-hover:scale-110"
           />
         ) : (
           <div
@@ -239,11 +244,11 @@ export function FastwinGameCard({
 
       <div className="flex flex-col gap-2 px-3 py-3">
         <div className="min-w-0">
-          <h3 className={clsx("truncate text-[13px] font-bold", hero.titleAccent)}>{title}</h3>
-          <p className="mt-0.5 line-clamp-1 text-[11px] leading-snug text-slate-500">{tagline}</p>
+          <h3 className={clsx("text-base font-bold text-slate-900 md:text-xl", hero.titleAccent)}>{title}</h3>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 md:text-base">{tagline}</p>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+        <div className="flex items-center justify-between gap-2 pt-1">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-slate-500">
             <span
               className={clsx(
@@ -259,6 +264,7 @@ export function FastwinGameCard({
           </span>
         </div>
       </div>
-    </button>
-  );
+    </>;
+  if (href) return <Link href={href} prefetch className={cardClassName}>{content}<NavigationIndicator /></Link>;
+  return <button type="button" onClick={onClick} className={cardClassName}>{content}</button>;
 }

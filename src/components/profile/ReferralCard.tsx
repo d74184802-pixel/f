@@ -29,7 +29,7 @@ function InviteCodeBlock({ code }: { code: string }) {
   async function shareInvite(): Promise<void> {
     if (navigator.share) {
       await navigator.share({
-        title: "Fiewin Referral",
+        title: "Fastwin Referral",
         url: inviteLink,
       });
       return;
@@ -45,15 +45,32 @@ function InviteCodeBlock({ code }: { code: string }) {
         whileTap={{ scale: 0.99 }}
         className="rounded-2xl border border-dashed border-emerald-400/60 bg-emerald-400/10 p-4 text-center"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-600 dark:text-emerald-300">Referral Code</p>
-        <p className="mt-2 text-3xl font-black tracking-[0.18em] text-slate-950 dark:text-white">{code}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-600 dark:text-emerald-300">
+          Referral Code
+        </p>
+        <p className="mt-2 text-3xl font-black tracking-[0.18em] text-slate-950 dark:text-white">
+          {code}
+        </p>
       </motion.div>
-      <p className="mt-4 break-all text-sm leading-6 text-slate-600 dark:text-slate-300">{inviteLink}</p>
+      <p className="mt-4 break-all text-sm leading-6 text-slate-600 dark:text-slate-300">
+        {inviteLink}
+      </p>
       <div className="mt-4 flex gap-2">
-        <Button type="button" className="flex-1 rounded-xl" variant="secondary" icon={<Copy size={18} />} onClick={copyInviteLink}>
+        <Button
+          type="button"
+          className="flex-1 rounded-xl"
+          variant="secondary"
+          icon={<Copy size={18} />}
+          onClick={copyInviteLink}
+        >
           Copy
         </Button>
-        <Button type="button" className="flex-1 rounded-xl" icon={<Share2 size={18} />} onClick={shareInvite}>
+        <Button
+          type="button"
+          className="flex-1 rounded-xl"
+          icon={<Share2 size={18} />}
+          onClick={shareInvite}
+        >
           Share
         </Button>
       </div>
@@ -61,7 +78,11 @@ function InviteCodeBlock({ code }: { code: string }) {
   );
 }
 
-export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardProps) {
+export function ReferralCard({
+  status,
+  isLoading,
+  detailsHref,
+}: ReferralCardProps) {
   const router = useRouter();
 
   if (isLoading && !status) {
@@ -81,9 +102,12 @@ export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardPro
   return (
     <section className="glass-card rounded-2xl p-4">
       <div className="mb-4">
-        <h2 className="text-lg font-black text-slate-950 dark:text-white">Invite Friends</h2>
+        <h2 className="text-lg font-black text-slate-950 dark:text-white">
+          Invite Friends
+        </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Share your referral code. Friends get {formatCurrency(status.signupBonus)} and you get{" "}
+          Share your referral code. Friends get{" "}
+          {formatCurrency(status.signupBonus)} and you get{" "}
           {formatCurrency(status.referrerBonus)} on every signup.
         </p>
       </div>
@@ -96,7 +120,10 @@ export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardPro
 
       {status.referredBy ? (
         <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-          Referred by <span className="font-semibold text-slate-800 dark:text-slate-200">{status.referredBy.name}</span>
+          Referred by{" "}
+          <span className="font-semibold text-slate-800 dark:text-slate-200">
+            {status.referredBy.name}
+          </span>
         </p>
       ) : null}
 
@@ -105,7 +132,12 @@ export function ReferralCard({ status, isLoading, detailsHref }: ReferralCardPro
       </div>
 
       {detailsHref ? (
-        <Button type="button" className="mt-3 w-full rounded-xl" variant="ghost" onClick={() => router.push(detailsHref)}>
+        <Button
+          type="button"
+          className="mt-3 w-full rounded-xl"
+          variant="ghost"
+          onClick={() => router.push(detailsHref)}
+        >
           View referral details
         </Button>
       ) : null}

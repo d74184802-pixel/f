@@ -2,7 +2,11 @@ import { create } from "zustand";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { betSchema } from "@/src/utils/validators";
 import { placeBetApi } from "@/src/api/bet.api";
-import { getCurrentRoundApi, getResultsHistoryApi, RESULTS_PAGE_SIZE } from "@/src/api/results.api";
+import {
+  getCurrentRoundApi,
+  getResultsHistoryApi,
+  RESULTS_PAGE_SIZE,
+} from "@/src/api/results.api";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useWalletStore } from "@/src/store/useWalletStore";
 import {
@@ -10,7 +14,13 @@ import {
   ROUND_DURATION_SECONDS,
 } from "@/src/utils/constants";
 import { calculatePayout, deriveColorsFromNumber } from "@/src/utils/payout";
-import type { Bet, ColorChoice, GameResult, GameRound, NumberChoice } from "@/src/types/game.types";
+import type {
+  Bet,
+  ColorChoice,
+  GameResult,
+  GameRound,
+  NumberChoice,
+} from "@/src/types/game.types";
 
 export type PublishedOutcome = {
   number: number;
@@ -62,7 +72,7 @@ interface GameState {
   clearOutcome: () => void;
 }
 
-export const CURRENT_ROUND_STORAGE_KEY = "fiewin-current-round";
+export const CURRENT_ROUND_STORAGE_KEY = "Fastwin-current-round";
 
 function normalizeOutcomeColor(color: string): ColorChoice {
   const value = color.toLowerCase();
@@ -72,7 +82,10 @@ function normalizeOutcomeColor(color: string): ColorChoice {
   return "red";
 }
 
-function outcomeToGameResult(outcome: PublishedOutcome, roundId: string): GameResult {
+function outcomeToGameResult(
+  outcome: PublishedOutcome,
+  roundId: string,
+): GameResult {
   const number = outcome.number as NumberChoice;
   const color = normalizeOutcomeColor(
     outcome.color ?? outcome.result ?? deriveColorsFromNumber(number)[0],
@@ -92,13 +105,19 @@ function outcomeToGameResult(outcome: PublishedOutcome, roundId: string): GameRe
   };
 }
 
-function computeRoundOutcome(bets: Bet[], result: GameResult, roundId: string): "won" | "lost" | null {
+function computeRoundOutcome(
+  bets: Bet[],
+  result: GameResult,
+  roundId: string,
+): "won" | "lost" | null {
   const roundBets = bets.filter((bet) => bet.roundId === roundId);
   if (roundBets.length === 0) {
     return null;
   }
 
-  return roundBets.some((bet) => calculatePayout(bet, result).totalPayout > 0) ? "won" : "lost";
+  return roundBets.some((bet) => calculatePayout(bet, result).totalPayout > 0)
+    ? "won"
+    : "lost";
 }
 
 function writeStoredRound(round: GameRound): void {
@@ -167,7 +186,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
   },
   loadMoreResults: async () => {
-    const { isLoadingMoreResults, hasMoreResults, resultsOffset, results } = get();
+    const { isLoadingMoreResults, hasMoreResults, resultsOffset, results } =
+      get();
 
     if (isLoadingMoreResults || !hasMoreResults) {
       return;
@@ -194,7 +214,10 @@ export const useGameStore = create<GameState>((set, get) => ({
         isLoadingMoreResults: false,
       });
     } catch (error) {
-      set({ isLoadingMoreResults: false, error: getSafeApiErrorMessage(error) });
+      set({
+        isLoadingMoreResults: false,
+        error: getSafeApiErrorMessage(error),
+      });
     }
   },
   syncRound: (round) => {
@@ -247,7 +270,10 @@ export const useGameStore = create<GameState>((set, get) => ({
     set((state) => ({
       result,
       currentResult: result,
-      results: [result, ...state.results.filter((item) => item.roundId !== result.roundId)].slice(0, 12),
+      results: [
+        result,
+        ...state.results.filter((item) => item.roundId !== result.roundId),
+      ].slice(0, 12),
     }));
   },
   handlePublishedResult: (outcome) => {
@@ -320,18 +346,30 @@ export const useGameStore = create<GameState>((set, get) => ({
       throw new Error("A bet is already being placed.");
     }
 
-    const { currentRound, activeBetType, selectedColor, selectedNumber, timer } = get();
+    const {
+      currentRound,
+      activeBetType,
+      selectedColor,
+      selectedNumber,
+      timer,
+    } = get();
     if (!currentRound || !activeBetType) {
       throw new Error("No active bet to confirm.");
     }
 
-    if (currentRound.phase === "locked" || currentRound.phase === "result" || timer <= LOCK_BEFORE_END_SECONDS) {
+    if (
+      currentRound.phase === "locked" ||
+      currentRound.phase === "result" ||
+      timer <= LOCK_BEFORE_END_SECONDS
+    ) {
       throw new Error("Betting is closed for this round.");
     }
 
     const parsedAmount = betSchema.safeParse({ amount });
     if (!parsedAmount.success) {
-      throw new Error(parsedAmount.error.issues[0]?.message ?? "Invalid bet amount.");
+      throw new Error(
+        parsedAmount.error.issues[0]?.message ?? "Invalid bet amount.",
+      );
     }
 
     const validatedAmount = parsedAmount.data.amount;
@@ -427,7 +465,10 @@ export const useGameStore = create<GameState>((set, get) => ({
         currentRound: { ...currentRound, phase: "result" },
         result,
         currentResult: result,
-        results: [result, ...state.results.filter((item) => item.roundId !== result.roundId)].slice(0, 12),
+        results: [
+          result,
+          ...state.results.filter((item) => item.roundId !== result.roundId),
+        ].slice(0, 12),
         lastOutcome: nextOutcome,
       }));
 

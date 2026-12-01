@@ -3,19 +3,41 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import Cookies from "js-cookie";
-import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/safeError";
-import { getMeApi, loginApi, logoutApi, registerApi, verifyAdminPasscodeApi } from "@/src/api/auth.api";
-import { clearAuthToken, getAuthToken, setAuthToken } from "@/src/lib/auth/session";
+import {
+  getSafeApiErrorMessage,
+  isUnauthorizedError,
+} from "@/src/lib/security/safeError";
+import {
+  getMeApi,
+  loginApi,
+  logoutApi,
+  registerApi,
+  verifyAdminPasscodeApi,
+} from "@/src/api/auth.api";
+import {
+  clearAuthToken,
+  getAuthToken,
+  setAuthToken,
+} from "@/src/lib/auth/session";
 import { registerUnauthorizedHandler } from "@/src/lib/auth/unauthorized";
 import { routes } from "@/src/config/routes";
-import { applySocketAuth, connectSocket, disconnectSocket } from "@/src/services/socket";
+import {
+  applySocketAuth,
+  connectSocket,
+  disconnectSocket,
+} from "@/src/services/socket";
 import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
 import { useAgentStore } from "@/src/store/useAgentStore";
 import { useNotificationStore } from "@/src/store/useNotificationStore";
 import { useReferralStore } from "@/src/store/useReferralStore";
 import { useTransferStore } from "@/src/store/useTransferStore";
 import { useWalletStore } from "@/src/store/useWalletStore";
-import type { LoginPayload, SignupPayload, User, UserRole } from "@/src/types/auth.types";
+import type {
+  LoginPayload,
+  SignupPayload,
+  User,
+  UserRole,
+} from "@/src/types/auth.types";
 
 interface PersistedUser {
   id: string;
@@ -45,15 +67,28 @@ interface AuthState {
   updateUser: (user: Partial<User>) => void;
 }
 
-const COOKIE_TOKEN = "fiewin_token";
-const COOKIE_ROLE = "fiewin_role";
-const COOKIE_ADMIN_VERIFIED = "fiewin_admin_verified";
+const COOKIE_TOKEN = "Fastwin_token";
+const COOKIE_ROLE = "Fastwin_role";
+const COOKIE_ADMIN_VERIFIED = "Fastwin_admin_verified";
 
-function applySessionCookies(token: string, role: UserRole, isAdminVerified: boolean): void {
-  Cookies.set(COOKIE_TOKEN, token, { sameSite: "strict", secure: process.env.NODE_ENV === "production" });
-  Cookies.set(COOKIE_ROLE, role, { sameSite: "strict", secure: process.env.NODE_ENV === "production" });
+function applySessionCookies(
+  token: string,
+  role: UserRole,
+  isAdminVerified: boolean,
+): void {
+  Cookies.set(COOKIE_TOKEN, token, {
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+  });
+  Cookies.set(COOKIE_ROLE, role, {
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+  });
   if (isAdminVerified) {
-    Cookies.set(COOKIE_ADMIN_VERIFIED, "true", { sameSite: "strict", secure: process.env.NODE_ENV === "production" });
+    Cookies.set(COOKIE_ADMIN_VERIFIED, "true", {
+      sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
+    });
   } else {
     Cookies.remove(COOKIE_ADMIN_VERIFIED);
   }
@@ -106,20 +141,33 @@ function resolveAdminAuthFlags(
     return { requiresAdmin2FA: false, isAdminVerified: false };
   }
 
-  const isAdminVerified = options?.isAdminVerified ?? session?.adminVerified === true;
+  const isAdminVerified =
+    options?.isAdminVerified ?? session?.adminVerified === true;
   const requiresAdmin2FA =
-    options?.requiresAdmin2FA ?? (session?.requiresAdminPasscode === true || !isAdminVerified);
+    options?.requiresAdmin2FA ??
+    (session?.requiresAdminPasscode === true || !isAdminVerified);
 
   return { requiresAdmin2FA, isAdminVerified };
 }
 
 function applyAuthenticatedSession(
-  set: (partial: Partial<AuthState> | ((state: AuthState) => Partial<AuthState>)) => void,
-  session: { token: string; user: User; requiresAdminPasscode?: boolean; adminVerified?: boolean },
+  set: (
+    partial: Partial<AuthState> | ((state: AuthState) => Partial<AuthState>),
+  ) => void,
+  session: {
+    token: string;
+    user: User;
+    requiresAdminPasscode?: boolean;
+    adminVerified?: boolean;
+  },
   options?: { requiresAdmin2FA?: boolean; isAdminVerified?: boolean },
 ): void {
   setAuthToken(session.token);
-  const { requiresAdmin2FA, isAdminVerified } = resolveAdminAuthFlags(session.user, session, options);
+  const { requiresAdmin2FA, isAdminVerified } = resolveAdminAuthFlags(
+    session.user,
+    session,
+    options,
+  );
 
   applySessionCookies(session.token, session.user.role, isAdminVerified);
 
@@ -186,7 +234,9 @@ export const useAuthStore = create<AuthState>()(
             error: null,
           });
 
-          useWalletStore.getState().applyBalanceFromBackend(session.user.balance);
+          useWalletStore
+            .getState()
+            .applyBalanceFromBackend(session.user.balance);
           applySocketAuth();
           disconnectSocket();
           connectSocket();
@@ -254,10 +304,13 @@ export const useAuthStore = create<AuthState>()(
 
         try {
           const me = await getMeApi();
-          const { requiresAdmin2FA, isAdminVerified } = resolveAdminAuthFlags(me.user, {
-            requiresAdminPasscode: me.requiresAdminPasscode,
-            adminVerified: me.adminVerified,
-          });
+          const { requiresAdmin2FA, isAdminVerified } = resolveAdminAuthFlags(
+            me.user,
+            {
+              requiresAdminPasscode: me.requiresAdminPasscode,
+              adminVerified: me.adminVerified,
+            },
+          );
 
           set({
             user: me.user,
@@ -289,7 +342,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: "fiewin-auth",
+      name: "Fastwin-auth",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         token: state.token,
@@ -305,21 +358,32 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated?: boolean;
         };
 
-        const storageToken = typeof window !== "undefined" ? getAuthToken() : saved.token ?? null;
+        const storageToken =
+          typeof window !== "undefined"
+            ? getAuthToken()
+            : (saved.token ?? null);
         const token = saved.token && storageToken ? saved.token : null;
         const isAuthenticated = Boolean(saved.isAuthenticated && token);
 
         const adminVerified = Cookies.get(COOKIE_ADMIN_VERIFIED) === "true";
-        const cookieRole = (Cookies.get(COOKIE_ROLE) as UserRole | undefined) ?? saved.role ?? null;
+        const cookieRole =
+          (Cookies.get(COOKIE_ROLE) as UserRole | undefined) ??
+          saved.role ??
+          null;
 
         return {
           ...current,
           token,
-          user: isAuthenticated && saved.user ? fromPersistedUser(saved.user) : null,
+          user:
+            isAuthenticated && saved.user
+              ? fromPersistedUser(saved.user)
+              : null,
           role: isAuthenticated ? cookieRole : null,
           isAuthenticated,
-          isAdminVerified: isAuthenticated && cookieRole === "admin" ? adminVerified : false,
-          requiresAdmin2FA: isAuthenticated && cookieRole === "admin" && !adminVerified,
+          isAdminVerified:
+            isAuthenticated && cookieRole === "admin" ? adminVerified : false,
+          requiresAdmin2FA:
+            isAuthenticated && cookieRole === "admin" && !adminVerified,
         };
       },
       onRehydrateStorage: () => (state) => {

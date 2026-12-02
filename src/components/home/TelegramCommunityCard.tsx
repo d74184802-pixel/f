@@ -1,18 +1,18 @@
 "use client";
 
-import { ExternalLink, Megaphone, Users } from "lucide-react";
+import { ExternalLink, Megaphone, Headphones } from "lucide-react";
 import { TELEGRAM_LINKS } from "@/src/config/social";
 
 const LINKS = [
   {
-    href: TELEGRAM_LINKS.group,
-    label: "Join Group",
-    description: "Get the latest news and updates",
-    icon: Users,
+    href: TELEGRAM_LINKS.support,
+    label: "24/7 Customer Support",
+    description: "Message the support bot",
+    icon: Headphones,
   },
   {
     href: TELEGRAM_LINKS.channel,
-    label: "Join Channel",
+    label: "Official Channel",
     description: "Official updates and announcements",
     icon: Megaphone,
   },
@@ -23,15 +23,15 @@ export function TelegramCommunityCard() {
     <section className="glass-card rounded-xl p-2.5">
       <div className="mb-2">
         <p className="text-xs font-bold text-slate-950 dark:text-white">
-          Fastwin Official on Telegram
+          Customer Support
         </p>
         <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-          Join our community for support, tips, and the latest news.
+          Contact us on Telegram.
         </p>
       </div>
 
-      {/* Always show both cards side by side */}
-      <div className="grid grid-cols-2 gap-1.5">
+
+      <div className="grid gap-1.5 sm:grid-cols-2">
         {LINKS.map((link) => {
           const Icon = link.icon;
 

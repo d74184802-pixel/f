@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { AppShell } from "@/src/components/layout/AppShell";
+import { TelegramCommunityCard } from "@/src/components/home/TelegramCommunityCard";
 import { ThemeSwitcher } from "@/src/components/common/ThemeSwitcher";
 import { routes } from "@/src/config/routes";
 import { useAuthStore } from "@/src/store/useAuthStore";
@@ -108,6 +109,7 @@ export default function ProfilePage() {
           })}
         </section>
 
+        <TelegramCommunityCard />
         <ThemeSwitcher />
 
         <button

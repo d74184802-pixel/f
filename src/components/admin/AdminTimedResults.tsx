@@ -1,0 +1,46 @@
+﻿"use client";
+import { useEffect, useState } from "react";
+import { api, getApiErrorMessage } from "@/src/api/axios";
+
+type Period = { id: string; game: string; startsAt: string; color: string; number: number | null };
+export function AdminTimedResults() {
+  const [rows, setRows] = useState<Period[]>([]);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [version, refresh] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function load() {
+      try {
+        const response = await api.get<Period[]>("/api/admin/timed-results", { signal: controller.signal });
+        if (!controller.signal.aborted) { setRows(response.data); setError(""); }
+      } catch (err) {
+        if (!controller.signal.aborted) setError(getApiErrorMessage(err));
+      } finally {
+        if (!controller.signal.aborted) timer = setTimeout(load, 10000);
+      }
+    }
+    void load();
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [version]);
+  async function save(row: Period, value: string) {
+    setSaving(true);
+    try {
+      await api.put("/api/admin/timed-results", { id: row.id, game: row.game, number: value === "" ? null : Number(value) });
+      refresh(v => v + 1);
+    } catch (err) { setError(getApiErrorMessage(err)); }
+    finally { setSaving(false); }
+  }
+  return <section className="glass-card space-y-3 rounded-xl p-4">
+    <h2 className="font-bold">Upcoming Parity and Sapre results</h2>
+    {error && <p role="alert">{error}</p>}
+    {rows.map(row => <label key={row.id} className="flex items-center justify-between gap-3 border-b py-2 text-sm">
+      <span>{row.id}<small className="block">{new Date(row.startsAt).toLocaleTimeString()} · {row.number === null ? "Projected" : "Scheduled"} {row.color}</small></span>
+      <select aria-label={"Result for " + row.id} disabled={saving} value={row.number ?? ""} onChange={e => void save(row, e.target.value)}>
+        <option value="">Automatic</option>
+        {Array.from({length:10}, (_, n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+    </label>)}
+  </section>;
+}

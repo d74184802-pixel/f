@@ -12,8 +12,8 @@ type TileArt = "fast" | "parity" | "sapre" | "dice" | "cards" | "wheel" | "other
 
 const HOME_TILES: { title: string; color: string; art: TileArt; duration?: string; href?: string }[] = [
   { title: "FAST-PARITY", color: "#42c5ae", art: "fast", duration: "30sec", href: routes.game },
-  { title: "PARITY", color: "#45acd3", art: "parity", duration: "3min" },
-  { title: "SAPRE", color: "#e6a33e", art: "sapre", duration: "2min" },
+  { title: "PARITY", color: "#45acd3", art: "parity", duration: "3min", href: "/parity" },
+  { title: "SAPRE", color: "#e6a33e", art: "sapre", duration: "2min", href: "/sapre" },
   { title: "DICE", color: "#7457b8", art: "dice", duration: "Instant", href: routes.dice },
   { title: "ANDAR BAHAR", color: "#ff8886", art: "cards", href: routes.andarBahar },
   { title: "ROULETTE", color: "#72bf72", art: "wheel", href: routes.roulette },

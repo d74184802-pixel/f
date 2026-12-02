@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AdminTimedResults } from "@/src/components/admin/AdminTimedResults";
 import { AdminAnalyticsSection } from "@/src/components/admin/AdminAnalyticsSection";
 import { AdminAviatorCrashPanel } from "@/src/components/admin/AdminAviatorCrashPanel";
 import { AdminGameWalletsPanel } from "@/src/components/admin/AdminGameWalletsPanel";
@@ -29,6 +30,7 @@ export default function AdminDashboardPage() {
         <AdminAviatorCrashPanel />
         <AdminGameWalletsPanel />
         <AdminUpcomingResultBoard />
+        <AdminTimedResults />
         <AdminAnalyticsSection />
         <AdminPublishedHistoryPanel limit={8} />
         <AdminBetHistorySection />

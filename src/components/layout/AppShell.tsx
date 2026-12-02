@@ -14,6 +14,8 @@ const HIDE_NAVBAR_PATHS = new Set<string>([
   routes.profile,
   routes.profileReferral,
   routes.aviator,
+  routes.addMoney,
+  routes.withdraw,
 ]);
 
 interface AppShellProps {
@@ -28,10 +30,12 @@ export function AppShell({ children }: AppShellProps) {
   const hideNavbar = HIDE_NAVBAR_PATHS.has(pathname);
   const isReferralPage = pathname === routes.profileReferral;
   const isHomePage = pathname === routes.home;
+  const isRechargePage = pathname === routes.addMoney;
+  const isWithdrawPage = pathname === routes.withdraw;
 
   return (
     <div className="h-dvh bg-slate-100 text-slate-950 transition-colors dark:bg-slate-950 dark:text-white">
-      <div className={clsx("mx-auto flex h-dvh flex-col bg-white shadow-2xl transition-colors dark:bg-slate-900", isHomePage ? "max-w-[1000px]" : "max-w-[420px]")}>
+      <div className="mx-auto flex h-dvh max-w-[420px] flex-col bg-white shadow-2xl transition-colors dark:bg-slate-900">
         {hideNavbar ? null : <Navbar />}
         <motion.main
           key={pathname}
@@ -41,10 +45,10 @@ export function AppShell({ children }: AppShellProps) {
               ? "min-h-0 overflow-y-auto overscroll-y-contain px-0 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]"
               : fitViewport
                 ? "min-h-0 overflow-hidden px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[clamp(0.5rem,1.5dvh,0.75rem)]"
-                : isReferralPage
+                : isReferralPage || isRechargePage || isWithdrawPage
                   ? "min-h-0 overflow-y-auto px-0 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-0"
                   : hideNavbar
-                    ? clsx("min-h-0 overflow-y-auto px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))]", isHomePage && "bg-[#f8fafc] md:px-5 md:pt-5")
+                    ? clsx("min-h-0 overflow-y-auto px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))]", isHomePage && "bg-[#f8fafc]")
                     : "min-h-0 overflow-y-auto px-3 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pt-3",
           )}
           initial={reduceMotion ? false : { opacity: 0.85, y: 10 }}

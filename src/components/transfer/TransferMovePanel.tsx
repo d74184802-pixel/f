@@ -55,7 +55,7 @@ export function TransferMovePanel() {
       return;
     }
 
-    if (authUser && trimmedId === authUser.id) {
+    if (authUser && (trimmedId === authUser.id || trimmedId === String(authUser.publicId))) {
       setRecipient(null);
       setRecipientError("Cannot transfer to your own account");
       return;
@@ -67,7 +67,7 @@ export function TransferMovePanel() {
     try {
       const { user } = await lookupTransferRecipientApi(trimmedId);
       setRecipient(user);
-      setToUserIdInput(user.id);
+      setToUserIdInput(user.publicId != null ? String(user.publicId) : user.id);
       toast.success(`Recipient: ${user.name}`);
     } catch (error) {
       setRecipient(null);
@@ -91,7 +91,7 @@ export function TransferMovePanel() {
       return;
     }
 
-    if (!recipient || recipient.id !== trimmedId) {
+    if (!recipient || (recipient.id !== trimmedId && String(recipient.publicId) !== trimmedId)) {
       toast.error("Find and confirm the recipient first");
       return;
     }
@@ -105,7 +105,7 @@ export function TransferMovePanel() {
     try {
       await createTransferApi({
         fromUserId: authUser.id,
-        toUserId: trimmedId,
+        toUserId: recipient.id,
         amount: parsedAmount,
         note: note.trim() || undefined,
       });
@@ -146,7 +146,7 @@ export function TransferMovePanel() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-slate-900">{authUser.name}</p>
-              <p className="mt-0.5 truncate text-xs text-slate-500">ID: {authUser.id}</p>
+              <p className="mt-0.5 truncate text-xs text-slate-500">ID: {authUser.publicId ?? "—"}</p>
               <p className="mt-1 text-sm font-bold text-sky-600">Balance: {formatCurrency(authUser.balance)}</p>
             </div>
           </div>

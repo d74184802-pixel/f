@@ -33,6 +33,7 @@ export interface TransferAccessResponse {
 
 export interface TransferUser {
   id: string;
+  publicId?: number;
   name: string;
   phone: string;
   role: TransferRole;

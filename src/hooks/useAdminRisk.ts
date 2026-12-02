@@ -14,14 +14,22 @@ export function useAdminRiskPolling(enabled = true): void {
       return;
     }
 
-    void fetchRiskDashboard();
-
-    const interval = window.setInterval(() => {
-      void fetchRiskDashboard({ silent: true });
-    }, RISK_POLL_MS);
+    let stopped = false;
+    let timer: number | undefined;
+    const poll = async (silent: boolean) => {
+      try {
+        await fetchRiskDashboard({ silent });
+      } catch {
+        // The store exposes the failure to the dashboard; retry on the next poll.
+      } finally {
+        if (!stopped) timer = window.setTimeout(() => void poll(true), RISK_POLL_MS);
+      }
+    };
+    void poll(false);
 
     return () => {
-      window.clearInterval(interval);
+      stopped = true;
+      window.clearTimeout(timer);
     };
   }, [enabled, fetchRiskDashboard]);
 }

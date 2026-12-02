@@ -22,7 +22,7 @@ export default function ProfileAccountDetailsPage() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-base font-bold text-slate-900">{user?.name ?? "Player"}</p>
-              <p className="text-sm text-slate-500">ID: {user?.id ?? "—"}</p>
+              <p className="text-sm text-slate-500">ID: {user?.publicId ?? "—"}</p>
             </div>
           </div>
 

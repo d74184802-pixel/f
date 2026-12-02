@@ -41,6 +41,7 @@ import type {
 
 interface PersistedUser {
   id: string;
+  publicId?: number;
   name: string;
   role: UserRole;
   balance: number;
@@ -114,6 +115,7 @@ function clearClientSession(): void {
 function toPersistedUser(user: User): PersistedUser {
   return {
     id: user.id,
+    publicId: user.publicId,
     name: user.name,
     role: user.role,
     balance: user.balance,
@@ -123,6 +125,7 @@ function toPersistedUser(user: User): PersistedUser {
 function fromPersistedUser(partial: PersistedUser): User {
   return {
     id: partial.id,
+    publicId: partial.publicId,
     name: partial.name,
     role: partial.role,
     balance: partial.balance,

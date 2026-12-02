@@ -67,6 +67,8 @@ export function AdminRiskCommandCenter() {
   const houseWallet = useAdminStore((state) => state.houseWallet);
   const risk = useAdminStore((state) => state.riskAnalysis);
   const isRiskLoading = useAdminStore((state) => state.isRiskLoading);
+  const error = useAdminStore((state) => state.error);
+  const fetchRiskDashboard = useAdminStore((state) => state.fetchRiskDashboard);
   const protectionMode = useAdminStore((state) => state.protectionMode);
 
   if (isRiskLoading && !risk) {
@@ -79,9 +81,10 @@ export function AdminRiskCommandCenter() {
 
   if (!risk) {
     return (
-      <p className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center text-sm text-slate-400">
-        Risk data unavailable. Refresh or wait for the active round.
-      </p>
+      <div role="alert" className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center text-sm text-slate-400">
+        <p>{error ?? "Risk data unavailable. Please try again."}</p>
+        <button type="button" onClick={() => void fetchRiskDashboard().catch(() => undefined)} className="mt-3 rounded-lg bg-white/10 px-4 py-2 font-semibold text-white">Retry</button>
+      </div>
     );
   }
 

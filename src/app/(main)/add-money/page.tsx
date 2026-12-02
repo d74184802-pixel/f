@@ -8,13 +8,11 @@ import {
   Check,
   ChevronRight,
   Copy,
-  IndianRupee,
   LinkIcon,
   ReceiptText,
   ShieldCheck,
   Smartphone,
   UserRound,
-  Wallet,
 } from "lucide-react";
 import { AddMoneyHistoryList } from "@/src/components/add-money/AddMoneyHistoryList";
 import { AddMoneyStatusBadge } from "@/src/components/add-money/AddMoneyStatusBadge";
@@ -33,7 +31,7 @@ import type { AddMoneyAgent } from "@/src/types/add-money.types";
 
 type Step = 1 | 2 | 3 | 4;
 
-const QUICK_AMOUNTS = [100, 500, 1000, 5000] as const;
+const QUICK_AMOUNTS = [100, 560, 1920, 3600, 5000, 12000] as const;
 
 const STEPS = [
   { value: 1, label: "Amount" },
@@ -157,11 +155,13 @@ export default function AddMoneyPage() {
   const submitRequest = useAddMoneyStore((state) => state.submitRequest);
 
   const [step, setStep] = useState<Step>(1);
-  const [amount, setAmount] = useState("500");
+  const [amount, setAmount] = useState("");
   const [selectedAgentId, setSelectedAgentId] = useState("");
   const [transactionId, setTransactionId] = useState("");
   const [screenshotUrl, setScreenshotUrl] = useState("");
   const [agentSheetOpen, setAgentSheetOpen] = useState(false);
+  const [recordsOpen, setRecordsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<"amount" | "agentId" | "transactionId", string>>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -254,33 +254,36 @@ export default function AddMoneyPage() {
 
   return (
     <AppShell>
-      <div className="space-y-4 pb-2">
-        <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] p-4 text-white shadow-[0_10px_28px_rgba(14,165,233,0.35)]">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/75">Recharge</p>
-              <h1 className="mt-0.5 text-2xl font-black tracking-tight">Add Money</h1>
-              <p className="mt-2 text-xs leading-5 text-white/85">
-                Pay an agent via UPI, then submit your UTR for quick approval.
-              </p>
+      <div className="min-h-full bg-white pb-6 text-slate-900">
+        <header className="grid h-[52px] grid-cols-3 items-center bg-[#078bfa] px-4 text-white shadow-sm">
+          <button type="button" onClick={() => setRecordsOpen(true)} className="justify-self-start text-sm font-semibold">Records</button>
+          <h1 className="text-center text-lg font-semibold">Recharge</h1>
+          <button type="button" onClick={() => setHelpOpen(true)} className="justify-self-end text-sm font-semibold">Help</button>
+        </header>
+
+        {step === 1 ? (
+          <div className="px-7 pt-5">
+            <div className="text-center"><p className="text-base text-slate-400">Balance</p><p className="mt-1 text-2xl font-semibold text-slate-900">{formatCurrency(balance)}</p></div>
+            <div className="mt-6">
+              <label htmlFor="recharge-amount" className="block text-lg font-bold">Amount</label>
+              <div className={clsx("mt-2 flex items-center gap-3 border-b-2 pb-2", errors.amount ? "border-red-400" : "border-[#d9d9d9]")}>
+                <span className="text-3xl text-slate-900">₹</span>
+                <input id="recharge-amount" type="number" inputMode="decimal" min={100} max={100000} value={amount} placeholder="100 ~ 100000" onChange={(event) => { setAmount(event.target.value); setErrors((current) => ({ ...current, amount: undefined })); }} className="min-w-0 flex-1 bg-transparent text-[clamp(1.8rem,8vw,2.75rem)] font-normal leading-tight text-slate-900 outline-none placeholder:text-[#c9c9c9]" />
+              </div>
+              {errors.amount ? <p role="alert" className="mt-2 text-sm text-red-500">{errors.amount}</p> : null}
             </div>
-            <div className="shrink-0 rounded-xl bg-white/15 px-3 py-2 text-right backdrop-blur-sm">
-              <p className="flex items-center justify-end gap-1 text-[10px] font-semibold text-white/75">
-                <Wallet size={12} />
-                Balance
-              </p>
-              <p className="mt-0.5 text-sm font-black">{formatCurrency(balance)}</p>
+            <div className="mt-14 grid grid-cols-3 gap-3">
+              {QUICK_AMOUNTS.map((quickAmount) => <button key={quickAmount} type="button" aria-pressed={amount === String(quickAmount)} onClick={() => { setAmount(String(quickAmount)); setErrors((current) => ({ ...current, amount: undefined })); }} className={clsx("h-12 rounded-md text-base font-semibold transition", amount === String(quickAmount) ? "bg-[#cceafb] text-[#0877bd] ring-2 ring-[#078bfa]" : "bg-[#e9f5fa] text-slate-700")}>₹{quickAmount}</button>)}
             </div>
+            <button type="button" onClick={goNext} className="mt-4 h-14 w-full rounded-xl bg-[#078bfa] text-lg font-bold text-white shadow-[0_3px_9px_rgba(0,112,220,.35)] active:bg-[#0678dc]">Recharge</button>
           </div>
-        </section>
-
+        ) : (
+        <div className="space-y-4 px-3">
         <StepProgress step={step} submitted={submitted} />
-
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-4 py-3">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-600">Step {step} of 4</p>
             <h2 className="mt-0.5 text-base font-black text-slate-900">
-              {step === 1 ? "Choose amount" : null}
               {step === 2 ? "Select payment agent" : null}
               {step === 3 ? "Enter payment details" : null}
               {step === 4 ? "Review & submit" : null}
@@ -288,60 +291,6 @@ export default function AddMoneyPage() {
           </div>
 
           <div className="space-y-4 p-4">
-            {step === 1 ? (
-              <>
-                <div
-                  className={clsx(
-                    "rounded-2xl border bg-slate-50 px-4 py-5 text-center",
-                    errors.amount ? "border-red-300" : "border-slate-200",
-                  )}
-                >
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Recharge amount</p>
-                  <div className="mt-2 flex items-center justify-center gap-1">
-                    <IndianRupee size={22} className="text-sky-500" />
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min={100}
-                      value={amount}
-                      onChange={(event) => {
-                        setAmount(event.target.value);
-                        setErrors((current) => ({ ...current, amount: undefined }));
-                      }}
-                      className="w-[9rem] bg-transparent text-center text-4xl font-black tracking-tight text-slate-900 outline-none"
-                      aria-label="Recharge amount"
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400">Minimum ₹100</p>
-                </div>
-                {errors.amount ? <p className="text-center text-sm font-medium text-red-500">{errors.amount}</p> : null}
-
-                <div className="grid grid-cols-4 gap-2">
-                  {QUICK_AMOUNTS.map((quickAmount) => {
-                    const selected = amount === String(quickAmount);
-                    return (
-                      <button
-                        key={quickAmount}
-                        type="button"
-                        onClick={() => {
-                          setAmount(String(quickAmount));
-                          setErrors((current) => ({ ...current, amount: undefined }));
-                        }}
-                        className={clsx(
-                          "rounded-xl border py-2.5 text-sm font-black transition active:scale-[0.98]",
-                          selected
-                            ? "border-sky-400 bg-sky-50 text-sky-700 shadow-[0_4px_12px_rgba(14,165,233,0.15)]"
-                            : "border-slate-200 bg-white text-slate-700 hover:border-sky-200 hover:bg-sky-50/50",
-                        )}
-                      >
-                        ₹{quickAmount}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            ) : null}
-
             {step === 2 ? (
               <>
                 <div className="flex items-start gap-2.5 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5">
@@ -456,7 +405,7 @@ export default function AddMoneyPage() {
               type="button"
               variant="secondary"
               className="rounded-xl border-slate-200 bg-white"
-              disabled={step === 1 || isSubmitting}
+              disabled={isSubmitting}
               onClick={() => setStep((Math.max(step - 1, 1) as Step))}
             >
               Back
@@ -493,8 +442,16 @@ export default function AddMoneyPage() {
           </div>
         ) : null}
 
-        <AddMoneyHistoryList records={history} isLoading={isHistoryLoading} />
+        </div>
+        )}
       </div>
+
+      <BottomSheet isOpen={recordsOpen} title="Recharge Records" onClose={() => setRecordsOpen(false)}>
+        <AddMoneyHistoryList records={history} isLoading={isHistoryLoading} />
+      </BottomSheet>
+      <BottomSheet isOpen={helpOpen} title="Recharge Help" onClose={() => setHelpOpen(false)}>
+        <p className="text-sm leading-6 text-slate-600">Enter an amount, choose a payment agent, and pay their UPI ID. Then submit the UTR or transaction ID from your payment receipt for approval.</p>
+      </BottomSheet>
 
       <BottomSheet isOpen={agentSheetOpen} title="Select Agent" onClose={() => setAgentSheetOpen(false)}>
         {isLoadingAgents ? (

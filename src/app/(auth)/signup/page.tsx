@@ -58,7 +58,7 @@ function SignupForm() {
       await signup(parsed.data);
       toast.success(
         parsed.data.referralCode?.trim()
-          ? "Account created. You received ₹100 referral bonus!"
+          ? "Account created. You received ₹20 referral bonus!"
           : "Account created",
       );
       router.replace(routes.home);

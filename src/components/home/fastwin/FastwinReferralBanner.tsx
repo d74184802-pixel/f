@@ -18,7 +18,7 @@ export function FastwinReferralBanner({ onRefer }: FastwinReferralBannerProps) {
       </div>
 
       <p className="mt-1.5 text-[11px] font-semibold leading-snug">
-        Refer a friend and earn <span className="font-black">250</span> bonus
+        Refer a friend and earn <span className="font-black">200</span> bonus
         for each legitimate invite you send.
       </p>
 

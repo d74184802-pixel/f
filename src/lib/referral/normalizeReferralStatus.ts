@@ -17,8 +17,8 @@ const DEFAULT_EARNINGS: ReferralStatus["earnings"] = {
 };
 
 export function normalizeReferralStatus(raw: Partial<ReferralStatus>): ReferralStatus {
-  const signupBonus = typeof raw.signupBonus === "number" ? raw.signupBonus : 100;
-  const referrerBonus = typeof raw.referrerBonus === "number" ? raw.referrerBonus : 100;
+  const signupBonus = typeof raw.signupBonus === "number" ? raw.signupBonus : 20;
+  const referrerBonus = typeof raw.referrerBonus === "number" ? raw.referrerBonus : 200;
 
   return {
     referralCode: raw.referralCode ?? "",

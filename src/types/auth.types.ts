@@ -2,6 +2,7 @@ export type UserRole = "user" | "admin" | "agent" | "withdraw_agent";
 
 export interface User {
   id: string;
+  publicId?: number;
   name: string;
   email: string;
   phone: string;

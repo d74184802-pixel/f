@@ -2,30 +2,150 @@
 
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { ChevronLeft, Crown, Gift, Link2, Users } from "lucide-react";
+import { ChevronLeft, Link2 } from "lucide-react";
+import { BrandMark } from "@/src/components/common/BrandMark";
 import { Loader } from "@/src/components/common/Loader";
 import type { ReferralStatus } from "@/src/types/referral.types";
 import { buildReferralSignupLink } from "@/src/utils/referralLink";
 
-interface FastwinInviteLinkScreenProps { status: ReferralStatus | null; isLoading?: boolean; }
+interface FastwinInviteLinkScreenProps {
+  status: ReferralStatus | null;
+  isLoading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+}
 
-export function FastwinInviteLinkScreen({ status, isLoading }: FastwinInviteLinkScreenProps) {
+export function FastwinInviteLinkScreen({ status, isLoading, error, onRetry }: FastwinInviteLinkScreenProps) {
   const router = useRouter();
+
   const inviteLink = status?.referralCode ? buildReferralSignupLink(status.referralCode) : "";
-  async function share() {
-    if (!inviteLink) return toast.error("Referral link is not available yet");
-    try { await navigator.clipboard.writeText(inviteLink); toast.success("Invite link copied"); } catch { return toast.error("Could not copy the link"); }
-    if (typeof navigator.share === "function") try { await navigator.share({ title: "Fiewin Invite Link", url: inviteLink }); } catch {}
+  const inviteeReward = status?.signupBonus ?? 20;
+  const referrerReward = status?.referrerBonus ?? 200;
+
+  async function handleCopyAndShare(): Promise<void> {
+    if (!inviteLink) {
+      toast.error("Referral link is not available yet");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      toast.success("Invite link copied");
+    } catch {
+      toast.error("Could not copy the link");
+      return;
+    }
+
+    if (typeof navigator.share !== "function") {
+      return;
+    }
+
+    try {
+      await navigator.share({
+        title: "Fastwin Invite Link",
+        url: inviteLink,
+      });
+    } catch {
+      // User dismissed the share sheet — link is already copied.
+    }
   }
-  return <div className="flex min-h-full flex-col bg-[#f8fafc]">
-    <header className="bg-gradient-to-r from-[#1769ee] to-[#7641df] px-3 pb-3 pt-[calc(.65rem+env(safe-area-inset-top))] text-white shadow-sm"><div className="relative flex items-center justify-center"><button onClick={() => router.back()} className="absolute left-0 grid h-9 w-9 place-items-center rounded-full" aria-label="Go back"><ChevronLeft size={28} strokeWidth={2.5}/></button><h1 className="text-lg font-black tracking-wide">Invite &amp; Earn</h1></div></header>
-    <div className="space-y-3 px-3 py-3">
-      <section className="rounded-xl bg-white p-4 shadow-[0_2px_7px_rgba(15,23,42,.14)]"><div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-blue-600"><Users size={18}/></span><div><p className="text-[11px] font-bold tracking-wide text-slate-500">AGENT BALANCE</p><p className="text-[11px] text-emerald-500">● Active</p></div><button className="ml-auto rounded-lg bg-gradient-to-r from-[#1767ee] to-[#7a35e8] px-5 py-2.5 text-sm font-black text-white shadow-md">Withdraw</button></div><p className="mt-2 text-[1.65rem] font-black leading-none text-slate-900">₹0.00</p></section>
-      <section className="overflow-hidden rounded-xl border-2 border-[#d08b00] bg-gradient-to-br from-[#704000] to-[#a66305] p-2.5 text-white shadow-[0_5px_12px_rgba(120,79,0,.28)]"><div className="flex items-center justify-between text-[10px] font-black"><span className="rounded border border-yellow-200/60 px-1.5 py-0.5"><Crown className="mr-1 inline" size={11}/>PREMIUM</span><span className="text-sm underline decoration-yellow-300 underline-offset-2">Daily Salary</span><span className="rounded border border-yellow-200/60 px-1.5 py-0.5">♛ VIP</span></div><div className="mt-2 flex items-center gap-2 rounded-md bg-[#fbebc6] p-2 text-[#a94d00]"><span className="grid h-6 w-6 place-items-center rounded bg-[#ffbd13] font-black shadow">₹</span><p className="text-[11px] font-bold leading-tight">Earn up to<br/><b>₹7,50,000</b></p><span className="ml-auto text-[9px]">♛ VIP Benefits</span></div><button className="mt-2 w-full rounded-md bg-[#ffca1b] py-2 text-[10px] font-black text-[#704000]">VIEW PREMIUM DETAILS&nbsp; →</button></section>
-      <section className="grid grid-cols-2 overflow-hidden rounded-lg bg-white shadow-[0_2px_7px_rgba(15,23,42,.11)]"><div className="border-r border-slate-100 p-3"><p className="text-[11px] text-slate-500">♣ Invited Today</p><b className="mt-1 block text-slate-900">{status?.invitedCount ?? 0}</b><span className="text-[10px] text-slate-500">Total 0</span></div><div className="p-3"><p className="text-[11px] text-slate-500">▣ Today&apos;s Income</p><b className="mt-1 block text-slate-900">₹0.00</b><span className="text-[10px] text-slate-500">Total ₹0.00</span></div></section>
-      <section className="grid grid-cols-3 gap-2"><button className="rounded-lg bg-[#ff6816] py-2.5 text-xs font-black text-white"><Gift className="mr-1 inline" size={15}/>Privileges</button><button onClick={() => void share()} className="rounded-lg bg-[#13bb68] py-2.5 text-xs font-black text-white"><Link2 className="mr-1 inline" size={15}/>My Links</button><button className="rounded-lg bg-[#3d47d8] py-2.5 text-xs font-black text-white">✦ Ranking</button></section>
-      <button onClick={() => void share()} className="relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-[#79aaf7] to-[#9d7df2] px-5 py-4 text-left text-white shadow-md"><span className="absolute right-6 top-3 text-4xl text-violet-400">♦</span><Gift className="absolute left-4 top-7 text-yellow-300" size={25}/><p className="ml-10 text-lg font-black leading-5">Refer a friend<br/>Get <span className="text-fuchsia-500">₹200 instantly</span></p><p className="ml-10 mt-1 text-[10px] text-blue-500">Earn lakhs daily</p></button>
-      {isLoading && !status ? <div className="py-2 text-center"><Loader /></div> : null}
+
+  return (
+    <div className="flex min-h-full flex-col bg-white">
+      <header className="bg-[#008dff] px-2 pt-[env(safe-area-inset-top)] text-white">
+        <div className="relative flex h-10 items-center justify-center">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="absolute left-0 grid h-9 w-9 place-items-center rounded-full transition active:bg-white/15"
+            aria-label="Go back"
+          >
+            <ChevronLeft size={24} strokeWidth={2} />
+          </button>
+          <h1 className="text-base font-semibold">Invite Link</h1>
+        </div>
+      </header>
+
+      <div className="flex flex-1 flex-col">
+        <section className="bg-white px-2 pb-2 pt-1 text-center">
+          {!status && (isLoading || !error) ? (
+            <div className="flex justify-center py-10">
+              <Loader />
+            </div>
+          ) : !status ? (
+            <div role="alert" className="py-8 text-sm leading-6 text-slate-500">
+              <p>{error ?? "Could not load your referral details."}</p>
+              <button type="button" onClick={onRetry} className="mt-4 rounded-lg bg-[#0099f2] px-5 py-2 font-bold text-white">Try again</button>
+            </div>
+          ) : !status.canInviteOthers ? (
+            <p className="py-8 text-sm leading-6 text-slate-500">
+              Referral invites are not available on your account right now.
+            </p>
+          ) : !inviteLink ? (
+            <div role="alert" className="py-8 text-sm leading-6 text-slate-500">
+              <p>Your referral link is unavailable. Please try again.</p>
+              <button type="button" onClick={onRetry} className="mt-4 rounded-lg bg-[#0099f2] px-5 py-2 font-bold text-white">Try again</button>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm leading-5 text-[#777]">
+                *The invitee will get ₹{inviteeReward} reward
+              </p>
+              <p className="mt-1 text-sm leading-5 text-[#777]">My invite link</p>
+
+              <div className="mt-1 border border-[#a7a7a7] bg-white px-1 py-1">
+                <p className="truncate text-left text-sm text-[#777]">{inviteLink}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleCopyAndShare()}
+                className="mt-3 w-full rounded-lg bg-gradient-to-b from-[#ffb900] to-[#ff9800] px-3 py-2.5 text-base font-bold text-white shadow-[0_3px_8px_rgba(150,105,0,0.3)] transition active:scale-[0.98]"
+              >
+                Copy link and share
+              </button>
+
+              <p className="mt-2 text-justify text-xs leading-[1.2] text-[#888]">
+                Fastwin&apos;s rules and regulations prohibit multiple accounts. You may be blocked if you create
+                multiple accounts or conduct suspicious activities.
+              </p>
+            </>
+          )}
+        </section>
+
+        <div className="relative flex min-h-[27rem] flex-1 flex-col bg-[#075cb3] text-white">
+          <div className="absolute left-0 top-0 h-[4.75rem] w-[45%] bg-white" style={{ clipPath: "polygon(0 0, 100% 0, 78% 100%, 0 100%)" }}>
+            <div className="absolute bottom-3 left-4"><BrandMark href={null} size="md" /></div>
+          </div>
+
+          <div className="flex flex-1 flex-col items-center px-4 pb-4 pt-[8.5rem] text-center">
+              <h2 className="text-[1.65rem] font-extrabold leading-[1.05] tracking-tight">
+                Refer and Earn
+                <br />
+                A Fortune
+              </h2>
+
+              <div className="relative mx-auto mt-10 flex min-h-[8.5rem] items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="absolute left-0 h-[8.5rem] w-[8.5rem] bg-[#3996e8]"
+                  style={{
+                    clipPath: "polygon(16% 0, 68% 0, 100% 38%, 100% 63%, 68% 100%, 16% 100%, 0 82%, 0 18%)",
+                  }}
+                />
+                <div className="relative pl-6 text-center">
+                  <p className="text-[3.6rem] font-black leading-none tracking-tight">₹{referrerReward}</p>
+                  <p className="text-xl font-bold leading-tight">Per Referral</p>
+                </div>
+              </div>
+
+              <div className="mt-auto flex items-center justify-center gap-3 pt-12 text-base font-bold text-white">
+                <Link2 size={24} strokeWidth={2.5} />
+                <span>Send your unique referral link</span>
+              </div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>;
+  );
 }

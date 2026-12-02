@@ -116,7 +116,7 @@ export function GameRulesContent({ gameId, referralStatus }: GameRulesContentPro
               <p className="font-semibold text-emerald-700 dark:text-emerald-200">Signup bonus</p>
               <p className="mt-1 text-slate-600 dark:text-slate-300">
                 New users with a valid referral code receive{" "}
-                <span className="font-bold">{formatCurrency(referralStatus?.signupBonus ?? 100)}</span> in
+                <span className="font-bold">{formatCurrency(referralStatus?.signupBonus ?? 20)}</span> in
                 their wallet.
               </p>
             </div>
@@ -125,7 +125,7 @@ export function GameRulesContent({ gameId, referralStatus }: GameRulesContentPro
               <p className="font-semibold text-emerald-700 dark:text-emerald-200">Referrer bonus</p>
               <p className="mt-1 text-slate-600 dark:text-slate-300">
                 The referrer receives{" "}
-                <span className="font-bold">{formatCurrency(referralStatus?.referrerBonus ?? 100)}</span> for
+                <span className="font-bold">{formatCurrency(referralStatus?.referrerBonus ?? 200)}</span> for
                 every successful signup with their code.
               </p>
             </div>

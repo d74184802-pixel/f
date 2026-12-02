@@ -21,6 +21,7 @@ function normalizeUser(raw: RawUser): User {
 
   return {
     id: raw.id ?? "",
+    publicId: typeof raw.publicId === "number" ? raw.publicId : undefined,
     name: raw.name ?? "",
     email: isOtpOnlyEmail(rawEmail) ? "" : rawEmail,
     phone: raw.phone ?? "",
@@ -42,6 +43,10 @@ export type { RawUser };
 
 export const getReferralApi = async (): Promise<ReferralStatus> => {
   const response = await api.get<Partial<ReferralStatus>>("/api/auth/referral");
+
+  if (!response.data || typeof response.data.canInviteOthers !== "boolean") {
+    throw new Error("Could not load your referral details. Please try again.");
+  }
 
   return normalizeReferralStatus(response.data);
 };

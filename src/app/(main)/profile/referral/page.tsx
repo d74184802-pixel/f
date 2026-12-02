@@ -5,11 +5,11 @@ import { FastwinInviteLinkScreen } from "@/src/components/profile/FastwinInviteL
 import { useReferral } from "@/src/hooks/useReferral";
 
 export default function ProfileReferralPage() {
-  const { status, isLoading } = useReferral();
+  const { status, isLoading, error, refresh } = useReferral();
 
   return (
     <AppShell>
-      <FastwinInviteLinkScreen status={status} isLoading={isLoading} />
+      <FastwinInviteLinkScreen status={status} isLoading={isLoading} error={error} onRetry={() => void refresh({ silent: false })} />
     </AppShell>
   );
 }

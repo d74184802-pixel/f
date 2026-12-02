@@ -41,6 +41,7 @@ function normalizeUserFromRaw(raw: RawUser): User {
 
   return {
     id: raw.id ?? "",
+    publicId: typeof raw.publicId === "number" ? raw.publicId : undefined,
     name: raw.name ?? "",
     email: isOtpOnlyEmail(rawEmail) ? "" : rawEmail,
     phone: raw.phone ?? "",

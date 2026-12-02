@@ -39,8 +39,8 @@ export default function ProfilePage() {
   const balance = user?.balance ?? 0;
 
   async function copyUserId(): Promise<void> {
-    if (!user?.id) return;
-    await navigator.clipboard.writeText(user.id);
+    if (!user?.publicId) return;
+    await navigator.clipboard.writeText(String(user.publicId));
     toast.success("User ID copied");
   }
 
@@ -59,8 +59,8 @@ export default function ProfilePage() {
                 {user?.phone ?? "Add phone number"}
               </p>
               <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-white/70">
-                <span className="truncate font-mono">ID: {user?.id ?? "—"}</span>
-                {user?.id ? (
+                <span className="truncate font-mono">ID: {user?.publicId ?? "—"}</span>
+                {user?.publicId ? (
                   <button
                     type="button"
                     onClick={() => void copyUserId()}

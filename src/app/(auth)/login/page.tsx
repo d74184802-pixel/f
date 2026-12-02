@@ -96,8 +96,10 @@ function LoginPageContent() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col bg-white text-slate-950">
-      <header className="flex h-12 items-center bg-[#0095fa] px-2 text-white shadow-sm"><button type="button" onClick={() => router.back()} aria-label="Go back"><ChevronLeft size={24}/></button><h1 className="ml-2 text-lg">{show2FA ? "Admin Verification" : "Login"}</h1></header>
-      <div className="flex justify-center pt-8 pb-6"><BrandMark href={null} size="lg" className="!h-12" /></div>
+      {/* <header className="flex h-12 items-center bg-[#0095fa] px-2 text-white shadow-sm"><button type="button" onClick={() => router.back()} aria-label="Go back"><ChevronLeft size={24}/></button><h1 className="ml-2 text-lg">{show2FA ? "Admin Verification" : "Login"}</h1></header> */}
+      <div className="flex justify-center pt-8 pb-6">
+        <BrandMark href={null} size="lg" className="!h-12" />
+      </div>
       <section className="px-4">
         {show2FA ? (
           <form className="space-y-4" onSubmit={submit2fa}>
@@ -122,7 +124,9 @@ function LoginPageContent() {
         ) : (
           <form className="space-y-3" onSubmit={submit}>
             <Input
-              aria-label="Mobile number" placeholder="Enter Mobile Number" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
+              aria-label="Mobile number"
+              placeholder="Enter Mobile Number"
+              className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
               type="tel"
               inputMode="numeric"
               leftIcon={<Phone size={16} />}
@@ -130,7 +134,9 @@ function LoginPageContent() {
               {...register("phone")}
             />
             <Input
-              aria-label="Password" placeholder="Password (≥6 characters)" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
+              aria-label="Password"
+              placeholder="Password (≥6 characters)"
+              className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
               type="password"
               autoComplete="current-password"
               leftIcon={<Lock size={16} />}
@@ -151,9 +157,21 @@ function LoginPageContent() {
         )}
 
         {!show2FA ? (
-          <div className="mt-6 grid grid-cols-2 gap-4 text-center text-sm text-[#218ca6]"><Link href={routes.signup} className="rounded border border-[#82b6c1] bg-white px-2 py-3 shadow-sm">Create an account</Link><Link href={routes.forgotPassword} className="rounded border border-[#82b6c1] bg-white px-2 py-3 shadow-sm">Forgot Password?</Link></div>
+          <div className="mt-6 grid grid-cols-2 gap-4 text-center text-sm text-[#218ca6]">
+            <Link
+              href={routes.signup}
+              className="rounded border border-[#82b6c1] bg-white px-2 py-3 shadow-sm"
+            >
+              Create an account
+            </Link>
+            <Link
+              href={routes.forgotPassword}
+              className="rounded border border-[#82b6c1] bg-white px-2 py-3 shadow-sm"
+            >
+              Forgot Password?
+            </Link>
+          </div>
         ) : null}
-
       </section>
     </main>
   );

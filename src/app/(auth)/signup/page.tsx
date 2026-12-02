@@ -29,6 +29,7 @@ function SignupForm() {
     formState: { errors },
   } = useForm<SignupFormValues & { confirmPassword: string }>();
   const values = useWatch({ control });
+  const passwordsMismatch = Boolean(values.confirmPassword) && values.confirmPassword !== values.password;
   const canRegister = signupSchema.safeParse(values).success && !!values.password && values.password === values.confirmPassword;
 
   useEffect(() => {
@@ -40,7 +41,6 @@ function SignupForm() {
 
   const submit = handleSubmit(async (values) => {
     if (values.password !== values.confirmPassword) {
-      setError("confirmPassword", { message: "Passwords do not match" });
       return;
     }
     const parsed = signupSchema.safeParse(values);
@@ -83,7 +83,7 @@ function SignupForm() {
             error={errors.password?.message}
             {...register("password")}
           />
-          <Input aria-label="Confirm login password" placeholder="Confirm Login Password" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800" type="password" autoComplete="new-password" leftIcon={<Lock size={16} />} error={errors.confirmPassword?.message} {...register("confirmPassword")} />
+          <Input aria-label="Confirm login password" placeholder="Confirm Login Password" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800" type="password" autoComplete="new-password" leftIcon={<Lock size={16} />} aria-invalid={passwordsMismatch} error={passwordsMismatch ? "Passwords do not match" : undefined} {...register("confirmPassword")} />
           <Input
             aria-label="Referral code (optional)" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800"
             leftIcon={<Gift size={16} />}

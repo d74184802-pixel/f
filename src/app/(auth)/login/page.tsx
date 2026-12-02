@@ -96,7 +96,18 @@ function LoginPageContent() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col bg-white text-slate-950">
-      {/* <header className="flex h-12 items-center bg-[#0095fa] px-2 text-white shadow-sm"><button type="button" onClick={() => router.back()} aria-label="Go back"><ChevronLeft size={24}/></button><h1 className="ml-2 text-lg">{show2FA ? "Admin Verification" : "Login"}</h1></header> */}
+      <header className="flex h-12 items-center bg-[#0095fa] px-2 text-white shadow-sm">
+        <button
+          type="button"
+          // onClick={() => router.back()}
+          aria-label="Go back"
+        >
+          <ChevronLeft size={24} />
+        </button>
+        <h1 className="ml-2 text-lg">
+          {show2FA ? "Admin Verification" : "Login"}
+        </h1>
+      </header>
       <div className="flex justify-center pt-8 pb-6">
         <BrandMark href={null} size="lg" className="!h-12" />
       </div>

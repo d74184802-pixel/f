@@ -1,170 +1,36 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import { CalendarCheck, Gift, RefreshCw, Rocket, Zap } from "lucide-react";
+import { CalendarCheck, Gift, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
 import { ReferralBanner } from "@/src/components/common/ReferralBanner";
 import { AppShell } from "@/src/components/layout/AppShell";
-import { WheelIcon3D } from "@/src/components/home/fastwin/FastwinIcons3D";
+import Image from "next/image";
 import { routes } from "@/src/config/routes";
 import { useAuthStore } from "@/src/store/useAuthStore";
 
-type TileArt =
-  | "fast"
-  | "parity"
-  | "sapre"
-  | "dice"
-  | "cards"
-  | "wheel"
-  | "other";
-
-const HOME_TILES: {
-  title: string;
-  color: string;
-  art: TileArt;
-  duration?: string;
-  href?: string;
-}[] = [
+const HOME_TILES = [
   {
-    title: "FAST-PARITY",
-    color: "#42c5ae",
-    art: "fast",
-    duration: "30sec",
+    title: "Fast Parity (30 sec)",
+    image: "30SecParity.jpeg",
     href: routes.game,
   },
+  { title: "Roulette", image: "Roulette.jpeg", href: routes.roulette },
+  { title: "Parity (3 min)", image: "3minParity.jpeg", href: "/parity" },
+  { title: "Sapre (2 min)", image: "sapre.jpeg", href: "/sapre" },
+  { title: "Dice", image: "dice.jpeg", href: routes.dice },
+  { title: "Andar Bahar", image: "AndarBahar.jpeg", href: routes.andarBahar },
+  { title: "Aviator", image: "Aviator.jpeg", href: routes.aviator },
+  { title: "Bomb", image: "Bomb.jpeg", href: routes.bomb },
+  { title: "Plinko", image: "Plinko.jpeg", href: routes.plinko },
+  { title: "Teen Patti", image: "TeenPatti.jpeg", href: routes.teenPatti },
   {
-    title: "PARITY",
-    color: "#45acd3",
-    art: "parity",
-    duration: "3min",
-    href: "/parity",
-  },
-  {
-    title: "SAPRE",
-    color: "#e6a33e",
-    art: "sapre",
-    duration: "2min",
-    href: "/sapre",
-  },
-  {
-    title: "DICE",
-    color: "#7457b8",
-    art: "dice",
-    duration: "Instant",
-    href: routes.dice,
-  },
-  {
-    title: "ANDAR BAHAR",
-    color: "#ff8886",
-    art: "cards",
-    href: routes.andarBahar,
-  },
-  { title: "ROULETTE", color: "#72bf72", art: "wheel", href: routes.roulette },
-  { title: "AVIATOR", color: "#5267b2", art: "other", href: routes.aviator },
-  { title: "BOMB", color: "#239f93", art: "other", href: routes.bomb },
-  { title: "PLINKO", color: "#eb9145", art: "other", href: routes.plinko },
-  {
-    title: "TEEN PATTI",
-    color: "#d49a42",
-    art: "cards",
-    href: routes.teenPatti,
-  },
-  {
-    title: "HORSE RACING",
-    color: "#36a98f",
-    art: "other",
+    title: "Horse Racing",
+    image: "HorseRacing.jpeg",
     href: routes.horseRacing,
   },
-  { title: "MONOPOLY", color: "#8265b8", art: "wheel", href: routes.monopoly },
-];
-
-function Ball({
-  children,
-  color,
-}: {
-  children: React.ReactNode;
-  color: string;
-}) {
-  return (
-    <span
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-black/10 text-xl font-bold text-white shadow-sm"
-      style={{ backgroundColor: color }}
-    >
-      {children}
-    </span>
-  );
-}
-
-function TileArtwork({ art }: { art: TileArt }) {
-  if (art === "fast")
-    return (
-      <div className="flex flex-col items-center">
-        <Rocket
-          size={39}
-          className="-rotate-12 text-white"
-          fill="#ff8b64"
-          strokeWidth={1.5}
-        />
-        <div className="-mt-1 flex -space-x-1">
-          <Ball color="#cb3743">2</Ball>
-          <Ball color="#161052">
-            <Zap size={20} fill="white" />
-          </Ball>
-          <Ball color="#007342">3</Ball>
-        </div>
-      </div>
-    );
-  if (art === "parity")
-    return (
-      <div className="flex -space-x-1">
-        <Ball color="#c73742">8</Ball>
-        <Ball color="#007341">7</Ball>
-      </div>
-    );
-  if (art === "sapre")
-    return (
-      <div className="relative flex pt-7 -space-x-1">
-        <Ball color="#c73742">8</Ball>
-        <Ball color="#007341">7</Ball>
-        <span className="absolute left-1/2 top-0 -translate-x-1/2">
-          <Ball color="#7224ec">5</Ball>
-        </span>
-      </div>
-    );
-  if (art === "dice")
-    return (
-      <div className="relative w-[80%]">
-        <span className="absolute -top-9 left-1/2 -translate-x-1/2 rounded bg-[#ff9148] px-2 py-1 text-xs text-white">
-          50
-        </span>
-        <div className="h-4 rounded-full bg-slate-200 shadow-inner">
-          <div className="relative h-full w-1/2 rounded-full bg-[#ff9148]">
-            <span className="absolute -right-2 -top-1 h-6 w-6 rounded-full bg-[#ff9148]" />
-          </div>
-        </div>
-      </div>
-    );
-  if (art === "cards")
-    return (
-      <div className="relative flex -space-x-1">
-        <span className="grid h-20 w-14 place-items-center rounded bg-white text-4xl text-red-500 shadow">
-          ♥
-        </span>
-        <span className="grid h-20 w-14 place-items-center rounded bg-white text-4xl text-slate-900 shadow">
-          ♠
-        </span>
-        <span className="absolute inset-x-0 -bottom-3 text-center text-3xl font-black text-[#25154f]">
-          VS
-        </span>
-      </div>
-    );
-  if (art === "wheel")
-    return (
-      <WheelIcon3D size={105} animated className="max-h-[65%] max-w-[70%]" />
-    );
-  return <Zap size={62} className="text-white/90" fill="white" />;
-}
-
+  { title: "Monopoly", image: "monoPoly.jpeg", href: routes.monopoly },
+] as const;
 function CardPending() {
   const { pending } = useLinkStatus();
   return pending ? (
@@ -178,43 +44,26 @@ function CardPending() {
 }
 
 function GameTile({ tile }: { tile: (typeof HOME_TILES)[number] }) {
-  const className =
-    "home-game-card group relative flex aspect-square w-full min-w-0 flex-col items-center justify-end overflow-hidden rounded-[9px] px-2 pb-4 text-white shadow-[0_2px_6px_rgba(0,0,0,.22)] transition-transform active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600";
-  const content = (
-    <>
-      <div className="absolute inset-x-0 top-[17%] flex h-[49%] items-center justify-center">
-        <TileArtwork art={tile.art} />
-      </div>
-      {tile.duration ? (
-        <span className="absolute bottom-[21%] rounded-full bg-black/15 px-4 py-0.5 text-xs text-white/75">
-          {tile.duration}
-        </span>
-      ) : null}
-      <span className="relative text-center text-[clamp(1rem,4.5vw,1.3rem)] font-black leading-tight tracking-wide">
-        {tile.title}
-      </span>
-    </>
-  );
-  const style = { backgroundColor: tile.color };
-  if (tile.href)
-    return (
-      <Link href={tile.href} prefetch className={className} style={style}>
-        {content}
-        <CardPending />
-      </Link>
-    );
   return (
-    <button
-      type="button"
-      className={className}
-      style={style}
-      onClick={() => toast(`${tile.title} is coming soon`)}
+    <Link
+      href={tile.href}
+      prefetch
+      className="home-game-card relative block aspect-square overflow-hidden rounded-[9px] shadow-md active:scale-[.98] focus-visible:outline-sky-600"
     >
-      {content}
-    </button>
+      <Image
+        src={`/images/gameCard/${tile.image}`}
+        alt={tile.title}
+        fill
+        unoptimized
+        loading={
+          tile === HOME_TILES[0] || tile === HOME_TILES[1] ? "eager" : "lazy"
+        }
+        className="object-cover"
+      />
+      <CardPending />
+    </Link>
   );
 }
-
 export default function HomePage() {
   const user = useAuthStore((state) => state.user);
   const refreshUser = useAuthStore((state) => state.refreshUser);

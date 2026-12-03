@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { ChevronLeft, KeyRound, Lock, Phone } from "lucide-react";
 import { Button } from "@/src/components/common/Button";
 import { BrandMark } from "@/src/components/common/BrandMark";
-import { Input } from "@/src/components/common/Input";
+import { Input, PasswordChecklist } from "@/src/components/common/Input";
 import { routes } from "@/src/config/routes";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
-import { loginSchema, type LoginFormValues } from "@/src/utils/validators";
+import { filterMobileInput, passwordRequirements, loginSchema, type LoginFormValues } from "@/src/utils/validators";
 
 function LoginPageContent() {
   const router = useRouter();
@@ -28,29 +29,17 @@ function LoginPageContent() {
     register,
     control,
     handleSubmit,
-    setError,
-    formState: { errors },
+    formState: { errors, isValid },
   } = useForm<LoginFormValues>({
+    mode: "onChange",
+    resolver: zodResolver(loginSchema),
     defaultValues: { phone: "", password: "" },
   });
-  const phone = useWatch({ control, name: "phone" });
   const password = useWatch({ control, name: "password" });
-  const canLogin = loginSchema.safeParse({ phone, password }).success;
 
   const submit = handleSubmit(async (values) => {
-    const parsed = loginSchema.safeParse(values);
-    if (!parsed.success) {
-      parsed.error.issues.forEach((issue) => {
-        const field = issue.path[0];
-        if (field === "phone" || field === "password") {
-          setError(field, { message: issue.message });
-        }
-      });
-      return;
-    }
-
     try {
-      await login(parsed.data);
+      await login(values);
       const nextRole = useAuthStore.getState().role;
       if (nextRole === "admin") {
         toast.success("Admin login successful");
@@ -140,13 +129,14 @@ function LoginPageContent() {
               className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
               type="tel"
               inputMode="numeric"
+              onInput={event => filterMobileInput(event.currentTarget)}
               leftIcon={<Phone size={16} />}
               error={errors.phone?.message}
               {...register("phone")}
             />
             <Input
               aria-label="Password"
-              placeholder="Password (≥6 characters)"
+              placeholder="Password (8+ characters)"
               className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800 !shadow-none"
               type="password"
               autoComplete="current-password"
@@ -154,11 +144,12 @@ function LoginPageContent() {
               error={errors.password?.message}
               {...register("password")}
             />
+            <PasswordChecklist password={password} requirements={passwordRequirements} />
             <Button
               type="submit"
               variant="sky"
               size="lg"
-              disabled={!canLogin}
+              disabled={!isValid}
               className="!mt-6 w-full !rounded-lg !bg-none !bg-[#0095fa] !text-white !shadow-[0_2px_9px_rgba(0,0,0,0.25)] disabled:!bg-[#a3a3a3] disabled:!opacity-100"
               isLoading={isLoading}
             >

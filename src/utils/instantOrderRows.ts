@@ -46,7 +46,7 @@ function toneForSelect(game: InstantGameId, select: string): OrderSelectTone {
   return "amber";
 }
 
-function formatInstantChoice(game: InstantGameId, choice: Record<string, unknown>, outcome: Record<string, unknown>): {
+export function formatInstantChoice(game: InstantGameId, choice: Record<string, unknown>, outcome: Record<string, unknown>): {
   select: string;
   selectTone: OrderSelectTone;
 } {

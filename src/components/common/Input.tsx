@@ -2,7 +2,7 @@
 
 import { forwardRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -56,3 +56,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 );
 
 Input.displayName = "Input";
+
+export function PasswordChecklist({ password, requirements }: {
+  password: string;
+  requirements: { label: string; test: (value: string) => boolean }[];
+}) {
+  if (!password) return null;
+  return (
+    <ul aria-label="Password requirements" className="space-y-1 pl-14 text-xs">
+      {requirements.map(({ label, test }) => {
+        const met = test(password);
+        return (
+          <li key={label} className={clsx("flex items-center gap-2", met ? "text-green-700" : "text-slate-500")}>
+            {met ? <Check size={14} aria-hidden /> : <span aria-hidden className="w-3.5 text-center">○</span>}
+            <span className="sr-only">{met ? "Met" : "Required"} </span>{label}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

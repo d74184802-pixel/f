@@ -123,12 +123,14 @@ export function useRoundOrders(roundId: string) {
       setOrders((current) => sortOrdersNewestFirst(upsertOrder(current, bet)));
     };
 
+    socket.on("connect", refresh);
     socket.on("round:bet", onRoundBet);
 
     return () => {
+      socket.off("connect", refresh);
       socket.off("round:bet", onRoundBet);
     };
-  }, [roundId]);
+  }, [roundId, refresh]);
 
   const everyoneRows = useMemo(() => {
     const rows = sortOrdersNewestFirst(orders).map((bet) =>

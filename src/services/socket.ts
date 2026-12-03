@@ -50,6 +50,7 @@ export interface ServerToClientEvents {
   "aviator:tick": (data: { roundId: string; multiplier: number; phase?: AviatorPhase }) => void;
   "aviator:crash": (data: { roundId: string; crashPoint: number }) => void;
   "aviator:settled": (data: { bet: AviatorBet; updatedBalance?: number; winAmount?: number }) => void;
+  "aviator:order": (order: { id: string; roundId: string; slot: number; amount: number; user: string }) => void;
   "aviator:cashout": (item: AviatorPublicCashout) => void;
 }
 

@@ -23,13 +23,13 @@ const ROLE_FILTERS: Array<{ value: "" | AdminUserRole; label: string }> = [
 function roleBadgeClass(role: AdminUserRole): string {
   switch (role) {
     case "ADMIN":
-      return "bg-violet-400/15 text-violet-200";
+      return "bg-violet-400/15 text-violet-700";
     case "Agent":
-      return "bg-sky-400/15 text-sky-200";
+      return "bg-sky-400/15 text-sky-700";
     case "WITHDRAW_AGENT":
-      return "bg-amber-400/15 text-amber-200";
+      return "bg-amber-400/15 text-amber-700";
     default:
-      return "bg-emerald-400/15 text-emerald-200";
+      return "bg-emerald-400/15 text-emerald-700";
   }
 }
 
@@ -94,9 +94,9 @@ export function AdminUsersPanel() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <div className="mb-3 flex items-center gap-2">
-          <Users className="text-emerald-300" size={18} />
+          <Users className="text-emerald-700" size={18} />
           <div>
             <h1 className="text-lg font-black">All users</h1>
             <p className="text-xs text-slate-400">Browse accounts by role — User, Admin, Agent, Withdraw Agent.</p>
@@ -137,8 +137,8 @@ export function AdminUsersPanel() {
               className={clsx(
                 "rounded-full border px-3 py-1 text-xs font-semibold transition",
                 roleFilter === filter.value
-                  ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-100"
-                  : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20",
+                  ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-700"
+                  : "border-slate-200 bg-slate-50 text-slate-300 hover:border-slate-200",
               )}
             >
               {filter.label}
@@ -152,7 +152,7 @@ export function AdminUsersPanel() {
           </div>
         ) : null}
 
-        {error ? <p className="text-sm text-red-300">{error}</p> : null}
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
 
         {!isLoading && !error && users.length === 0 ? (
           <p className="text-sm text-slate-400">No users match your filters.</p>
@@ -164,7 +164,7 @@ export function AdminUsersPanel() {
               key={user.id}
               type="button"
               onClick={() => void openUserDetails(user)}
-              className="w-full rounded-xl border border-white/10 bg-slate-950/40 p-3 text-left transition hover:border-emerald-400/30"
+              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-emerald-400/30"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -226,7 +226,7 @@ export function AdminUsersPanel() {
           </div>
         ) : userDetails ? (
           <div className="space-y-4">
-            <div className="rounded-xl border border-white/10 bg-slate-950/40 p-3 text-sm">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
               <p className="font-semibold">{formatAdminRole(userDetails.user.role)}</p>
               <p className="mt-1 text-slate-400">{userDetails.user.phone}</p>
               <p className="mt-2 text-lg font-black">{formatCurrency(userDetails.user.availableBalance)}</p>
@@ -251,7 +251,7 @@ export function AdminUsersPanel() {
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Recent bets</p>
                 <div className="max-h-48 space-y-2 overflow-y-auto">
                   {userDetails.bets.map((bet) => (
-                    <div key={bet.id} className="rounded-lg border border-white/10 bg-white/[0.04] p-2 text-xs">
+                    <div key={bet.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs">
                       <p className="font-semibold">
                         {bet.betType} · {formatCurrency(bet.amount)} · {bet.status}
                       </p>

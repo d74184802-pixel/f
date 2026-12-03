@@ -66,10 +66,10 @@ export function AdminLiveRoundPanel({ isConnected }: AdminLiveRoundPanelProps) {
     round?.phase === "locked" ? "Locked" : round?.phase === "result" ? "Result" : "Betting open";
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/40 p-3">
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-white p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">Live period</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Live period</p>
           <h2 className="mt-0.5 truncate text-base font-black">{formatRoundLabel(round) || "Loading…"}</h2>
         </div>
         <Button
@@ -114,11 +114,11 @@ export function AdminLiveRoundPanel({ isConnected }: AdminLiveRoundPanelProps) {
 
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2 text-slate-300">
-              <Clock size={14} className="text-emerald-300" />
+              <Clock size={14} className="text-emerald-700" />
               <span>Phase: {phaseLabel}</span>
             </div>
             <div className="flex items-center gap-2 text-slate-300">
-              <Radio size={14} className={isConnected ? "text-emerald-300" : "text-red-300"} />
+              <Radio size={14} className={isConnected ? "text-emerald-700" : "text-red-700"} />
               <span>Socket: {isConnected ? "Connected" : "Offline"}</span>
             </div>
             <p className="text-[10px] text-slate-500">~{ROUND_DURATION_SECONDS}s rounds via socket</p>

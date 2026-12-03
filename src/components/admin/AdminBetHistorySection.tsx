@@ -58,9 +58,9 @@ export function AdminBetHistorySection() {
   }, [loadAdminBets]);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+    <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
       <div className="mb-3 flex items-center gap-2">
-        <Users className="text-emerald-300" size={16} />
+        <Users className="text-emerald-700" size={16} />
         <h2 className="text-base font-black">Bet history</h2>
       </div>
 
@@ -87,7 +87,7 @@ export function AdminBetHistorySection() {
               setAdminBetPage(1);
               setAdminBetStatus(event.target.value as "" | ApiBetStatus);
             }}
-            className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 text-sm font-semibold text-white outline-none"
+            className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 outline-none"
           >
             <option value="">All</option>
             <option value="WIN">Win</option>
@@ -106,7 +106,7 @@ export function AdminBetHistorySection() {
         </div>
       ) : null}
 
-      {adminBetsError ? <p className="text-sm text-red-300">{adminBetsError}</p> : null}
+      {adminBetsError ? <p className="text-sm text-red-700">{adminBetsError}</p> : null}
 
       <div className="space-y-2">
         {!adminBetsLoading && !adminBetsError && adminBets.length === 0 ? (
@@ -114,17 +114,17 @@ export function AdminBetHistorySection() {
         ) : null}
 
         {adminBets.map((bet) => (
-          <div key={bet.id} className="rounded-xl border border-white/10 bg-slate-950/40 p-3 text-sm">
+          <div key={bet.id} className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
             <div className="flex items-center justify-between gap-2">
               <p className="truncate font-semibold">{bet.userName ?? "User"}</p>
               <span
                 className={clsx(
                   "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase",
                   bet.status === "won"
-                    ? "bg-emerald-400/15 text-emerald-200"
+                    ? "bg-emerald-400/15 text-emerald-700"
                     : bet.status === "lost"
-                      ? "bg-red-400/15 text-red-200"
-                      : "bg-white/10 text-slate-300",
+                      ? "bg-red-400/15 text-red-700"
+                      : "bg-slate-50 text-slate-300",
                 )}
               >
                 {bet.status}

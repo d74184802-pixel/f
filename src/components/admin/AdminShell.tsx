@@ -20,9 +20,9 @@ export function AdminShell({ title = "Admin", children }: AdminShellProps) {
   const logout = useAuthStore((s) => s.logout);
 
   return (
-    <div className="h-dvh bg-slate-950 text-white">
-      <div className="mx-auto flex h-dvh max-w-[420px] flex-col bg-slate-950">
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <div className="h-dvh bg-white text-slate-900">
+      <div className="mx-auto flex h-dvh max-w-xl flex-col bg-white">
+        <header className="sticky top-0 z-30 border-b border-sky-500 bg-sky-500 text-white px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="flex min-h-14 items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-400 text-slate-950 shadow-[0_0_28px_rgba(52,211,153,0.25)]">
@@ -30,7 +30,7 @@ export function AdminShell({ title = "Admin", children }: AdminShellProps) {
               </span>
               <div>
                 <p className="text-sm font-black leading-4">{title}</p>
-                <Link href={routes.home} className="text-xs text-slate-400">
+                <Link href={routes.home} className="text-xs text-white">
                   Back to app
                 </Link>
               </div>

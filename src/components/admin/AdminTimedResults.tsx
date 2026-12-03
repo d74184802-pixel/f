@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 
 type Period = { id: string; game: string; startsAt: string; color: string; number: number | null };
-export function AdminTimedResults() {
+export function AdminTimedResults({game}:{game?:string} = {}) {
   const [rows, setRows] = useState<Period[]>([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -25,6 +25,7 @@ export function AdminTimedResults() {
     return () => { controller.abort(); clearTimeout(timer); };
   }, [version]);
   async function save(row: Period, value: string) {
+    if (!window.confirm("Save " + (value || "automatic result") + " for " + row.id + "?")) return;
     setSaving(true);
     try {
       await api.put("/api/admin/timed-results", { id: row.id, game: row.game, number: value === "" ? null : Number(value) });
@@ -35,7 +36,7 @@ export function AdminTimedResults() {
   return <section className="glass-card space-y-3 rounded-xl p-4">
     <h2 className="font-bold">Upcoming Parity and Sapre results</h2>
     {error && <p role="alert">{error}</p>}
-    {rows.map(row => <label key={row.id} className="flex items-center justify-between gap-3 border-b py-2 text-sm">
+    {rows.filter(row => !game || row.game === game).map(row => <label key={row.id} className="flex items-center justify-between gap-3 border-b py-2 text-sm">
       <span>{row.id}<small className="block">{new Date(row.startsAt).toLocaleTimeString()} · {row.number === null ? "Projected" : "Scheduled"} {row.color}</small></span>
       <select aria-label={"Result for " + row.id} disabled={saving} value={row.number ?? ""} onChange={e => void save(row, e.target.value)}>
         <option value="">Automatic</option>

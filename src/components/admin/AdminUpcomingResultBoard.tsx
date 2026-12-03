@@ -64,7 +64,7 @@ function CompactOutcome({
         "flex items-center gap-2.5 rounded-xl border px-3 py-2",
         isCurrent
           ? "border-amber-400/40 bg-amber-400/10"
-          : "shrink-0 border-white/10 bg-slate-950/50",
+          : "shrink-0 border-slate-200 bg-white",
       )}
     >
       {queueSlot != null ? (
@@ -74,7 +74,7 @@ function CompactOutcome({
       ) : null}
       <span
         className={clsx(
-          "font-black tabular-nums leading-none text-white",
+          "font-black tabular-nums leading-none text-slate-900",
           isCurrent ? "text-3xl" : "text-xl",
         )}
       >
@@ -84,7 +84,7 @@ function CompactOutcome({
         <AdminColorChips colors={colors} size="xs" />
         <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">{colorLabelLine(colors)}</p>
         {hint ? (
-          <p className="mt-0.5 truncate text-[9px] font-semibold text-amber-200/90">{hint}</p>
+          <p className="mt-0.5 truncate text-[9px] font-semibold text-amber-700">{hint}</p>
         ) : null}
       </div>
     </div>
@@ -106,10 +106,10 @@ export function AdminUpcomingResultBoard() {
   const isLockPhase = secondsLeft > 0 && secondsLeft <= LOCK_BEFORE_END_SECONDS;
 
   return (
-    <section className="rounded-xl border border-white/10 bg-white/[0.03]">
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+    <section className="rounded-xl border border-slate-200 bg-slate-50">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
         <div>
-          <h2 className="text-sm font-bold text-white">Upcoming results</h2>
+          <h2 className="text-sm font-bold text-slate-900">Upcoming results</h2>
           <p className="text-[10px] text-slate-500">Realtime · hidden until publish</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -136,15 +136,15 @@ export function AdminUpcomingResultBoard() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-slate-950/40 px-3 py-2">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-2">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300/80">Current period</p>
-          <p className="truncate text-sm font-bold tabular-nums text-white">{formatRoundLabel(livePeriod) || "—"}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">Current period</p>
+          <p className="truncate text-sm font-bold tabular-nums text-slate-900">{formatRoundLabel(livePeriod) || "—"}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5">
-          <Clock size={14} className="text-amber-300" />
+        <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+          <Clock size={14} className="text-amber-700" />
           <div className="text-right">
-            <p className="text-base font-black leading-none tabular-nums text-white">{secondsLeft}s</p>
+            <p className="text-base font-black leading-none tabular-nums text-slate-900">{secondsLeft}s</p>
             <p className="text-[9px] text-slate-500">to publish</p>
           </div>
         </div>
@@ -157,11 +157,11 @@ export function AdminUpcomingResultBoard() {
       ) : current ? (
         <div className="space-y-2.5 p-3">
           {followQueueResult ? (
-            <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-100">
+            <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-700">
               Follow Queue ON — slot 1 publishes exactly as shown. House protection will not override it.
             </p>
           ) : isLockPhase ? (
-            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-100">
+            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-700">
               Lock phase ({secondsLeft}s left) — betting closed. Slot 1 is final unless you saved a manual pick.
             </p>
           ) : (
@@ -171,13 +171,13 @@ export function AdminUpcomingResultBoard() {
           )}
 
           {protectionMode ? (
-            <p className="rounded-md border border-red-500/25 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-200">
+            <p className="rounded-md border border-red-500/25 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-700">
               Protection mode active
             </p>
           ) : null}
 
           <div>
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-amber-200/80">
+            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
               Slot 1 · publishes this period
             </p>
             <CompactOutcome outcome={current} variant="current" queueSlot={1} />

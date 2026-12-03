@@ -26,7 +26,7 @@ function PlacementsGrid({ data }: { data: BetPlacementAnalytics }) {
     <>
       <div className="grid grid-cols-3 gap-2">
         {COLOR_KEYS.map(({ key, ui }) => (
-          <div key={key} className="flex items-center gap-2 rounded-lg border border-white/10 bg-slate-950/40 px-2 py-2">
+          <div key={key} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-2">
             <ColorSwatch color={ui} size="md" />
             <p className="text-sm font-black">{formatCurrency(data[key])}</p>
           </div>
@@ -38,10 +38,10 @@ function PlacementsGrid({ data }: { data: BetPlacementAnalytics }) {
           const amount = data.numbers[number] ?? 0;
 
           return (
-            <div key={number} className="rounded-lg border border-white/10 bg-white/[0.03] p-1.5 text-center">
+            <div key={number} className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-center">
               <p className="text-[10px] font-black">{number}</p>
               <p className="mt-0.5 text-[9px] font-semibold text-slate-300">{formatCurrency(amount)}</p>
-              <div className="mx-auto mt-1 h-0.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="mx-auto mt-1 h-0.5 w-full overflow-hidden rounded-full bg-slate-50">
                 <div
                   className="h-full rounded-full bg-emerald-400/70"
                   style={{ width: `${Math.max(amount > 0 ? 8 : 0, (amount / maxNumber) * 100)}%` }}
@@ -76,15 +76,15 @@ export function AdminAnalyticsSection() {
   const isInitialLoading = isAnalyticsLoading && !currentRoundBets && !systemBalance;
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+    <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <BarChart3 className="text-violet-300" size={18} />
+          <BarChart3 className="text-violet-700" size={18} />
           <div>
             <h2 className="text-base font-black">Round activity</h2>
             <p className="text-[11px] text-slate-500">
               User balances & live stakes ·{" "}
-              <Link href={routes.adminRisk} className="text-emerald-300 hover:underline">
+              <Link href={routes.adminRisk} className="text-emerald-700 hover:underline">
                 House risk →
               </Link>
             </p>
@@ -110,13 +110,13 @@ export function AdminAnalyticsSection() {
       ) : (
         <>
           <div className="mb-3 grid grid-cols-2 gap-2">
-            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2">
+            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2">
               <p className="text-[10px] text-slate-500">User balances</p>
               <p className="text-lg font-black">
                 {systemBalance ? formatCurrency(systemBalance.systemBalance) : "—"}
               </p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2">
+            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2">
               <p className="text-[10px] text-slate-500">Users</p>
               <p className="text-lg font-black">{systemBalance?.totalUsers ?? "—"}</p>
             </div>

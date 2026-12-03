@@ -163,10 +163,10 @@ export function TransferRulesPanel() {
     <div className="space-y-4">
       <section className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4">
         <div className="flex items-start gap-3">
-          <ArrowLeftRight className="mt-0.5 shrink-0 text-emerald-300" size={20} />
+          <ArrowLeftRight className="mt-0.5 shrink-0 text-emerald-700" size={20} />
           <div>
             <h1 className="text-lg font-black text-emerald-50">Who can transfer money?</h1>
-            <p className="mt-1 text-xs leading-relaxed text-emerald-100/80">
+            <p className="mt-1 text-xs leading-relaxed text-emerald-700">
               Configure which role (logged-in user) may move balance from one account type to another. Agents
               use the Transfer screen in the app; rules here control which senders and recipients they see.
             </p>
@@ -187,8 +187,8 @@ export function TransferRulesPanel() {
               className={clsx(
                 "rounded-xl border px-3 py-2 text-left text-xs transition",
                 activePerformer === role
-                  ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-100"
-                  : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20",
+                  ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-700"
+                  : "border-slate-200 bg-slate-50 text-slate-300 hover:border-slate-200",
               )}
             >
               <span className="block font-bold">{formatTransferRole(role)}</span>
@@ -199,7 +199,7 @@ export function TransferRulesPanel() {
       </div>
 
       {activePerformer === "Agent" ? (
-        <section className="rounded-xl border border-white/10 bg-slate-950/50 p-3">
+        <section className="rounded-xl border border-slate-200 bg-white p-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Quick setup for Agent</p>
           <div className="grid grid-cols-2 gap-2">
             {AGENT_PRESETS.map((preset) => (
@@ -207,9 +207,9 @@ export function TransferRulesPanel() {
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.id)}
-                className="rounded-xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:border-emerald-400/30 hover:bg-emerald-400/10"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:border-emerald-400/30 hover:bg-emerald-400/10"
               >
-                <p className="text-sm font-bold text-white">{preset.label}</p>
+                <p className="text-sm font-bold text-slate-900">{preset.label}</p>
                 <p className="mt-1 text-[10px] leading-snug text-slate-400">{preset.description}</p>
               </button>
             ))}
@@ -217,7 +217,7 @@ export function TransferRulesPanel() {
         </section>
       ) : null}
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <div className="mb-3 flex items-start gap-2">
           <Info size={16} className="mt-0.5 shrink-0 text-slate-400" />
           <p className="text-xs leading-relaxed text-slate-400">{PERFORMER_HELP[activePerformer]}</p>
@@ -225,7 +225,7 @@ export function TransferRulesPanel() {
 
         {activeGroup ? (
           <>
-            <p className="mb-3 text-sm font-bold text-emerald-200">
+            <p className="mb-3 text-sm font-bold text-emerald-700">
               {formatTransferRole(activePerformer)} — From account → To account
             </p>
             <div className="overflow-x-auto">
@@ -242,7 +242,7 @@ export function TransferRulesPanel() {
                 </thead>
                 <tbody>
                   {ROLES.map((fromRole) => (
-                    <tr key={fromRole} className="border-t border-white/5">
+                    <tr key={fromRole} className="border-t border-slate-200">
                       <td className="py-2.5 pr-2 font-semibold text-slate-200">{formatTransferRole(fromRole)}</td>
                       {ROLES.map((toRole) => {
                         const combo = activeGroup.combinations.find(
@@ -263,7 +263,7 @@ export function TransferRulesPanel() {
                                 "inline-flex min-h-10 min-w-10 flex-col items-center justify-center rounded-lg border px-1 text-[9px] font-bold transition",
                                 allowed
                                   ? "border-emerald-400/50 bg-emerald-400/25 text-emerald-50"
-                                  : "border-white/10 bg-white/5 text-slate-500",
+                                  : "border-slate-200 bg-slate-50 text-slate-500",
                               )}
                             >
                               <span>{allowed ? "✓" : "—"}</span>

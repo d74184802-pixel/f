@@ -47,31 +47,31 @@ export function AdminGameWalletsPanel() {
 
   if (isLoading && wallets.length === 0) {
     return (
-      <section className="flex justify-center rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+      <section className="flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-6">
         <Loader />
       </section>
     );
   }
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+    <section className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
       <div className="mb-3 flex items-center gap-2">
-        <Wallet size={16} className="text-emerald-300" />
+        <Wallet size={16} className="text-emerald-700" />
         <h2 className="text-sm font-black text-slate-100">Game wallets</h2>
       </div>
 
-      {error ? <p className="mb-2 text-xs text-red-300">{error}</p> : null}
+      {error ? <p className="mb-2 text-xs text-red-700">{error}</p> : null}
 
       <div className="grid grid-cols-2 gap-2">
         {wallets.map((wallet) => (
           <div
             key={wallet.id}
-            className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2"
           >
             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
               {wallet.label ?? wallet.game ?? "Game"}
             </p>
-            <p className="mt-1 text-base font-black text-emerald-100">
+            <p className="mt-1 text-base font-black text-emerald-700">
               {formatCurrency(wallet.balance)}
             </p>
           </div>

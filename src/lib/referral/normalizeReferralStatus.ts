@@ -36,7 +36,7 @@ export function normalizeReferralStatus(raw: Partial<ReferralStatus>): ReferralS
     referrerBonus,
     referrerPlan: raw.referrerPlan ?? {
       referrerBonus,
-      description: `You receive ₹${referrerBonus} when someone signs up using your referral code.`,
+      description: `You receive ₹${referrerBonus} when someone registers with your referral code and completes their first confirmed deposit.`,
     },
     commissionPlan: raw.commissionPlan ?? DEFAULT_COMMISSION_PLAN,
     earnings: raw.earnings ?? DEFAULT_EARNINGS,

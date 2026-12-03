@@ -125,7 +125,7 @@ export function ReferralCommissionSection({
           </p>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             {status.referrerPlan?.description ??
-              `You receive ${formatCurrency(referrerBonus)} when someone signs up using your referral code.`}
+              `You receive ${formatCurrency(referrerBonus)} when someone registers with your referral code and completes their first confirmed deposit.`}
           </p>
         </div>
 

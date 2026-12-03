@@ -23,7 +23,7 @@ export function AdminQueueRiskSummary() {
     <div className="space-y-3">
       <AdminProtectionBanner />
       {risk ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Risk for current upcoming · #{current?.number ?? "—"}
           </p>
@@ -38,7 +38,7 @@ export function AdminQueueRiskSummary() {
                 <p className="text-slate-500">Remaining</p>
                 <p
                   className={
-                    slotRisk.remainingBalance > 0 ? "font-bold text-emerald-300" : "font-bold text-red-300"
+                    slotRisk.remainingBalance > 0 ? "font-bold text-emerald-700" : "font-bold text-red-700"
                   }
                 >
                   {formatCurrency(slotRisk.remainingBalance)}
@@ -46,7 +46,7 @@ export function AdminQueueRiskSummary() {
               </div>
               <div>
                 <p className="text-slate-500">Status</p>
-                <p className={slotRisk.safe ? "font-bold text-emerald-300" : "font-bold text-red-300"}>
+                <p className={slotRisk.safe ? "font-bold text-emerald-700" : "font-bold text-red-700"}>
                   {slotRisk.safe ? "Safe" : "Unsafe"}
                 </p>
               </div>

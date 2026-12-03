@@ -125,7 +125,7 @@ function QueueSlotFields({ index, draft, isEditing, disabled, onDraftChange, onS
     <div
       className={clsx(
         "rounded-xl border p-3",
-        isCurrent ? "border-amber-400/30 bg-amber-400/5" : "border-white/10 bg-slate-950/50",
+        isCurrent ? "border-amber-400/30 bg-amber-400/5" : "border-slate-200 bg-white",
       )}
     >
       <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
@@ -138,7 +138,7 @@ function QueueSlotFields({ index, draft, isEditing, disabled, onDraftChange, onS
           value={draft.number}
           disabled={disabled || isEditing}
           onChange={(event) => onNumberChange(Number(event.target.value))}
-          className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-2 py-2 text-lg font-black text-white outline-none"
+          className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-lg font-black text-slate-900 outline-none"
         >
           {NUMBER_CHOICES.map((number) => (
             <option key={number} value={number}>
@@ -269,10 +269,10 @@ export function AdminPredictionPanel() {
 
   return (
     <>
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <div className="mb-3 flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="text-amber-300" size={16} />
+            <Sparkles className="text-amber-700" size={16} />
             <h2 className="text-base font-black">Edit queue</h2>
           </div>
           <Button type="button" variant="ghost" size="sm" onClick={() => void fetchUpcomingQueue()}>
@@ -282,11 +282,11 @@ export function AdminPredictionPanel() {
 
         <AdminProtectionBanner />
 
-        {error ? <p className="mb-3 text-sm text-red-300">{error}</p> : null}
+        {error ? <p className="mb-3 text-sm text-red-700">{error}</p> : null}
 
         {!isLoading && currentPrediction ? (
-          <p className="mb-3 rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-[11px] text-slate-400">
-            Change the current or upcoming slots below, then <span className="font-semibold text-white">Publish now</span>{" "}
+          <p className="mb-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-400">
+            Change the current or upcoming slots below, then <span className="font-semibold text-slate-900">Publish now</span>{" "}
             to release the current upcoming result to players.
           </p>
         ) : null}
@@ -309,7 +309,7 @@ export function AdminPredictionPanel() {
               Apply safest outcome to queue
             </Button>
 
-            <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
               <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
                 Edit current upcoming (index 0)
               </p>
@@ -342,7 +342,7 @@ export function AdminPredictionPanel() {
                 </Button>
               </div>
               {protectionMode ? (
-                <p className="mt-2 text-center text-[11px] text-red-300">
+                <p className="mt-2 text-center text-[11px] text-red-700">
                   Publish blocked — no safe outcome available
                 </p>
               ) : null}
@@ -392,7 +392,7 @@ export function AdminPredictionPanel() {
           <div className="space-y-4">
             <p className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
               Update slot {confirmSave.index} to{" "}
-              <span className="font-black text-white">{confirmSave.draft.number}</span>
+              <span className="font-black text-slate-900">{confirmSave.draft.number}</span>
               <AdminColorChips colors={confirmSave.draft.colors} />
             </p>
             <div className="flex gap-2">
@@ -422,11 +422,11 @@ export function AdminPredictionPanel() {
       >
         {pendingUnsafe ? (
           <div className="space-y-4">
-            <p className="text-sm text-amber-200">{pendingUnsafe.warning}</p>
+            <p className="text-sm text-amber-700">{pendingUnsafe.warning}</p>
             {typeof pendingUnsafe.remainingBalance === "number" ? (
               <p className="text-xs text-slate-400">
                 Remaining balance:{" "}
-                <span className="font-bold text-red-300">
+                <span className="font-bold text-red-700">
                   {formatCurrency(pendingUnsafe.remainingBalance)}
                 </span>
               </p>

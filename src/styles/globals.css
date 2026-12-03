@@ -1215,3 +1215,14 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+@font-face {
+  font-family: "Referral Nunito";
+  src: url("/fonts/nunito/Nunito.ttf") format("truetype");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+.referral-banner-type {
+  font-family: "Referral Nunito", sans-serif;
+}

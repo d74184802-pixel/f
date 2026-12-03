@@ -3,6 +3,7 @@
 import Link, { useLinkStatus } from "next/link";
 import { CalendarCheck, Gift, RefreshCw, Rocket, Zap } from "lucide-react";
 import toast from "react-hot-toast";
+import { ReferralBanner } from "@/src/components/common/ReferralBanner";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { WheelIcon3D } from "@/src/components/home/fastwin/FastwinIcons3D";
 import { routes } from "@/src/config/routes";
@@ -59,7 +60,8 @@ export default function HomePage() {
 
   return (
     <AppShell>
-      <div className="home-page-content bg-white pb-4">
+      <div className="home-page-content bg-white pb-4 pt-2">
+        <ReferralBanner />
         <section className="flex items-start justify-between gap-3 px-4 pb-2 pt-6">
           <div className="min-w-0">
             <p className="text-lg text-[#777]">Balance</p>

@@ -71,5 +71,5 @@ export function useEveryoneFeed(game: InstantGameId | "aviator", roundId?: strin
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [key, game, roundId, userId]);
-  return { bets: snapshot?.key === key ? snapshot.bets : [], failed: failed === key };
+  return { bets: snapshot?.key === key ? snapshot.bets : [], failed: failed === key, loaded: snapshot?.key === key };
 }

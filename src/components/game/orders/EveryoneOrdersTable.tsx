@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import clsx from "clsx";
 import { colorGradientClass } from "@/src/utils/constants";
 import { formatCurrency } from "@/src/utils/formatCurrency";
@@ -37,12 +38,14 @@ interface EveryoneOrdersTableProps {
   rows: GameOrderRow[];
   isLoading?: boolean;
   emptyMessage?: string;
+  simulatedGroupLabel?: string;
   variant?: "light" | "dark";
   compact?: boolean;
 }
 
 export function EveryoneOrdersTable({
   rows,
+  simulatedGroupLabel,
   isLoading = false,
   emptyMessage = "No orders yet.",
   variant = "light",
@@ -97,9 +100,17 @@ export function EveryoneOrdersTable({
             </tr>
           ) : null}
 
-          {rows.map((row) => (
+          {rows.map((row, index) => (
+            <Fragment key={row.id}>
+              {simulatedGroupLabel && row.isBot && !rows[index - 1]?.isBot && (
+                <tr>
+                  <td colSpan={4} className={clsx("px-2 py-1 text-xs font-medium", isDark ? "text-white/65" : "text-slate-600")}>
+                    {simulatedGroupLabel}
+                  </td>
+                </tr>
+              )}
             <tr
-              key={row.id}
+
               className={clsx(
                 "border-b",
                 isDark
@@ -123,6 +134,7 @@ export function EveryoneOrdersTable({
                 {formatCurrency(row.point)}
               </td>
             </tr>
+            </Fragment>
           ))}
         </tbody>
       </table>

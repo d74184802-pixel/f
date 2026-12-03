@@ -24,14 +24,14 @@ export default function PlinkoPage() {
 
   return (
     <AppShell>
-      <div className="-mx-1 flex h-full min-h-0 flex-1 flex-col sm:mx-0">
+      <div className="-mx-1 shrink-0 sm:mx-0">
         <InstantGameShell
         title="Plinko"
         subtitle=""
         accentClass="bg-gradient-to-br from-[#0a2f2c] via-teal-900 to-slate-950"
-        stageClassName="!border-teal-400/10 !p-0.5 !shadow-none"
-        fillStage
-        expandStageWithOrders
+        stageClassName="h-[clamp(16rem,46dvh,24rem)] !border-teal-400/10 !p-0.5 !shadow-none"
+        scrollableLayout
+        hugStageContent
         compactOrders
         betViaModal
         betModalTitle="Plinko bet"

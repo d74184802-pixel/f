@@ -8,7 +8,7 @@ import { Navbar } from "@/src/components/layout/Navbar";
 import { routes } from "@/src/config/routes";
 
 const IMMERSIVE_PATHS = new Set<string>([routes.aviator]);
-const FIT_VIEWPORT_PATHS = new Set<string>([routes.plinko, routes.dice]);
+const FIT_VIEWPORT_PATHS = new Set<string>([routes.dice]);
 const HIDE_NAVBAR_PATHS = new Set<string>([
   routes.home,
   routes.profile,

@@ -4,17 +4,28 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 import { AppShell } from "@/src/components/layout/AppShell";
-import { EveryoneOrdersTable } from "./orders/EveryoneOrdersTable";
 import { mergeEveryoneOrders } from "@/src/utils/gameOrderBots";
+import { EveryoneOrdersTable } from "./orders/EveryoneOrdersTable";
 import type { GameOrderRow } from "@/src/types/gameOrders.types";
 import { PeriodHeader } from "./PeriodHeader";
 import { NumberGrid } from "./NumberGrid";
 import { ColorButton } from "./ColorButton";
 import { BetModal } from "./BetModal";
 import { useAuthStore } from "@/src/store/useAuthStore";
-import type { ColorChoice, NumberChoice, GameRound } from "@/src/types/game.types";
+import type {
+  ColorChoice,
+  NumberChoice,
+  GameRound,
+} from "@/src/types/game.types";
 
-interface Order { id: string; amount: number; color: string | null; number: number | null; status: string; winAmount?: number }
+interface Order {
+  id: string;
+  amount: number;
+  color: string | null;
+  number: number | null;
+  status: string;
+  winAmount?: number;
+}
 interface Snapshot {
   round: GameRound;
   now: number;
@@ -23,7 +34,11 @@ interface Snapshot {
   everyone: (Order & { user: string; isMe: boolean })[];
   results: { id: string; resultNumber: number; resultColor: string }[];
 }
-type Ticket = { roundId: string; requestId: string; choice: ColorChoice | NumberChoice };
+type Ticket = {
+  roundId: string;
+  requestId: string;
+  choice: ColorChoice | NumberChoice;
+};
 
 export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
   const url = "/api/timed-games/" + game;
@@ -41,12 +56,14 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
     let timer: ReturnType<typeof setTimeout>;
     async function sync() {
       try {
-        const { data } = await api.get<Snapshot>(url, { signal: controller.signal });
+        const { data } = await api.get<Snapshot>(url, {
+          signal: controller.signal,
+        });
         if (controller.signal.aborted) return;
         offset.current = data.now - Date.now();
         setNow(data.now);
         setState(data);
-        setTicket(old => old?.roundId === data.round.id ? old : undefined);
+        setTicket((old) => (old?.roundId === data.round.id ? old : undefined));
         useAuthStore.getState().applyBalanceFromBackend(data.balance);
         setError("");
       } catch (err) {
@@ -57,44 +74,185 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
     }
     void sync();
     const clock = setInterval(() => setNow(Date.now() + offset.current), 250);
-    return () => { controller.abort(); clearTimeout(timer); clearInterval(clock); };
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      clearInterval(clock);
+    };
   }, [url, revision]);
-  const seconds = state ? Math.max(0, Math.ceil((Date.parse(state.round.endsAt) - now) / 1000)) : 0;
+  const seconds = state
+    ? Math.max(0, Math.ceil((Date.parse(state.round.endsAt) - now) / 1000))
+    : 0;
   const locked = seconds <= 5 || Boolean(error);
   function select(choice: Ticket["choice"]) {
-    if (state && !locked) setTicket({ choice, requestId: crypto.randomUUID(), roundId: state.round.id });
+    if (state && !locked)
+      setTicket({
+        choice,
+        requestId: crypto.randomUUID(),
+        roundId: state.round.id,
+      });
   }
   async function confirm(stake: number) {
     if (!ticket || busy || locked) return;
     setBusy(true);
     try {
-      await api.post(url + "/bets", { ...ticket, amount: stake, choice: typeof ticket.choice === "string" ? ticket.choice.toUpperCase() : ticket.choice });
+      await api.post(url + "/bets", {
+        ...ticket,
+        amount: stake,
+        choice:
+          typeof ticket.choice === "string"
+            ? ticket.choice.toUpperCase()
+            : ticket.choice,
+      });
       toast.success("Bet placed");
       setTicket(undefined);
       setMine(true);
-    } catch (err) { toast.error(getApiErrorMessage(err)); }
-    finally { setBusy(false); setRevision(n => n + 1); }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setBusy(false);
+      setRevision((n) => n + 1);
+    }
   }
   const color = typeof ticket?.choice === "string" ? ticket.choice : null;
   const number = typeof ticket?.choice === "number" ? ticket.choice : null;
   const orders = (mine ? state?.orders : state?.everyone) ?? [];
   const roundId = state?.round.id ?? "";
-  const publicRows: GameOrderRow[] = state?.everyone.length ? state.everyone.map(o => ({
-    id: o.id, period: roundId, user: o.user, isMe: o.isMe, point: o.amount,
+  const publicRows: GameOrderRow[] = (state?.everyone ?? []).map((o) => ({
+    id: o.id,
+    period: roundId,
+    user: o.user,
+    isMe: o.isMe,
+    point: o.amount,
     select: o.color?.[0] ?? String(o.number),
-    selectTone: o.color ? o.color.toLowerCase() as ColorChoice : o.number === 0 || o.number === 5 ? "violet" : Number(o.number) % 2 ? "green" : "red",
-  })) : mergeEveryoneOrders([], roundId).map(row => ({ ...row, user: "Demo " + row.user, selectTone: row.selectColor }));
-  return <AppShell><main className="glass-card rounded-xl">
-    <h1 className="px-3 pt-3 text-lg font-bold">{game === "PARITY" ? "Parity" : "Sapre"}</h1>
-    {error && <p role="alert" className="px-3 text-red-600">{error}</p>}
-    <PeriodHeader currentRound={state?.round ?? null} secondsLeft={seconds} isLocked={locked} />
-    <section className="flex gap-2 p-3">{(["green","violet","red"] as const).map(c => <ColorButton key={c} color={c} isSelected={c === color} disabled={locked || busy} onSelect={select}/>)}</section>
-    <NumberGrid selectedNumber={number} disabled={locked || busy} onSelect={select}/>
-    <section className="border-y p-3"><h2 className="font-semibold">Latest records</h2><div className="flex gap-2 overflow-x-auto py-2">{state?.results.map(r => <span key={r.id} title={r.id} className={"grid size-9 shrink-0 place-items-center rounded-full font-bold text-white " + ({RED:"bg-red-600",GREEN:"bg-green-600",VIOLET:"bg-violet-600"}[r.resultColor] ?? "bg-slate-600")}>{r.resultNumber}</span>)}{state && !state.results.length && "Waiting for the first result"}</div></section>
-    <div className="flex">{["Everyone’s Order","My Order"].map((label,i) => <button key={label} className={"flex-1 py-3 font-semibold " + (mine === Boolean(i) ? "border-b-2 text-emerald-700" : "")} onClick={() => setMine(Boolean(i))}>{label}</button>)}</div>
-    {!mine && <EveryoneOrdersTable rows={publicRows} variant="light" isLoading={!state && !error} emptyMessage="No orders for this round yet." />}
-    {mine && <ul className="max-h-80 overflow-auto p-3">{orders.map(o => <li key={o.id} className="flex justify-between border-b py-2 text-sm"><span>{o.color ?? o.number}</span><span>₹{o.amount}</span><span>{o.status}{o.winAmount ? " +₹" + o.winAmount : ""}</span></li>)}</ul>}
-    {mine && !orders.length && <p className="p-3 text-center text-sm">{state ? "No orders yet" : "Loading round…"}</p>}
-    <BetModal isOpen={Boolean(ticket)} betType={ticket ? color ? "color" : "number" : null} selectedColor={color} selectedNumber={number} defaultAmount={amount} balance={state?.balance ?? 0} isLocked={locked} isLoading={busy} onAmountChange={setAmount} onClose={() => setTicket(undefined)} onConfirm={confirm}/>
-  </main></AppShell>;
+    selectTone: o.color
+      ? (o.color.toLowerCase() as ColorChoice)
+      : o.number === 0 || o.number === 5
+        ? "violet"
+        : Number(o.number) % 2
+          ? "green"
+          : "red",
+  }));
+  const showPreview = Boolean(state && !error && publicRows.length === 0);
+  const visibleRows = showPreview
+    ? mergeEveryoneOrders([], roundId).map((row) => ({
+        ...row,
+        selectTone: row.selectColor,
+      }))
+    : publicRows;
+  return (
+    <AppShell>
+      <main className="glass-card rounded-xl">
+        <h1 className="px-3 pt-3 text-lg font-bold">
+          {game === "PARITY" ? "Parity" : "Sapre"}
+        </h1>
+        {error && (
+          <p role="alert" className="px-3 text-red-600">
+            {error}
+          </p>
+        )}
+        <PeriodHeader
+          currentRound={state?.round ?? null}
+          secondsLeft={seconds}
+          isLocked={locked}
+        />
+        <section className="flex gap-2 p-3">
+          {(["green", "violet", "red"] as const).map((c) => (
+            <ColorButton
+              key={c}
+              color={c}
+              isSelected={c === color}
+              disabled={locked || busy}
+              onSelect={select}
+            />
+          ))}
+        </section>
+        <NumberGrid
+          selectedNumber={number}
+          disabled={locked || busy}
+          onSelect={select}
+        />
+        <section className="border-y p-3">
+          <h2 className="font-semibold">Latest records</h2>
+          <div className="flex gap-2 overflow-x-auto py-2">
+            {state?.results.map((r) => (
+              <span
+                key={r.id}
+                title={r.id}
+                className={
+                  "grid size-9 shrink-0 place-items-center rounded-full font-bold text-white " +
+                  ({
+                    RED: "bg-red-600",
+                    GREEN: "bg-green-600",
+                    VIOLET: "bg-violet-600",
+                  }[r.resultColor] ?? "bg-slate-600")
+                }
+              >
+                {r.resultNumber}
+              </span>
+            ))}
+            {state && !state.results.length && "Waiting for the first result"}
+          </div>
+        </section>
+        <div className="flex">
+          {["Everyone’s Order", "My Order"].map((label, i) => (
+            <button
+              key={label}
+              className={
+                "flex-1 py-3 font-semibold " +
+                (mine === Boolean(i) ? "border-b-2 text-emerald-700" : "")
+              }
+              onClick={() => setMine(Boolean(i))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {/* {!mine && showPreview && <p className="px-3 py-2 text-xs text-slate-500">Sample orders · waiting for the first bet</p>} */}
+        {!mine && (
+          <EveryoneOrdersTable
+            rows={visibleRows}
+            variant="light"
+            isLoading={!state && !error}
+            emptyMessage="No orders for this round yet."
+          />
+        )}
+        {mine && (
+          <ul className="max-h-80 overflow-auto p-3">
+            {orders.map((o) => (
+              <li
+                key={o.id}
+                className="flex justify-between border-b py-2 text-sm"
+              >
+                <span>{o.color ?? o.number}</span>
+                <span>₹{o.amount}</span>
+                <span>
+                  {o.status}
+                  {o.winAmount ? " +₹" + o.winAmount : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {mine && !orders.length && (
+          <p className="p-3 text-center text-sm">
+            {state ? "No orders yet" : "Loading round…"}
+          </p>
+        )}
+        <BetModal
+          isOpen={Boolean(ticket)}
+          betType={ticket ? (color ? "color" : "number") : null}
+          selectedColor={color}
+          selectedNumber={number}
+          defaultAmount={amount}
+          balance={state?.balance ?? 0}
+          isLocked={locked}
+          isLoading={busy}
+          onAmountChange={setAmount}
+          onClose={() => setTicket(undefined)}
+          onConfirm={confirm}
+        />
+      </main>
+    </AppShell>
+  );
 }

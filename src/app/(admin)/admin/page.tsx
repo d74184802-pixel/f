@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 import { useRequireAdmin, useSessionSync } from "@/src/hooks/useAuth";
@@ -92,7 +92,7 @@ function Profile({account:a,back}:{account:Account;back:()=>void}){
   }
   return <><button onClick={back}>‹ Accounts</button><h2>{a.name} · {a.publicId}</h2><p>{a.phone} · {a.accountStatus}</p><Tile label="Balance" value={money(a.balance)}/>
     {data?<div className="grid grid-cols-3 gap-2"><Tile label="Referred users" value={data.referred}/><Tile label="Referral earnings" value={money(data.commissions)}/><Tile label="Referred user recharges" value={money(data.recharges)}/>{data.agentBalance!=null&&<Tile label="Agent wallet" value={money(data.agentBalance)}/>}</div>:<Notice error={error}/>}
-    {a.role!=="ADMIN" && <BalanceForm account={a} done={back}/>}
+
     {a.role!=="ADMIN" && <div className="flex justify-around">{[["ACTIVE","Unblock"],["FROZEN","Freeze"],["BLOCKED","Block"]].map(([s,label])=><button key={s} disabled={a.accountStatus===s} onClick={()=>void change(s)}>{label}</button>)}</div>}
     <select aria-label="History type" value={kind} onChange={e=>set(e.target.value)}>{["","Recharge","Withdrawal","Transfer","Commission"].map(k=><option key={k} value={k}>{k||"All activity"}</option>)}</select><Diary key={kind} owner={a.id} kind={kind}/></>;
 }
@@ -102,37 +102,8 @@ function WalletHistory(){
   if(!data)return <Notice error={error}/>;
   return <><ul>{data.map(row=><li className="border-b py-2" key={row.id}><strong>{row.walletId.replace("house-wallet-","")}</strong> · {row.kind}<span className="float-right">{money(row.amount)}</span><small className="block">{new Date(row.createdAt).toLocaleString("en-IN")} · Balance {money(row.balanceAfter)}</small></li>)}</ul><Pager page={page} set={set} more={data.length===30}/></>;
 }
-function BalanceForm({account,done}:{account?:Account;done:()=>void}){
-  const [value,setValue]=useState("");
-  const [busy,setBusy]=useState(false);
-  const retry=useRef({key:"",id:""});
-  async function submit(action:string){
-    const amount=Number(value);
-    if(busy || !Number.isFinite(amount) || amount<=0 || !confirm(action+" "+money(amount)+" · "+(account?.name??"System Wallet")+"?"))return;
-    const key=JSON.stringify([account?.id,action,amount]);
-    if(retry.current.key!==key)retry.current={key,id:crypto.randomUUID()};
-    setBusy(true);
-    try{
-      await api.post(base+(account?"/accounts/"+account.id+"/balance":"/funds"),{
-        amount,requestId:retry.current.id,...(account?{action}:{})
-      });
-      retry.current={key:"",id:""};
-      toast.success("Balance updated");
-      setValue("");done();
-    }catch(error){toast.error(getApiErrorMessage(error));}
-    finally{setBusy(false);}
-  }
-  return <div className="space-y-2 rounded border p-3">
-    <label className="block">{account?.role==="Agent"?"Agent wallet amount":"Amount"} (₹)
-      <input className="block w-full" value={value} onChange={e=>setValue(e.target.value)} type="number" min="0.01" step="0.01"/>
-    </label>
-    <div className="flex gap-3">{(account?["Add Balance","Remove Balance"]:["Generate"]).map(action=>
-      <button key={action} disabled={busy||!(Number(value)>0)} onClick={()=>void submit(action)}>{action}</button>
-    )}</div>
-  </div>;
-}
-function Funds({refresh}:{refresh:()=>void}){
-  return <><h2>System Wallet</h2><BalanceForm done={refresh}/><h2>Generated balance history</h2><Diary kind="Generate"/><details><summary>Wallet journal</summary><WalletHistory/></details></>;
+function Funds(){
+  return <><h2>System Wallet</h2><h2>Generated balance history</h2><Diary kind="Generate"/><details><summary>Wallet journal</summary><WalletHistory/></details></>;
 }
 const categories=["All Users","Agents","Users","Withdrawal Agents","Admin"];
 function Directory({refresh}:{refresh:()=>void}){
@@ -153,6 +124,6 @@ export default function AdminDashboardPage(){
     <div className="py-5 text-center"><small>Total system wallet balance</small><div className="text-3xl font-bold">{d?money(d.balance):"—"}</div></div>
     <div className="flex justify-center gap-2 pb-3">{["Wallet","Diary"].map(t=><button key={t} onClick={()=>open(t)} className="rounded-md border border-sky-200 px-4 py-2 shadow-sm">{t==="Wallet"?"Manage funds":t}</button>)}</div>
     <nav className="sticky top-0 z-10 flex flex-wrap justify-center gap-1 border-y bg-white p-2">{["Home","Games","Wallet","Accounts","Diary"].map(t=><button className={"rounded px-2 py-2 "+(t===tab?"bg-sky-100 font-bold":"")} key={t} onClick={()=>open(t)}>{t}</button>)}<Link className="p-2 text-sky-700" href="/admin/risk">Risk</Link><Link className="p-2 text-sky-700" href="/admin/results">Queue</Link></nav>
-    <section className="space-y-3 p-3">{!d?<Notice error={error}/>:tab==="Home"?<><div className="grid grid-cols-3 gap-2"><Tile label="Users" value={d.users}/><Tile label="Agents" value={d.agents}/><Tile label="Commission" value={money(d.commission)}/><Tile label="Recharge · all days" value={money(d.recharge)}/><Tile label="Recharge · today" value={daily(d.days,0)}/><Tile label="Recharge · yesterday" value={daily(d.days,1)}/><Tile label="Withdrawals · all days" value={money(d.withdrawal)}/><Tile label="Withdrawals · today" value={daily(d.withdrawalsByDay,0)}/><Tile label="Withdrawals · yesterday" value={daily(d.withdrawalsByDay,1)}/></div><details><summary>Day-wise recharge history</summary>{d.days.map(r=><p className="flex justify-between border-b py-2" key={r.day}>{r.day}<b>{money(r.amount)}</b></p>)}</details><AdminAviatorCrashPanel/><h2>Recent transactions and activity</h2><Diary/></>:tab==="Games"?<Games/>:tab==="Wallet"?<Funds refresh={()=>refresh(v=>v+1)}/>:tab==="Accounts"?<Directory refresh={()=>refresh(v=>v+1)}/>:<Diary/>}</section>
+    <section className="space-y-3 p-3">{!d?<Notice error={error}/>:tab==="Home"?<><div className="grid grid-cols-3 gap-2"><Tile label="Users" value={d.users}/><Tile label="Agents" value={d.agents}/><Tile label="Commission" value={money(d.commission)}/><Tile label="Recharge · all days" value={money(d.recharge)}/><Tile label="Recharge · today" value={daily(d.days,0)}/><Tile label="Recharge · yesterday" value={daily(d.days,1)}/><Tile label="Withdrawals · all days" value={money(d.withdrawal)}/><Tile label="Withdrawals · today" value={daily(d.withdrawalsByDay,0)}/><Tile label="Withdrawals · yesterday" value={daily(d.withdrawalsByDay,1)}/></div><details><summary>Day-wise recharge history</summary>{d.days.map(r=><p className="flex justify-between border-b py-2" key={r.day}>{r.day}<b>{money(r.amount)}</b></p>)}</details><AdminAviatorCrashPanel/><h2>Recent transactions and activity</h2><Diary/></>:tab==="Games"?<Games/>:tab==="Wallet"?<Funds/>:tab==="Accounts"?<Directory refresh={()=>refresh(v=>v+1)}/>:<Diary/>}</section>
   </main>;
 }

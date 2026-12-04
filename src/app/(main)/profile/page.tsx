@@ -37,6 +37,14 @@ export default function ProfilePage() {
   const logout = useAuthStore((state) => state.logout);
   const isLoading = useAuthStore((state) => state.isLoading);
 
+  const role = useAuthStore((state) => state.role);
+  const queue = role === "agent"
+    ? { icon: Wallet, label: "Recharge requests", href: routes.transfer }
+    : role === "withdraw_agent"
+      ? { icon: Wallet, label: "Withdrawal requests", href: routes.withdraw }
+      : null;
+  const menuItems = queue ? [queue, ...MENU_ITEMS] : MENU_ITEMS;
+
   const balance = user?.balance ?? 0;
 
   async function copyUserId(): Promise<void> {
@@ -88,7 +96,7 @@ export default function ProfilePage() {
         </section>
 
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          {MENU_ITEMS.map((item, index) => {
+          {menuItems.map((item, index) => {
             const Icon = item.icon;
             return (
               <Link

@@ -44,16 +44,16 @@ export default function TransferPage() {
   }, [preferredTab, showAgentTab, showTransferTab]);
 
   useEffect(() => {
-    if (!hasHydrated || !hasLoadedAccess) {
+    if (!hasHydrated || (!showAgentTab && !hasLoadedAccess)) {
       return;
     }
 
     if (!canAccessHub) {
       router.replace(routes.home);
     }
-  }, [canAccessHub, hasHydrated, hasLoadedAccess, router]);
+  }, [canAccessHub, hasHydrated, hasLoadedAccess, showAgentTab, router]);
 
-  if (!hasHydrated || !hasLoadedAccess) {
+  if (!hasHydrated || (!showAgentTab && !hasLoadedAccess)) {
     return (
       <AppShell>
         <div className="flex justify-center py-16">

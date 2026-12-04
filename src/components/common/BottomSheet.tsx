@@ -22,13 +22,13 @@ export function BottomSheet({ isOpen, title, children, onClose }: BottomSheetPro
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="max-h-[82dvh] w-full max-w-[420px] overflow-hidden rounded-t-2xl border border-white/10 bg-white text-slate-950 shadow-2xl dark:bg-slate-900 dark:text-white"
+            className="flex max-h-[82dvh] flex-col w-full max-w-[420px] overflow-hidden rounded-t-2xl border border-white/10 bg-white text-slate-950 shadow-2xl dark:bg-slate-900 dark:text-white"
             initial={{ opacity: 0, y: 80 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 80 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="border-b border-slate-200/80 p-4 pb-3 dark:border-white/10">
+            <div className="shrink-0 border-b border-slate-200/80 p-4 pb-3 dark:border-white/10">
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold">{title}</h2>
@@ -37,7 +37,7 @@ export function BottomSheet({ isOpen, title, children, onClose }: BottomSheetPro
                 </Button>
               </div>
             </div>
-            <div className="max-h-[64dvh] overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <div className="min-h-0 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
               {children}
             </div>
           </motion.div>

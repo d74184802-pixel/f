@@ -33,6 +33,8 @@ export function AppShell({ children }: AppShellProps) {
   const isRechargePage = pathname === routes.addMoney;
   const isWithdrawPage = pathname === routes.withdraw;
 
+  const scrollAboveTabs = isRechargePage || isWithdrawPage || pathname === routes.transfer;
+
   return (
     <div className="h-dvh bg-slate-100 text-slate-950 transition-colors dark:bg-slate-950 dark:text-white">
       <div className="mx-auto flex h-dvh max-w-[420px] flex-col bg-white shadow-2xl transition-colors dark:bg-slate-900">
@@ -41,11 +43,13 @@ export function AppShell({ children }: AppShellProps) {
           key={pathname}
           className={clsx(
             "flex w-full min-w-0 flex-1 flex-col overflow-x-hidden",
-            immersive
+            scrollAboveTabs
+              ? clsx("min-h-0 overflow-y-auto overscroll-y-contain pb-3", !hideNavbar && "px-3 pt-3")
+              : immersive
               ? "min-h-0 overflow-y-auto overscroll-y-contain px-0 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]"
               : fitViewport
                 ? "min-h-0 overflow-hidden px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[clamp(0.5rem,1.5dvh,0.75rem)]"
-                : isReferralPage || isRechargePage || isWithdrawPage
+                : isReferralPage
                   ? "min-h-0 overflow-y-auto px-0 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-0"
                   : hideNavbar
                     ? clsx("min-h-0 overflow-y-auto px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))]", isHomePage && "bg-[#f8fafc]")
@@ -60,7 +64,7 @@ export function AppShell({ children }: AppShellProps) {
         >
           {children}
         </motion.main>
-        <BottomNav />
+        <BottomNav inFlow={scrollAboveTabs} />
       </div>
     </div>
   );

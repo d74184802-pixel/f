@@ -9,7 +9,7 @@ import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { Modal } from "@/src/components/common/Modal";
 import { Skeleton } from "@/src/components/common/Skeleton";
-import { useAgentPaymentAlerts } from "@/src/hooks/useAgentPaymentAlerts";
+
 import { useSocket } from "@/src/hooks/useSocket";
 import {
   requestAgentNotificationPermission,
@@ -108,7 +108,7 @@ interface AgentDashboardPanelProps {
 
 export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelProps) {
   useSocket();
-  useAgentPaymentAlerts(true);
+
   const user = useAuthStore((state) => state.user);
   const { status: referralStatus } = useReferral();
   const dashboard = useAgentStore((state) => state.dashboard);

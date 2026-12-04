@@ -254,7 +254,7 @@ export default function AddMoneyPage() {
 
   return (
     <AppShell>
-      <div className="min-h-full bg-white pb-6 text-slate-900">
+      <div className="min-h-full shrink-0 bg-white pb-6 text-slate-900">
         <header className="grid h-[52px] grid-cols-3 items-center bg-[#078bfa] px-4 text-white shadow-sm">
           <button type="button" onClick={() => setRecordsOpen(true)} className="justify-self-start text-sm font-semibold">Records</button>
           <h1 className="text-center text-lg font-semibold">Recharge</h1>
@@ -280,7 +280,7 @@ export default function AddMoneyPage() {
         ) : (
         <div className="space-y-4 px-3">
         <StepProgress step={step} submitted={submitted} />
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-4 py-3">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-600">Step {step} of 4</p>
             <h2 className="mt-0.5 text-base font-black text-slate-900">
@@ -400,7 +400,7 @@ export default function AddMoneyPage() {
             ) : null}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 border-t border-slate-100 bg-slate-50/60 p-4">
+          <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50 p-4">
             <Button
               type="button"
               variant="secondary"

@@ -20,16 +20,20 @@ export function PaymentSettings({owner}:{owner?:string}){
   }
   return <section className="space-y-3 rounded-xl border bg-white p-4 text-sm text-slate-900">
     <h2 className="font-bold">Payment settings</h2>{error&&<p role="alert">{error}</p>}
+    {owner && <button type="button" disabled={busy} onClick={async()=>{working(true);fail("");try{await reload();}catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}}}>Refresh payment details</button>}
     {data&&<fieldset disabled={busy} className="grid gap-3 [&_button]:rounded-lg [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
       <p>{data.upiId} · {data.upiVerified?"Verified":"Awaiting verification"}</p>
       {data.qrUrl&&<img src={data.qrUrl} width="160" height="160" alt="Agent payment QR" />}
       <p>{data.pending} pending · ₹{data.reserved} reserved · ₹{data.remaining} available</p>
+      {(!data.qrUrl || !data.qrPublicId) ? <p role="status">{owner ? "Verification is locked until the agent uploads a payment QR. After upload, refresh payment details and review the QR." : "Save your UPI ID, then upload its QR code below for admin review."}</p>
+        : !data.upiVerified ? <p role="status">{owner ? "Review the UPI ID and QR, check Verified UPI and QR, then save settings." : "Your QR is ready for admin review."}</p>
+        : !data.available ? <p role="status">Verified. The agent must enable Available for recharge requests in Payment settings.</p> : null}
       {owner?<form key={JSON.stringify(data)} className="grid gap-2" onSubmit={event=>{
         event.preventDefault();const form=new FormData(event.currentTarget);
         void change(()=>api.patch(endpoint,{upiId:data.upiId,qrPublicId:data.qrPublicId,upiVerified:form.has("verified"),isActive:form.has("active"),
           maxPending:Number(form.get("count")),maxReserved:Number(form.get("capacity")),expiryMinutes:Number(form.get("expiry"))}));
       }}>
-        <label><input name="verified" type="checkbox" disabled={!data.qrUrl} defaultChecked={data.upiVerified}/> Verified UPI and QR</label>
+        <label><input name="verified" type="checkbox" disabled={!data.qrUrl || !data.qrPublicId} defaultChecked={data.upiVerified}/> Verified UPI and QR</label>
         <label><input name="active" type="checkbox" defaultChecked={data.isActive}/> Agent active</label>
         <label>Pending limit <input required name="count" type="number" min="1" max="1000" defaultValue={data.maxPending}/></label>
         <label>Capacity (₹) <input required name="capacity" type="number" min="0" step="0.01" defaultValue={data.maxReserved}/></label>

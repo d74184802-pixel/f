@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
-import { CheckCircle2, Copy, IndianRupee, LinkIcon, Pencil, Users, XCircle } from "lucide-react";
-import { BottomSheet } from "@/src/components/common/BottomSheet";
+import { PaymentSettings } from "./PaymentSettings";
+import { CheckCircle2, Copy, IndianRupee, LinkIcon, Users, XCircle } from "lucide-react";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { Modal } from "@/src/components/common/Modal";
@@ -20,7 +20,6 @@ import { useAuthStore } from "@/src/store/useAuthStore";
 import { useAgentStore } from "@/src/store/useAgentStore";
 import { routes } from "@/src/config/routes";
 import { formatCurrency } from "@/src/utils/formatCurrency";
-import { agentUpiSchema } from "@/src/utils/validators";
 import type { AgentPendingRequest } from "@/src/types/agent.types";
 
 function StatCard({ label, value, tone = "default" }: { label: string; value: string | number; tone?: "default" | "green" | "red" }) {
@@ -73,7 +72,8 @@ function PendingRequestCard({
           <span className="truncate">UTR: {request.transactionId}</span>
           <Copy size={12} className="shrink-0" />
         </button>
-        <p>Requested: {new Date(request.createdAt).toLocaleString()}</p>
+        <p>Request {request.requestId}</p>
+        <p>Submitted: {new Date(request.createdAt).toLocaleString()}</p>
         {request.screenshotUrl ? (
           <a
             href={request.screenshotUrl}
@@ -113,23 +113,17 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
   const { status: referralStatus } = useReferral();
   const dashboard = useAgentStore((state) => state.dashboard);
   const pendingRequests = useAgentStore((state) => state.pendingRequests);
-  const currentUpiId = useAgentStore((state) => state.currentUpiId);
   const isDashboardLoading = useAgentStore((state) => state.isDashboardLoading);
   const isPendingLoading = useAgentStore((state) => state.isPendingLoading);
-  const isUpdatingUpi = useAgentStore((state) => state.isUpdatingUpi);
   const actionRequestId = useAgentStore((state) => state.actionRequestId);
   const fetchDashboard = useAgentStore((state) => state.fetchDashboard);
   const fetchPendingRequests = useAgentStore((state) => state.fetchPendingRequests);
   const approveRequest = useAgentStore((state) => state.approveRequest);
   const rejectRequest = useAgentStore((state) => state.rejectRequest);
-  const updateUpi = useAgentStore((state) => state.updateUpi);
 
   const [approveTarget, setApproveTarget] = useState<AgentPendingRequest | null>(null);
   const [rejectTarget, setRejectTarget] = useState<AgentPendingRequest | null>(null);
   const [remarks, setRemarks] = useState("");
-  const [upiSheetOpen, setUpiSheetOpen] = useState(false);
-  const [upiId, setUpiId] = useState("");
-  const [upiError, setUpiError] = useState("");
   const [dismissedNotificationPrompt, setDismissedNotificationPrompt] = useState(false);
   const notificationPermission = useNotificationPermission();
   const canPromptNotifications =
@@ -186,23 +180,6 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
     }
   };
 
-  const saveUpi = async (): Promise<void> => {
-    const parsed = agentUpiSchema.safeParse({ upiId });
-    if (!parsed.success) {
-      setUpiError(parsed.error.issues[0]?.message ?? "Enter a valid UPI ID");
-      return;
-    }
-
-    try {
-      await updateUpi(parsed.data.upiId);
-      toast.success("UPI ID updated");
-      setUpiSheetOpen(false);
-      setUpiError("");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to update UPI");
-    }
-  };
-
   return (
     <div className="space-y-4">
       {!embedded ? (
@@ -239,22 +216,10 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
             <h2 className="text-sm font-black text-slate-900">Agent Profile</h2>
             <p className="mt-2 truncate text-sm text-slate-900">{user?.name ?? "Agent"}</p>
             <p className="text-xs text-slate-500">{user?.phone ?? "Phone not available"}</p>
-            <p className="mt-2 break-all text-xs text-slate-500">UPI: {currentUpiId || "Update required"}</p>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            icon={<Pencil size={14} />}
-            onClick={() => {
-              setUpiId(currentUpiId);
-              setUpiSheetOpen(true);
-            }}
-          >
-            UPI
-          </Button>
         </div>
       </section>
+      <PaymentSettings />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -352,24 +317,7 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
         </div>
       </Modal>
 
-      <BottomSheet isOpen={upiSheetOpen} title="Update UPI ID" onClose={() => setUpiSheetOpen(false)}>
-        <div className="space-y-4">
-          <Input
-            label="UPI ID"
-            value={upiId}
-            leftIcon={<IndianRupee size={16} />}
-            error={upiError}
-            placeholder="agent@upi"
-            onChange={(event) => {
-              setUpiId(event.target.value);
-              setUpiError("");
-            }}
-          />
-          <Button type="button" className="w-full" isLoading={isUpdatingUpi} onClick={() => void saveUpi()}>
-            Save UPI
-          </Button>
-        </div>
-      </BottomSheet>
+
     </div>
   );
 }

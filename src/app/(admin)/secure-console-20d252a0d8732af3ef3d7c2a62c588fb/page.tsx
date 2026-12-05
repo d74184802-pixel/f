@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PaymentSettings } from "@/src/components/agent/PaymentSettings";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "@/src/api/axios";
@@ -91,6 +92,7 @@ function Profile({account:a,back}:{account:Account;back:()=>void}){
     try{await api.put(base+"/accounts/"+a.id,{status});toast.success("Account updated");back();}catch(e){toast.error(getApiErrorMessage(e));}
   }
   return <><button onClick={back}>‹ Accounts</button><h2>{a.name} · {a.publicId}</h2><p>{a.phone} · {a.accountStatus}</p><Tile label="Balance" value={money(a.balance)}/>
+    {a.role.toLowerCase()==="agent" && <PaymentSettings key={a.id} owner={a.id}/>}
     {data?<div className="grid grid-cols-3 gap-2"><Tile label="Referred users" value={data.referred}/><Tile label="Referral earnings" value={money(data.commissions)}/><Tile label="Referred user recharges" value={money(data.recharges)}/>{data.agentBalance!=null&&<Tile label="Agent wallet" value={money(data.agentBalance)}/>}</div>:<Notice error={error}/>}
 
     {a.role!=="ADMIN" && <div className="flex justify-around">{[["ACTIVE","Unblock"],["FROZEN","Freeze"],["BLOCKED","Block"]].map(([s,label])=><button key={s} disabled={a.accountStatus===s} onClick={()=>void change(s)}>{label}</button>)}</div>}

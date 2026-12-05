@@ -38,9 +38,6 @@ export function normalizeWalletRequestStatus(value: string): WalletRequestStatus
 }
 
 function mapAddMoneyStatus(status: AddMoneyStatus): WalletRequestStatus {
-  if (status === "CONFIRMED") {
-    return "APPROVED";
-  }
 
   return normalizeWalletRequestStatus(status);
 }

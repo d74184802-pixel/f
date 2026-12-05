@@ -1,488 +1,84 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import toast from "react-hot-toast";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
-import {
-  ArrowRight,
-  Check,
-  ChevronRight,
-  Copy,
-  LinkIcon,
-  ReceiptText,
-  ShieldCheck,
-  Smartphone,
-  UserRound,
-} from "lucide-react";
-import { AddMoneyHistoryList } from "@/src/components/add-money/AddMoneyHistoryList";
-import { AddMoneyStatusBadge } from "@/src/components/add-money/AddMoneyStatusBadge";
+import { api } from "@/src/api/axios";
+import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { AppShell } from "@/src/components/layout/AppShell";
+import { AddMoneyHistoryList } from "@/src/components/add-money/AddMoneyHistoryList";
 import { BottomSheet } from "@/src/components/common/BottomSheet";
-import { Button } from "@/src/components/common/Button";
-import { Input } from "@/src/components/common/Input";
-import { Skeleton } from "@/src/components/common/Skeleton";
-import { useSocket } from "@/src/hooks/useSocket";
 import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
-import { useAgentStore } from "@/src/store/useAgentStore";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { formatCurrency } from "@/src/utils/formatCurrency";
-import { addMoneyRequestSchema } from "@/src/utils/validators";
-import type { AddMoneyAgent } from "@/src/types/add-money.types";
 
-type Step = 1 | 2 | 3 | 4;
-
-const QUICK_AMOUNTS = [100, 560, 1920, 3600, 5000, 12000] as const;
-
-const STEPS = [
-  { value: 1, label: "Amount" },
-  { value: 2, label: "Agent" },
-  { value: 3, label: "UTR" },
-  { value: 4, label: "Done" },
-] as const;
-
-function StepProgress({ step, submitted }: { step: Step; submitted: boolean }) {
-  return (
-    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-      <div className="grid grid-cols-4 gap-1">
-        {STEPS.map((item, index) => {
-          const done = item.value < step || (item.value === 4 && submitted);
-          const active = item.value === step;
-          const isLast = index === STEPS.length - 1;
-
-          return (
-            <div key={item.value} className="relative flex flex-col items-center">
-              {!isLast ? (
-                <span
-                  className={clsx(
-                    "absolute left-[calc(50%+14px)] top-3.5 h-0.5 w-[calc(100%-28px)]",
-                    done ? "bg-sky-400" : "bg-slate-200",
-                  )}
-                  aria-hidden
-                />
-              ) : null}
-              <span
-                className={clsx(
-                  "relative z-[1] grid h-7 w-7 place-items-center rounded-full text-[11px] font-black transition",
-                  done
-                    ? "bg-sky-500 text-white shadow-[0_4px_12px_rgba(14,165,233,0.35)]"
-                    : active
-                      ? "bg-sky-100 text-sky-700 ring-2 ring-sky-400/40"
-                      : "bg-slate-100 text-slate-400",
-                )}
-              >
-                {done ? <Check size={13} strokeWidth={3} /> : item.value}
-              </span>
-              <span
-                className={clsx(
-                  "mt-1.5 text-[10px] font-bold",
-                  active || done ? "text-slate-800" : "text-slate-400",
-                )}
-              >
-                {item.label}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function AgentRow({
-  agent,
-  selected,
-  onSelect,
-}: {
-  agent: AddMoneyAgent;
-  selected: boolean;
-  onSelect: (agent: AddMoneyAgent) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(agent)}
-      className={clsx(
-        "flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition active:scale-[0.99]",
-        selected
-          ? "border-sky-400 bg-sky-50 shadow-[0_4px_14px_rgba(14,165,233,0.12)]"
-          : "border-slate-200 bg-white hover:border-sky-200 hover:bg-sky-50/40",
-      )}
-    >
-      <span
-        className={clsx(
-          "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
-          selected ? "bg-sky-500 text-white" : "bg-slate-100 text-slate-500",
-        )}
-      >
-        <UserRound size={18} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <p className="truncate text-sm font-black text-slate-900">{agent.name}</p>
-        <p className="mt-0.5 break-all text-xs text-slate-500">{agent.upiId}</p>
-      </span>
-      <span
-        className={clsx(
-          "grid h-5 w-5 shrink-0 place-items-center rounded-full border-2",
-          selected ? "border-sky-500 bg-sky-500 text-white" : "border-slate-300 bg-white",
-        )}
-      >
-        {selected ? <Check size={11} strokeWidth={3} /> : null}
-      </span>
-    </button>
-  );
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-2">
-      <span className="text-xs font-medium text-slate-500">{label}</span>
-      <span className="truncate text-right text-sm font-bold text-slate-900">{value}</span>
-    </div>
-  );
-}
-
-export default function AddMoneyPage() {
-  useSocket();
-  const balance = useAuthStore((state) => state.user?.balance ?? 0);
-  const agents = useAgentStore((state) => state.agents);
-  const isLoadingAgents = useAgentStore((state) => state.isLoadingAgents);
-  const fetchAgents = useAgentStore((state) => state.fetchAgents);
-  const history = useAddMoneyStore((state) => state.history);
-  const isHistoryLoading = useAddMoneyStore((state) => state.isHistoryLoading);
-  const isSubmitting = useAddMoneyStore((state) => state.isSubmitting);
-  const lastSubmittedRequest = useAddMoneyStore((state) => state.lastSubmittedRequest);
-  const fetchHistory = useAddMoneyStore((state) => state.fetchHistory);
-  const submitRequest = useAddMoneyStore((state) => state.submitRequest);
-
-  const [step, setStep] = useState<Step>(1);
-  const [amount, setAmount] = useState("");
-  const [selectedAgentId, setSelectedAgentId] = useState("");
-  const [transactionId, setTransactionId] = useState("");
-  const [screenshotUrl, setScreenshotUrl] = useState("");
-  const [agentSheetOpen, setAgentSheetOpen] = useState(false);
-  const [recordsOpen, setRecordsOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [errors, setErrors] = useState<Partial<Record<"amount" | "agentId" | "transactionId", string>>>({});
-  const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    void fetchAgents().catch((error) => toast.error(error instanceof Error ? error.message : "Failed to load agents"));
-    void fetchHistory().catch((error) => toast.error(error instanceof Error ? error.message : "Failed to load history"));
-  }, [fetchAgents, fetchHistory]);
-
-  const selectedAgent = useMemo(
-    () => agents.find((agent) => agent.id === selectedAgentId) ?? null,
-    [agents, selectedAgentId],
-  );
-
-  const parsedAmount = Number(amount);
-
-  const validateStep = (targetStep: Step): boolean => {
-    const nextErrors: Partial<Record<"amount" | "agentId" | "transactionId", string>> = {};
-
-    if (targetStep >= 2) {
-      const amountParsed = addMoneyRequestSchema.shape.amount.safeParse(amount);
-      if (!amountParsed.success) {
-        nextErrors.amount = amountParsed.error.issues[0]?.message;
-      }
-    }
-
-    if (targetStep >= 3) {
-      if (!selectedAgentId) {
-        nextErrors.agentId = "Select an agent";
-      }
-    }
-
-    if (targetStep >= 4) {
-      const transactionParsed = addMoneyRequestSchema.shape.transactionId.safeParse(transactionId);
-      if (!transactionParsed.success) {
-        nextErrors.transactionId = transactionParsed.error.issues[0]?.message;
-      }
-    }
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
-  };
-
-  const goNext = (): void => {
-    const next = Math.min(step + 1, 4) as Step;
-    if (validateStep(next)) {
-      setStep(next);
-    }
-  };
-
-  const copyUpi = async (): Promise<void> => {
-    if (!selectedAgent?.upiId) {
-      return;
-    }
-
-    await navigator.clipboard.writeText(selectedAgent.upiId);
-    toast.success("UPI ID copied");
-  };
-
-  const submit = async (): Promise<void> => {
-    const payload = {
-      amount: parsedAmount,
-      agentId: selectedAgentId,
-      transactionId,
-      screenshotUrl,
-    };
-    const parsed = addMoneyRequestSchema.safeParse(payload);
-    if (!parsed.success) {
-      const nextErrors: Partial<Record<"amount" | "agentId" | "transactionId", string>> = {};
-      parsed.error.issues.forEach((issue) => {
-        const field = issue.path[0];
-        if (field === "amount" || field === "agentId" || field === "transactionId") {
-          nextErrors[field] = issue.message;
-        }
-      });
-      setErrors(nextErrors);
-      return;
-    }
-
-    try {
-      await submitRequest(parsed.data);
-      setSubmitted(true);
-      setStep(4);
-      toast.success("Request submitted");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to submit request");
-    }
-  };
-
-  const canContinueAgent = Boolean(selectedAgentId && selectedAgent);
-
-  return (
-    <AppShell>
-      <div className="min-h-full shrink-0 bg-white pb-6 text-slate-900">
-        <header className="grid h-[52px] grid-cols-3 items-center bg-[#078bfa] px-4 text-white shadow-sm">
+const QUICK_AMOUNTS=[100,560,1920,3600,5000,12000];
+const endpoint="/api/wallet/add-money-request";
+interface Assignment {id:string; requestId:string; paymentUpi:string; paymentQr:string; amount:number; expiresAt:string}
+export default function RechargePage(){
+  const balance=useAuthStore(state=>state.user?.balance??0);
+  const {history,isHistoryLoading,fetchHistory}=useAddMoneyStore();
+  const [amount,setAmount]=useState(""),[utr,setUtr]=useState(""),[error,fail]=useState("");
+  const [assignment,assign]=useState<Assignment|null>(null),[busy,working]=useState(true);
+  const [submitted,confirm]=useState(false),[now,tick]=useState(Date.now);
+  const [recordsOpen,setRecordsOpen]=useState(false),[helpOpen,setHelpOpen]=useState(false);
+  useEffect(()=>{const controller=new AbortController();
+    api.get<Assignment|null>(endpoint+"/current",{signal:controller.signal}).then(r=>assign(r.data))
+      .catch(e=>{if(!controller.signal.aborted)fail(getSafeApiErrorMessage(e));})
+      .finally(()=>{if(!controller.signal.aborted)working(false);});
+    return ()=>controller.abort();
+  },[]);
+  useEffect(()=>{if(!assignment||submitted)return;const id=setInterval(()=>tick(Date.now()),1000);return()=>clearInterval(id);},[assignment,submitted]);
+  useEffect(()=>{if(recordsOpen)void fetchHistory().catch(e=>fail(getSafeApiErrorMessage(e)));},[recordsOpen,fetchHistory]);
+  const seconds=assignment?Math.max(0,Math.ceil((Date.parse(assignment.expiresAt)-now)/1000)):0;
+  async function goNext(){
+    working(true);fail("");
+    try{const result=await api.post<Assignment>(endpoint,{amount:Number(amount)});assign(result.data);tick(Date.now());}
+    catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}
+  }
+  async function submit(){
+    if(!assignment)return;
+    working(true);fail("");
+    try{await api.post(endpoint+"/"+assignment.id+"/utr",{utr});confirm(true);}
+    catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}
+  }
+  return <AppShell><div className="min-h-full shrink-0 bg-white pb-6 text-slate-900">
+          <header className="grid h-[52px] grid-cols-3 items-center bg-[#078bfa] px-4 text-white shadow-sm">
           <button type="button" onClick={() => setRecordsOpen(true)} className="justify-self-start text-sm font-semibold">Records</button>
           <h1 className="text-center text-lg font-semibold">Recharge</h1>
           <button type="button" onClick={() => setHelpOpen(true)} className="justify-self-end text-sm font-semibold">Help</button>
         </header>
 
-        {step === 1 ? (
-          <div className="px-7 pt-5">
+
+  {error&&<p className="px-5 pt-3 text-sm text-red-600" role="alert">{error}</p>}
+  {!assignment ? (          <div className="px-7 pt-5">
             <div className="text-center"><p className="text-base text-slate-400">Balance</p><p className="mt-1 text-2xl font-semibold text-slate-900">{formatCurrency(balance)}</p></div>
             <div className="mt-6">
               <label htmlFor="recharge-amount" className="block text-lg font-bold">Amount</label>
-              <div className={clsx("mt-2 flex items-center gap-3 border-b-2 pb-2", errors.amount ? "border-red-400" : "border-[#d9d9d9]")}>
+              <div className={clsx("mt-2 flex items-center gap-3 border-b-2 pb-2", error ? "border-red-400" : "border-[#d9d9d9]")}>
                 <span className="text-3xl text-slate-900">₹</span>
-                <input id="recharge-amount" type="number" inputMode="decimal" min={100} max={100000} value={amount} placeholder="100 ~ 100000" onChange={(event) => { setAmount(event.target.value); setErrors((current) => ({ ...current, amount: undefined })); }} className="min-w-0 flex-1 bg-transparent text-[clamp(1.8rem,8vw,2.75rem)] font-normal leading-tight text-slate-900 outline-none placeholder:text-[#c9c9c9]" />
+                <input id="recharge-amount" type="number" inputMode="decimal" min={100} max={100000} value={amount} placeholder="100 ~ 100000" onChange={(event) => { setAmount(event.target.value); fail(""); }} className="min-w-0 flex-1 bg-transparent text-[clamp(1.8rem,8vw,2.75rem)] font-normal leading-tight text-slate-900 outline-none placeholder:text-[#c9c9c9]" />
               </div>
-              {errors.amount ? <p role="alert" className="mt-2 text-sm text-red-500">{errors.amount}</p> : null}
+              
             </div>
             <div className="mt-14 grid grid-cols-3 gap-3">
-              {QUICK_AMOUNTS.map((quickAmount) => <button key={quickAmount} type="button" aria-pressed={amount === String(quickAmount)} onClick={() => { setAmount(String(quickAmount)); setErrors((current) => ({ ...current, amount: undefined })); }} className={clsx("h-12 rounded-md text-base font-semibold transition", amount === String(quickAmount) ? "bg-[#cceafb] text-[#0877bd] ring-2 ring-[#078bfa]" : "bg-[#e9f5fa] text-slate-700")}>₹{quickAmount}</button>)}
+              {QUICK_AMOUNTS.map((quickAmount) => <button key={quickAmount} type="button" aria-pressed={amount === String(quickAmount)} onClick={() => { setAmount(String(quickAmount)); fail(""); }} className={clsx("h-12 rounded-md text-base font-semibold transition", amount === String(quickAmount) ? "bg-[#cceafb] text-[#0877bd] ring-2 ring-[#078bfa]" : "bg-[#e9f5fa] text-slate-700")}>₹{quickAmount}</button>)}
             </div>
-            <button type="button" onClick={goNext} className="mt-4 h-14 w-full rounded-xl bg-[#078bfa] text-lg font-bold text-white shadow-[0_3px_9px_rgba(0,112,220,.35)] active:bg-[#0678dc]">Recharge</button>
+            <button type="button" disabled={busy || Number(amount)<100 || Number(amount)>100000} onClick={goNext} className="mt-4 h-14 w-full rounded-xl bg-[#078bfa] text-lg font-bold text-white shadow-[0_3px_9px_rgba(0,112,220,.35)] active:bg-[#0678dc]">{busy?"Loading…":"Proceed"}</button>
           </div>
-        ) : (
-        <div className="space-y-4 px-3">
-        <StepProgress step={step} submitted={submitted} />
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 px-4 py-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-600">Step {step} of 4</p>
-            <h2 className="mt-0.5 text-base font-black text-slate-900">
-              {step === 2 ? "Select payment agent" : null}
-              {step === 3 ? "Enter payment details" : null}
-              {step === 4 ? "Review & submit" : null}
-            </h2>
-          </div>
-
-          <div className="space-y-4 p-4">
-            {step === 2 ? (
-              <>
-                <div className="flex items-start gap-2.5 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5">
-                  <Smartphone size={16} className="mt-0.5 shrink-0 text-sky-600" />
-                  <p className="text-xs leading-5 text-sky-900">
-                    Send <span className="font-black">{formatCurrency(parsedAmount)}</span> to the agent&apos;s UPI ID using any UPI app.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setAgentSheetOpen(true)}
-                  className={clsx(
-                    "flex min-h-[4.25rem] w-full items-center justify-between rounded-xl border p-3.5 text-left transition active:scale-[0.99]",
-                    errors.agentId
-                      ? "border-red-300 bg-red-50/40"
-                      : selectedAgent
-                        ? "border-sky-300 bg-sky-50/60"
-                        : "border-slate-200 bg-slate-50 hover:border-sky-200",
-                  )}
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-500 text-white shadow-[0_4px_12px_rgba(14,165,233,0.3)]">
-                      <UserRound size={20} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-black text-slate-900">{selectedAgent?.name ?? "Select agent"}</span>
-                      <span className="mt-0.5 block truncate text-xs text-slate-500">
-                        {selectedAgent?.upiId ?? "Tap to choose who you paid"}
-                      </span>
-                    </span>
-                  </span>
-                  <ChevronRight size={18} className="shrink-0 text-slate-400" />
-                </button>
-                {errors.agentId ? <p className="text-sm font-medium text-red-500">{errors.agentId}</p> : null}
-
-                {selectedAgent ? (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">UPI ID to pay</p>
-                        <p className="mt-1.5 break-all text-sm font-black text-slate-900">{selectedAgent.upiId}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => void copyUpi()}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-[0_4px_12px_rgba(5,150,105,0.28)] transition active:scale-95"
-                      >
-                        <Copy size={13} />
-                        Copy
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
-              </>
-            ) : null}
-
-            {step === 3 ? (
-              <>
-                <div className="rounded-xl border border-amber-100 bg-amber-50 px-3 py-2.5 text-xs leading-5 text-amber-900">
-                  After paying, paste the <span className="font-black">UTR / Transaction ID</span> from your UPI app receipt.
-                </div>
-
-                <Input
-                  label="UTR / Transaction ID"
-                  value={transactionId}
-                  leftIcon={<ReceiptText size={16} />}
-                  error={errors.transactionId}
-                  placeholder="UPI123456789"
-                  onChange={(event) => setTransactionId(event.target.value.toUpperCase())}
-                />
-                <Input
-                  label="Screenshot URL (optional)"
-                  value={screenshotUrl}
-                  leftIcon={<LinkIcon size={16} />}
-                  placeholder="https://..."
-                  onChange={(event) => setScreenshotUrl(event.target.value)}
-                  helperText="Paste a link if you have a payment screenshot."
-                />
-              </>
-            ) : null}
-
-            {step === 4 ? (
-              <div className="space-y-3">
-                {submitted || lastSubmittedRequest ? (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-black text-amber-900">Waiting for approval</p>
-                      <AddMoneyStatusBadge status={lastSubmittedRequest?.status ?? "PENDING"} />
-                    </div>
-                    <p className="mt-1.5 text-xs leading-5 text-amber-800/80">
-                      Your wallet updates automatically once the agent confirms your payment.
-                    </p>
-                  </div>
-                ) : null}
-
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50 px-3.5">
-                  <SummaryRow
-                    label="Amount"
-                    value={Number.isFinite(parsedAmount) ? formatCurrency(parsedAmount) : "₹0"}
-                  />
-                  <SummaryRow label="Agent" value={selectedAgent?.name ?? "—"} />
-                  <SummaryRow label="UPI ID" value={selectedAgent?.upiId ?? "—"} />
-                  <SummaryRow label="UTR" value={transactionId || "—"} />
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50 p-4">
-            <Button
-              type="button"
-              variant="secondary"
-              className="rounded-xl border-slate-200 bg-white"
-              disabled={isSubmitting}
-              onClick={() => setStep((Math.max(step - 1, 1) as Step))}
-            >
-              Back
-            </Button>
-            {step < 4 ? (
-              <Button
-                type="button"
-                className="rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 shadow-[0_6px_18px_rgba(14,165,233,0.35)]"
-                disabled={step === 2 && !canContinueAgent}
-                onClick={goNext}
-                icon={<ArrowRight size={16} />}
-              >
-                Continue
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                className="rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-[0_6px_18px_rgba(16,185,129,0.35)]"
-                isLoading={isSubmitting}
-                disabled={isSubmitting || submitted}
-                icon={<ShieldCheck size={16} />}
-                onClick={() => void submit()}
-              >
-                Submit
-              </Button>
-            )}
-          </div>
-        </section>
-
-        {isLoadingAgents && step === 2 ? (
-          <div className="space-y-2">
-            <Skeleton className="h-14 rounded-xl" />
-            <Skeleton className="h-14 rounded-xl" />
-          </div>
-        ) : null}
-
-        </div>
-        )}
-      </div>
-
-      <BottomSheet isOpen={recordsOpen} title="Recharge Records" onClose={() => setRecordsOpen(false)}>
-        <AddMoneyHistoryList records={history} isLoading={isHistoryLoading} />
-      </BottomSheet>
-      <BottomSheet isOpen={helpOpen} title="Recharge Help" onClose={() => setHelpOpen(false)}>
-        <p className="text-sm leading-6 text-slate-600">Enter an amount, choose a payment agent, and pay their UPI ID. Then submit the UTR or transaction ID from your payment receipt for approval.</p>
-      </BottomSheet>
-
-      <BottomSheet isOpen={agentSheetOpen} title="Select Agent" onClose={() => setAgentSheetOpen(false)}>
-        {isLoadingAgents ? (
-          <div className="space-y-2">
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-          </div>
-        ) : agents.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
-            <UserRound className="mx-auto text-slate-300" size={28} />
-            <p className="mt-2 text-sm font-bold text-slate-700">No agents available</p>
-            <p className="mt-1 text-xs text-slate-400">Please check back in a few minutes.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {agents.map((agent) => (
-              <AgentRow
-                key={agent.id}
-                agent={agent}
-                selected={agent.id === selectedAgentId}
-                onSelect={(nextAgent) => {
-                  setSelectedAgentId(nextAgent.id);
-                  setErrors((current) => ({ ...current, agentId: undefined }));
-                  setAgentSheetOpen(false);
-                }}
-              />
-            ))}
-          </div>
-        )}
-      </BottomSheet>
-    </AppShell>
-  );
+) : <section className="mx-4 mt-5 grid gap-3 rounded-xl border p-4">
+    <h2 className="text-lg font-bold">{submitted?"Payment submitted":seconds?"Pay "+formatCurrency(assignment.amount):"Payment link expired"}</h2>
+    <p className="break-all text-xs text-slate-500">Request {assignment.requestId}</p>
+    {submitted?<p>Your assigned agent will check the payment. Open Records to see its status.</p>:seconds>0?<>
+      <img src={assignment.paymentQr} width="210" height="210" className="mx-auto" alt="Assigned UPI payment QR"/>
+      <a className="break-all font-semibold text-sky-700" href={`upi://pay?pa=${encodeURIComponent(assignment.paymentUpi)}&am=${assignment.amount}&cu=INR&tn=${assignment.requestId}`}>Pay {assignment.paymentUpi} with UPI</a>
+      <p>Time remaining {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
+      <label>12-digit UTR<input className="mt-1 w-full rounded border p-2" inputMode="numeric" value={utr} onChange={e=>setUtr(e.target.value.replace(/\D/g,"").slice(0,12))}/></label>
+      <button className="rounded-lg bg-sky-600 p-3 font-bold text-white disabled:opacity-50" disabled={busy||utr.length!==12} onClick={submit}>Submit payment reference</button>
+    </>:null}
+    {(submitted||seconds===0)&&<button onClick={()=>{assign(null);confirm(false);setUtr("");fail("");}}>Start another recharge</button>}
+  </section>}
+  </div>
+  <BottomSheet isOpen={recordsOpen} title="Recharge records" onClose={()=>setRecordsOpen(false)}><AddMoneyHistoryList records={history} isLoading={isHistoryLoading}/></BottomSheet>
+  <BottomSheet isOpen={helpOpen} title="Recharge help" onClose={()=>setHelpOpen(false)}><p>Enter the amount, pay the assigned UPI account, then submit the UTR before the timer expires.</p></BottomSheet>
+  </AppShell>;
 }

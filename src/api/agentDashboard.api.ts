@@ -3,7 +3,6 @@ import type {
   AgentDashboardStats,
   AgentPendingRequest,
   RejectAgentRequestPayload,
-  UpdateAgentUpiPayload,
 } from "@/src/types/agent.types";
 
 export const getAgentDashboardApi = async (): Promise<AgentDashboardStats> => {
@@ -36,8 +35,3 @@ export const rejectAgentRequestApi = async (
   return response.data;
 };
 
-export const updateAgentUpiApi = async (payload: UpdateAgentUpiPayload): Promise<{ upiId?: string; message?: string }> => {
-  const response = await api.put<{ upiId?: string; message?: string }>("/api/agent/update-upi", payload);
-
-  return response.data;
-};

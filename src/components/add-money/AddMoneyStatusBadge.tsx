@@ -6,15 +6,19 @@ interface AddMoneyStatusBadgeProps {
 }
 
 const statusClasses: Record<AddMoneyStatus, string> = {
-  PENDING: "bg-amber-100 text-amber-700",
-  CONFIRMED: "bg-emerald-100 text-emerald-700",
+  PENDING_PAYMENT: "bg-amber-100 text-amber-700",
+  UNDER_VERIFICATION: "bg-blue-100 text-blue-700",
+  PAYMENT_SUBMITTED: "bg-blue-100 text-amber-700",
+  APPROVED: "bg-emerald-100 text-emerald-700",
   REJECTED: "bg-red-100 text-red-600",
   EXPIRED: "bg-slate-100 text-slate-500",
 };
 
 const statusLabels: Record<AddMoneyStatus, string> = {
-  PENDING: "Pending",
-  CONFIRMED: "Approved",
+  PENDING_PAYMENT: "Awaiting payment",
+  UNDER_VERIFICATION: "Under verification",
+  PAYMENT_SUBMITTED: "Payment submitted",
+  APPROVED: "Approved",
   REJECTED: "Rejected",
   EXPIRED: "Expired",
 };

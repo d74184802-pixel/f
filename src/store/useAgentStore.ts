@@ -4,20 +4,16 @@ import { create } from "zustand";
 import {
   createAdminAgentApi,
   getAdminAgentsApi,
-  getAgentsApi,
   toggleAdminAgentApi,
 } from "@/src/api/agents.api";
-import { useAuthStore } from "@/src/store/useAuthStore";
 import {
   approveAgentRequestApi,
   getAgentDashboardApi,
   getAgentPendingRequestsApi,
   rejectAgentRequestApi,
-  updateAgentUpiApi,
 } from "@/src/api/agentDashboard.api";
 import { mergeAgentPendingRequests, resetAgentPendingSeen } from "@/src/lib/notifications/agentPaymentSync";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
-import type { AddMoneyAgent } from "@/src/types/add-money.types";
 import type {
   AdminAgent,
   AgentDashboardStats,
@@ -26,25 +22,19 @@ import type {
 } from "@/src/types/agent.types";
 
 interface AgentState {
-  agents: AddMoneyAgent[];
   dashboard: AgentDashboardStats | null;
   pendingRequests: AgentPendingRequest[];
   adminAgents: AdminAgent[];
-  currentUpiId: string;
-  isLoadingAgents: boolean;
   isDashboardLoading: boolean;
   isPendingLoading: boolean;
   isAdminAgentsLoading: boolean;
   isCreatingAdminAgent: boolean;
-  isUpdatingUpi: boolean;
   actionRequestId: string | null;
   toggleAgentId: string | null;
-  fetchAgents: () => Promise<void>;
   fetchDashboard: () => Promise<void>;
   fetchPendingRequests: () => Promise<void>;
   approveRequest: (requestId: string) => Promise<void>;
   rejectRequest: (requestId: string, remarks: string) => Promise<void>;
-  updateUpi: (upiId: string) => Promise<void>;
   fetchAdminAgents: () => Promise<void>;
   createAdminAgent: (payload: CreateAdminAgentPayload) => Promise<void>;
   toggleAdminAgent: (agentId: string, isActive: boolean) => Promise<void>;
@@ -64,49 +54,20 @@ function upsertAdminAgent(agents: AdminAgent[], updated: AdminAgent): AdminAgent
 }
 
 export const useAgentStore = create<AgentState>((set, get) => ({
-  agents: [],
   dashboard: null,
   pendingRequests: [],
   adminAgents: [],
-  currentUpiId: "",
-  isLoadingAgents: false,
   isDashboardLoading: false,
   isPendingLoading: false,
   isAdminAgentsLoading: false,
   isCreatingAdminAgent: false,
-  isUpdatingUpi: false,
   actionRequestId: null,
   toggleAgentId: null,
-  fetchAgents: async () => {
-    set({ isLoadingAgents: true });
-    try {
-      const agents = await getAgentsApi();
-      set({ agents, isLoadingAgents: false });
-    } catch (error) {
-      set({ agents: [], isLoadingAgents: false });
-      throw new Error(getSafeApiErrorMessage(error));
-    }
-  },
   fetchDashboard: async () => {
     set({ isDashboardLoading: true });
     try {
       const dashboard = await getAgentDashboardApi();
-      const userId = useAuthStore.getState().user?.id;
-      let currentUpiId = get().currentUpiId;
-
-      if (userId) {
-        try {
-          const agents = await getAgentsApi();
-          const selfUpi = agents.find((agent) => agent.id === userId)?.upiId;
-          if (selfUpi) {
-            currentUpiId = selfUpi;
-          }
-        } catch {
-          console.error("Failed to fetch agents");
-        }
-      }
-
-      set({ dashboard, currentUpiId, isDashboardLoading: false });
+      set({ dashboard, isDashboardLoading: false });
     } catch (error) {
       set({ dashboard: null, isDashboardLoading: false });
       throw new Error(getSafeApiErrorMessage(error));
@@ -150,16 +111,6 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       throw new Error(getSafeApiErrorMessage(error));
     }
   },
-  updateUpi: async (upiId) => {
-    set({ isUpdatingUpi: true });
-    try {
-      const response = await updateAgentUpiApi({ upiId });
-      set({ currentUpiId: response.upiId ?? upiId, isUpdatingUpi: false });
-    } catch (error) {
-      set({ isUpdatingUpi: false });
-      throw new Error(getSafeApiErrorMessage(error));
-    }
-  },
   fetchAdminAgents: async () => {
     set({ isAdminAgentsLoading: true });
     try {
@@ -198,7 +149,6 @@ export const useAgentStore = create<AgentState>((set, get) => ({
   },
   applyAgentPresence: (agentId, isOnline) => {
     set((state) => ({
-      agents: state.agents.map((agent) => (agent.id === agentId ? { ...agent, isOnline } : agent)),
       adminAgents: state.adminAgents.map((agent) =>
         agent.id === agentId ? { ...agent, isOnline } : agent,
       ),
@@ -207,17 +157,13 @@ export const useAgentStore = create<AgentState>((set, get) => ({
   reset: () => {
     resetAgentPendingSeen();
     set({
-      agents: [],
       dashboard: null,
       pendingRequests: [],
       adminAgents: [],
-      currentUpiId: "",
-      isLoadingAgents: false,
       isDashboardLoading: false,
       isPendingLoading: false,
       isAdminAgentsLoading: false,
       isCreatingAdminAgent: false,
-      isUpdatingUpi: false,
       actionRequestId: null,
       toggleAgentId: null,
     });

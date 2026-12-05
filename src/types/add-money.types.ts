@@ -1,4 +1,4 @@
-export type AddMoneyStatus = "PENDING" | "CONFIRMED" | "REJECTED" | "EXPIRED";
+export type AddMoneyStatus = "PENDING_PAYMENT" | "PAYMENT_SUBMITTED" | "UNDER_VERIFICATION" | "APPROVED" | "REJECTED" | "EXPIRED";
 
 export interface AddMoneyAgent {
   id: string;
@@ -8,13 +8,6 @@ export interface AddMoneyAgent {
   isActive: boolean;
   /** Logged in and connected; shown as Active on user screens when true. */
   isOnline: boolean;
-}
-
-export interface AddMoneyRequestPayload {
-  amount: number;
-  agentId: string;
-  transactionId: string;
-  screenshotUrl?: string;
 }
 
 export interface AddMoneyHistoryRecord {
@@ -28,7 +21,3 @@ export interface AddMoneyHistoryRecord {
   createdAt: string;
 }
 
-export interface AddMoneyRequestResponse {
-  message?: string;
-  request?: AddMoneyHistoryRecord;
-}

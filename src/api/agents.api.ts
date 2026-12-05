@@ -1,5 +1,4 @@
 import { api } from "@/src/api/axios";
-import type { AddMoneyAgent } from "@/src/types/add-money.types";
 import type { AdminAgent, CreateAdminAgentPayload } from "@/src/types/agent.types";
 
 function normalizeAdminAgents(data: AdminAgent[] | { agents?: AdminAgent[] }): AdminAgent[] {
@@ -20,19 +19,6 @@ function normalizeAdminAgent(data: AdminAgent | { agent?: AdminAgent }): AdminAg
 
   return normalizeAdminAgentRecord(data as AdminAgent);
 }
-
-function normalizeUserAgent(agent: AddMoneyAgent): AddMoneyAgent {
-  return {
-    ...agent,
-    isOnline: agent.isOnline ?? false,
-  };
-}
-
-export const getAgentsApi = async (): Promise<AddMoneyAgent[]> => {
-  const response = await api.get<AddMoneyAgent[]>("/api/agents");
-
-  return response.data.map(normalizeUserAgent);
-};
 
 export const getAdminAgentsApi = async (): Promise<AdminAgent[]> => {
   const response = await api.get<AdminAgent[] | { agents: AdminAgent[] }>("/api/admin/agents");

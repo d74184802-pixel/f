@@ -75,15 +75,15 @@ export default function RechargePage(){
             </div>
             <button type="button" disabled={busy || Number(amount)<100 || Number(amount)>100000} onClick={goNext} className="mt-4 h-14 w-full rounded-xl bg-[#078bfa] text-lg font-bold text-white shadow-[0_3px_9px_rgba(0,112,220,.35)] active:bg-[#0678dc]">{busy?"Loading…":"Proceed"}</button>
           </div>
-) : <section className="mx-4 mt-5 grid gap-3 rounded-xl border p-4">
+) : <section className="mx-4 mt-5 grid min-w-0 grid-cols-1 gap-3 rounded-xl border p-4">
     <h2 className="text-lg font-bold">{submitted?"Payment submitted":seconds?"Pay "+formatCurrency(assignment.amount):"Payment link expired"}</h2>
     <p className="break-all text-xs text-slate-500">Request {assignment.requestId}</p>
     {submitted?<p>Your assigned agent will check the payment. Open Records to see its status.</p>:seconds>0?<>
       {assignment.paymentQr && <img onError={e=>{e.currentTarget.hidden=true;}} src={assignment.paymentQr} width="210" height="210" className="mx-auto" alt="Assigned UPI payment QR"/>}
       <a className="break-all font-semibold text-sky-700" href={`upi://pay?pa=${encodeURIComponent(assignment.paymentUpi)}&am=${assignment.amount}&cu=INR&tn=${assignment.requestId}`}>Pay {assignment.paymentUpi} with UPI</a>
       <p>Time remaining {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
-      <label>Payment screenshot (optional, PNG or JPEG up to 4 MB)
-        <input type="file" accept="image/png,image/jpeg" disabled={busy} onChange={async event=>{
+      <label className="grid min-w-0 gap-1">Payment screenshot (optional, PNG or JPEG up to 4 MB)
+        <input className="block w-full min-w-0 max-w-full truncate text-sm" type="file" accept="image/png,image/jpeg" disabled={busy} onChange={async event=>{
           const file=event.target.files?.[0];event.target.value="";if(!file)return;
           if(file.size>4*1024*1024){fail("Choose a screenshot under 4 MB");return;}
           working(true);fail("");

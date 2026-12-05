@@ -22,11 +22,11 @@ export function PaymentSettings({owner}:{owner?:string}){
       fail(getSafeApiErrorMessage(e));
     }finally{working(false);}
   }
-  return <section className="space-y-3 rounded-xl border bg-white p-4 text-sm text-slate-900">
+  return <section className="min-w-0 space-y-3 rounded-xl border bg-white p-4 text-sm text-slate-900">
     <h2 className="font-bold">Payment settings</h2>{notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
     {owner && <button type="button" disabled={busy} onClick={async()=>{working(true);fail("");try{await reload();}catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}}}>Refresh payment details</button>}
-    {data&&<fieldset disabled={busy} className="grid gap-3 [&_button]:rounded-lg [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
-      <p>UPI ID: {data.upiId}</p>
+    {data&&<fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-3 [&_button]:rounded-lg [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
+      <p className="break-all">UPI ID: {data.upiId}</p>
       {data.qrUrl&&<img src={data.qrUrl} width="160" height="160" alt="Agent payment QR" />}
       <p>{data.pending} pending · ₹{data.reserved} reserved · ₹{data.remaining} available</p>
       {owner?<form key={JSON.stringify(data)} className="grid gap-2" onSubmit={event=>{
@@ -40,12 +40,12 @@ export function PaymentSettings({owner}:{owner?:string}){
         <details><summary>Pending recharges</summary>{data.pendingRequests?.map(r=><p key={r.requestId} className="break-all">{r.requestId} · ₹{r.amount} · {r.status} {r.screenshotUrl&&<a className="underline" href={r.screenshotUrl} target="_blank" rel="noreferrer">View proof</a>}</p>)}</details>
         <details><summary>Recent assignments</summary>{data.history?.map(r=><p key={r.requestId} className="break-all">{r.requestId} · ₹{r.amount} · {r.status} {r.screenshotUrl&&<a className="underline" href={r.screenshotUrl} target="_blank" rel="noreferrer">View proof</a>}</p>)}</details>
       </form>:<>
-        <form onSubmit={event=>{event.preventDefault();const upiId=new FormData(event.currentTarget).get("upi");void change(()=>api.patch(endpoint,{upiId}));}}>
-          <label>UPI ID <input name="upi" required value={upiDraft} onChange={e=>setUpiDraft(e.target.value)}/></label><button>Save UPI</button>
+        <form className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" onSubmit={event=>{event.preventDefault();const upiId=new FormData(event.currentTarget).get("upi");void change(()=>api.patch(endpoint,{upiId}));}}>
+          <label className="grid min-w-0 gap-1">UPI ID <input className="w-full min-w-0 rounded-lg text-base" name="upi" required value={upiDraft} onChange={e=>setUpiDraft(e.target.value)}/></label><button>Save UPI</button>
         </form>
         {upiDraft.trim().toLowerCase()!==data.upiId.trim().toLowerCase() && <p>Save the edited UPI ID before uploading its QR.</p>}
-        <label>Optional payment QR (PNG/JPEG, up to 2 MB)
-          <input disabled={upiDraft.trim().toLowerCase()!==data.upiId.trim().toLowerCase()} type="file" accept="image/png,image/jpeg" onChange={e=>{
+        <label className="grid min-w-0 gap-1">Optional payment QR (PNG/JPEG, up to 2 MB)
+          <input className="block w-full min-w-0 max-w-full truncate rounded-lg" disabled={upiDraft.trim().toLowerCase()!==data.upiId.trim().toLowerCase()} type="file" accept="image/png,image/jpeg" onChange={e=>{
             const file=e.target.files?.[0];e.target.value="";if(!file)return;
             if(file.size>2*1024*1024){fail("Choose an image under 2 MB");return;}
             void change(()=>api.put(endpoint+"/qr",file,{headers:{"Content-Type":file.type || (file.name.toLowerCase().endsWith(".png")?"image/png":"image/jpeg")}}),"QR uploaded");

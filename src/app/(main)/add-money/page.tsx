@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import clsx from "clsx";
 import { api } from "@/src/api/axios";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
@@ -34,6 +35,15 @@ export default function RechargePage(){
     working(true);fail("");
     try{const result=await api.post<Assignment>(endpoint,{amount:Number(amount)});assign(result.data);tick(Date.now());}
     catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}
+  }
+  async function cancel() {
+    if (!assignment || busy || !window.confirm("Cancel this recharge? If you have already paid, submit your UTR instead.")) return;
+    working(true); fail("");
+    try {
+      await api.post(endpoint + "/" + assignment.id + "/cancel");
+      assign(null); setUtr(""); toast.success("Recharge request cancelled");
+    } catch (error) { fail(getSafeApiErrorMessage(error)); }
+    finally { working(false); }
   }
   async function submit(){
     if(!assignment)return;
@@ -74,6 +84,7 @@ export default function RechargePage(){
       <p>Time remaining {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
       <label>12-digit UTR<input className="mt-1 w-full rounded border p-2" inputMode="numeric" value={utr} onChange={e=>setUtr(e.target.value.replace(/\D/g,"").slice(0,12))}/></label>
       <button className="rounded-lg bg-sky-600 p-3 font-bold text-white disabled:opacity-50" disabled={busy||utr.length!==12} onClick={submit}>Submit payment reference</button>
+      <button type="button" className="rounded-lg border p-3 font-semibold" disabled={busy} onClick={cancel}>Cancel Request</button>
     </>:null}
     {(submitted||seconds===0)&&<button onClick={()=>{assign(null);confirm(false);setUtr("");fail("");}}>Start another recharge</button>}
   </section>}

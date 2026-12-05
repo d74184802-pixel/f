@@ -1,4 +1,4 @@
-export type AddMoneyStatus = "PENDING_PAYMENT" | "PAYMENT_SUBMITTED" | "UNDER_VERIFICATION" | "APPROVED" | "REJECTED" | "EXPIRED";
+export type AddMoneyStatus = "PENDING_PAYMENT" | "PAYMENT_SUBMITTED" | "UNDER_VERIFICATION" | "APPROVED" | "REJECTED" | "EXPIRED" | "CANCELLED";
 
 export interface AddMoneyAgent {
   id: string;

@@ -6,7 +6,7 @@ import type {
 
 function normalizeStatus(status: string): AddMoneyStatus {
   const value = status.toUpperCase();
-  if (value === "APPROVED" || value === "PAYMENT_SUBMITTED" || value === "UNDER_VERIFICATION" || value === "REJECTED" || value === "EXPIRED") {
+  if (value === "APPROVED" || value === "PAYMENT_SUBMITTED" || value === "UNDER_VERIFICATION" || value === "REJECTED" || value === "CANCELLED" || value === "EXPIRED") {
     return value;
   }
 

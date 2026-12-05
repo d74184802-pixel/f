@@ -26,6 +26,11 @@ const statusConfig: Record<
     className: "bg-red-50 text-red-700 ring-red-200 dark:bg-red-500/15 dark:text-red-200 dark:ring-red-500/30",
     icon: XCircle,
   },
+  CANCELLED: {
+    label: "Cancelled",
+    className: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:ring-slate-500/30",
+    icon: TimerOff,
+  },
   EXPIRED: {
     label: "Expired",
     className: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:ring-slate-500/30",

@@ -30,6 +30,7 @@ export function normalizeWalletRequestStatus(value: string): WalletRequestStatus
     return "REJECTED";
   }
 
+  if (status === "CANCELLED") return "CANCELLED";
   if (status === "EXPIRED") {
     return "EXPIRED";
   }

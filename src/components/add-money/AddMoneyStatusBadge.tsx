@@ -11,6 +11,7 @@ const statusClasses: Record<AddMoneyStatus, string> = {
   PAYMENT_SUBMITTED: "bg-blue-100 text-amber-700",
   APPROVED: "bg-emerald-100 text-emerald-700",
   REJECTED: "bg-red-100 text-red-600",
+  CANCELLED: "bg-slate-100 text-slate-500",
   EXPIRED: "bg-slate-100 text-slate-500",
 };
 
@@ -20,6 +21,7 @@ const statusLabels: Record<AddMoneyStatus, string> = {
   PAYMENT_SUBMITTED: "Payment submitted",
   APPROVED: "Approved",
   REJECTED: "Rejected",
+  CANCELLED: "Cancelled",
   EXPIRED: "Expired",
 };
 

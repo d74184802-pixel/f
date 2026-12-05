@@ -1,6 +1,6 @@
 export type WalletHistoryKind = "add" | "withdrawal";
 
-export type WalletRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "EXPIRED";
+export type WalletRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "EXPIRED" | "CANCELLED";
 
 export type WalletHistoryMetaLabel = "UTR" | "UPI" | "Ref";
 

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "build:netlify": "NEXT_STATIC_EXPORT=1 NEXT_PUBLIC_DIRECT_API=1 next build && rm -rf netlify-upload && cp -R out netlify-upload",
+    "build:netlify": "next build",
     "start": "next start",
     "lint": "eslint"
   },

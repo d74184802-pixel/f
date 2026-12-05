@@ -6,7 +6,14 @@ export function getAuthToken(): string | null {
     return null;
   }
 
-  return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  const stored = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  if (stored === "cookie-session") return stored;
+  if (stored) {
+    window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    window.localStorage.removeItem("Fastwin-auth");
+    document.cookie = "Fastwin_token=; Max-Age=0; Path=/";
+  }
+  return null;
 }
 
 export function setAuthToken(token: string): void {

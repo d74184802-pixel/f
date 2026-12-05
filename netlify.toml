@@ -1,5 +1,6 @@
 [build]
-  publish = "netlify-upload"
+  command = "npm run build:netlify"
+  publish = ".next"
 
 [[headers]]
   for = "/*"

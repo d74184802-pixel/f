@@ -3,21 +3,13 @@ import { getAuthToken } from "@/src/lib/auth/session";
 import { notifyUnauthorized } from "@/src/lib/auth/unauthorized";
 import { getSafeApiErrorMessage, isUnauthorizedError } from "@/src/lib/security/safeError";
 
-const useDirectApi =
-  process.env.NEXT_PUBLIC_DIRECT_API === "true" ||
-  process.env.NEXT_PUBLIC_DIRECT_API === "1";
-
-const apiBase = useDirectApi
-  ? (process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "")
-  : "";
-
 export const api = axios.create({
-  // Dev: same-origin + Next rewrites. Netlify static: direct Railway URL.
-  baseURL: apiBase,
+  baseURL: "",
   timeout: 20_000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
+    "X-Session-Mode": "cookie",
   },
 });
 
@@ -55,7 +47,7 @@ api.interceptors.request.use((config) => {
   }
 
   const token = getAuthToken();
-  if (token) {
+  if (token && token !== "cookie-session") {
     config.headers.Authorization = `Bearer ${token}`;
   }
 

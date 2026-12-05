@@ -81,7 +81,16 @@ export function getSocket(): GameSocket {
 
 export function applySocketAuth(): void {
   const token = getAuthToken();
-  socket.auth = token ? { token } : {};
+  if (token === "cookie-session") {
+    socket.auth = callback => {
+      void fetch("/api/auth/socket-ticket", { method: "POST", headers: { "X-Session-Mode": "cookie" } })
+        .then(async response => { if (!response.ok) throw new Error(); return response.json(); })
+        .then(({ ticket }) => callback({ ticket }))
+        .catch(() => callback({ ticket: "unavailable" }));
+    };
+  } else {
+    socket.auth = token ? { token } : {};
+  }
 }
 
 export function connectSocket(): void {

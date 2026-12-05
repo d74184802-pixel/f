@@ -73,14 +73,10 @@ const COOKIE_ROLE = "Fastwin_role";
 const COOKIE_ADMIN_VERIFIED = "Fastwin_admin_verified";
 
 function applySessionCookies(
-  token: string,
   role: UserRole,
   isAdminVerified: boolean,
 ): void {
-  Cookies.set(COOKIE_TOKEN, token, {
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-  });
+  Cookies.remove(COOKIE_TOKEN);
   Cookies.set(COOKIE_ROLE, role, {
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
@@ -172,7 +168,7 @@ function applyAuthenticatedSession(
     options,
   );
 
-  applySessionCookies(session.token, session.user.role, isAdminVerified);
+  applySessionCookies(session.user.role, isAdminVerified);
 
   set({
     user: session.user,
@@ -226,7 +222,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const session = await verifyAdminPasscodeApi(code.trim());
           setAuthToken(session.token);
-          applySessionCookies(session.token, session.user.role, true);
+          applySessionCookies(session.user.role, true);
 
           set({
             user: session.user,
@@ -322,7 +318,7 @@ export const useAuthStore = create<AuthState>()(
             isAdminVerified,
           });
           get().applyBalanceFromBackend(me.user.balance);
-          applySessionCookies(token, me.user.role, isAdminVerified);
+          applySessionCookies(me.user.role, isAdminVerified);
         } catch (error) {
           if (isUnauthorizedError(error)) {
             await get().forceLogout();

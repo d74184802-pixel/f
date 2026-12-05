@@ -10,11 +10,11 @@ const links = [
   { href: routes.admin, label: "Home", icon: LayoutDashboard, exact: true },
   { href: routes.adminRisk, label: "Risk", icon: ShieldAlert, exact: false },
   { href: routes.adminResults, label: "Queue", icon: ListOrdered, exact: false },
-  { href: "/admin#accounts", label: "Accounts", icon: Users, exact: false },
+  { href: "/console-entry#accounts", label: "Accounts", icon: Users, exact: false },
 ] as const;
 
 export function AdminNav() {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/^\/[^/]+/, routes.admin);
 
   return (
     <nav className="mb-3 flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1">

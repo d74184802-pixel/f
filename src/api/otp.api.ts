@@ -179,17 +179,3 @@ export const verifyChangePhoneOtpApi = async (
 
   return normalizeUserFromRaw(response.data.user);
 };
-
-export const sendWalletOtpApi = async (options?: { forceNew?: boolean }): Promise<void> => {
-  await api.post("/api/wallet/send-otp", { forceNew: options?.forceNew === true });
-};
-
-export const verifyWalletOtpApi = async (otp: string): Promise<string> => {
-  const response = await api.post<OtpActionResponse>("/api/wallet/verify-otp", { otp });
-
-  if (!response.data.otpActionToken) {
-    throw new Error("OTP verification failed");
-  }
-
-  return response.data.otpActionToken;
-};

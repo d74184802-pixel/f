@@ -13,7 +13,7 @@ import { formatCurrency } from "@/src/utils/formatCurrency";
 
 const QUICK_AMOUNTS=[100,560,1920,3600,5000,12000];
 const endpoint="/api/wallet/add-money-request";
-interface Assignment {id:string; requestId:string; paymentUpi:string; paymentQr:string; amount:number; expiresAt:string}
+interface Assignment {id:string; requestId:string; paymentUpi:string; paymentQr:string|null; amount:number; expiresAt:string}
 export default function RechargePage(){
   const balance=useAuthStore(state=>state.user?.balance??0);
   const {history,isHistoryLoading,fetchHistory}=useAddMoneyStore();
@@ -69,7 +69,7 @@ export default function RechargePage(){
     <h2 className="text-lg font-bold">{submitted?"Payment submitted":seconds?"Pay "+formatCurrency(assignment.amount):"Payment link expired"}</h2>
     <p className="break-all text-xs text-slate-500">Request {assignment.requestId}</p>
     {submitted?<p>Your assigned agent will check the payment. Open Records to see its status.</p>:seconds>0?<>
-      <img src={assignment.paymentQr} width="210" height="210" className="mx-auto" alt="Assigned UPI payment QR"/>
+      {assignment.paymentQr && <img onError={e=>{e.currentTarget.hidden=true;}} src={assignment.paymentQr} width="210" height="210" className="mx-auto" alt="Assigned UPI payment QR"/>}
       <a className="break-all font-semibold text-sky-700" href={`upi://pay?pa=${encodeURIComponent(assignment.paymentUpi)}&am=${assignment.amount}&cu=INR&tn=${assignment.requestId}`}>Pay {assignment.paymentUpi} with UPI</a>
       <p>Time remaining {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
       <label>12-digit UTR<input className="mt-1 w-full rounded border p-2" inputMode="numeric" value={utr} onChange={e=>setUtr(e.target.value.replace(/\D/g,"").slice(0,12))}/></label>

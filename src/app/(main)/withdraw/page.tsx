@@ -9,7 +9,6 @@ import { AppShell } from "@/src/components/layout/AppShell";
 import { Button } from "@/src/components/common/Button";
 import { Input } from "@/src/components/common/Input";
 import { Loader } from "@/src/components/common/Loader";
-import { WalletOtpDialog } from "@/src/components/auth/WalletOtpDialog";
 import { WithdrawAgentPanel } from "@/src/components/wallet/WithdrawAgentPanel";
 import { FastwinPageHeader } from "@/src/components/home/fastwin/FastwinPageHeader";
 import { getWithdrawalHistoryApi } from "@/src/api/wallet.api";
@@ -26,7 +25,7 @@ import { formatCurrency } from "@/src/utils/formatCurrency";
 
 type WithdrawView = "amount" | "details" | "records";
 
-function toWithdrawalPayload(values: WithdrawRequestFormValues, otpActionToken: string): CreateWithdrawalPayload {
+function toWithdrawalPayload(values: WithdrawRequestFormValues): CreateWithdrawalPayload {
   const accountHolderName = values.accountHolderName.trim();
   const accountNumber = values.accountNumber.trim();
   const ifscCode = values.ifscCode.trim();
@@ -35,7 +34,6 @@ function toWithdrawalPayload(values: WithdrawRequestFormValues, otpActionToken: 
     withdrawalAgentId: values.withdrawalAgentId,
     amount: values.amount,
     upiId: values.upiId,
-    otpActionToken,
     ...(accountHolderName ? { accountHolderName } : {}),
     ...(accountNumber ? { accountNumber } : {}),
     ...(ifscCode ? { ifscCode } : {}),
@@ -83,8 +81,6 @@ function WithdrawUserForm() {
   const [records, setRecords] = useState<WithdrawalHistoryRecord[]>([]);
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [recordsError, setRecordsError] = useState<string | null>(null);
-  const [otpOpen, setOtpOpen] = useState(false);
-  const [pendingWithdrawal, setPendingWithdrawal] = useState<WithdrawRequestFormValues | null>(null);
   const savedBank = loadBankDetailsFromSession();
 
   const { register, handleSubmit, control, setError, formState: { errors } } = useForm<WithdrawRequestFormValues>({
@@ -142,23 +138,15 @@ function WithdrawUserForm() {
       setError("amount", { message: "Amount exceeds wallet balance" });
       return;
     }
-    setPendingWithdrawal(parsed.data);
-    setOtpOpen(true);
+    try {
+      await createWithdrawal(toWithdrawalPayload(parsed.data));
+      toast.success("Withdrawal requested");
+      openRecords();
+    } catch (error) { toast.error(getSafeApiErrorMessage(error)); }
   });
 
   return (
     <div className="min-h-full bg-white pb-4 text-slate-900">
-      <WalletOtpDialog open={otpOpen} title="Verify withdrawal" onClose={() => { setOtpOpen(false); setPendingWithdrawal(null); }} onVerified={async (token) => {
-        if (!pendingWithdrawal) return;
-        try {
-          await createWithdrawal(toWithdrawalPayload(pendingWithdrawal, token));
-          toast.success("Withdrawal requested");
-          setOtpOpen(false);
-          setPendingWithdrawal(null);
-          openRecords();
-        } catch (error) { toast.error(getSafeApiErrorMessage(error)); throw error; }
-      }}/>
-
       <WithdrawalHeader title={view === "records" ? "Withdrawal Records" : "Withdraw"} onBack={() => view === "amount" ? router.push(routes.home) : setView("amount")} onRecords={view === "records" ? undefined : openRecords} />
 
       {view === "records" ? (

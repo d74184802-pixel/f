@@ -65,5 +65,4 @@ export interface CreateWithdrawalPayload {
   accountNumber?: string;
   ifscCode?: string;
   bankName?: string;
-  otpActionToken: string;
 }

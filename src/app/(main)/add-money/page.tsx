@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Wallet } from "lucide-react";
 import clsx from "clsx";
 import { api } from "@/src/api/axios";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
@@ -11,6 +12,13 @@ import { BottomSheet } from "@/src/components/common/BottomSheet";
 import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { formatCurrency } from "@/src/utils/formatCurrency";
+
+const paymentApps = [
+  { name: "PhonePe", scheme: "phonepe://pay", androidPackage: "com.phonepe.app", icon: "/images/upi-phonepe.jpg" },
+  { name: "Paytm", scheme: "paytmmp://pay", androidPackage: "net.one97.paytm", icon: "/images/upi-paytm.jpg" },
+  { name: "Google Pay", scheme: "gpay://upi/pay", androidPackage: "com.google.android.apps.nbu.paisa.user", icon: "/images/upi-gpay.jpg" },
+  { name: "Other UPI", scheme: "upi://pay" },
+];
 
 const QUICK_AMOUNTS=[100,560,1920,3600,5000,12000];
 const endpoint="/api/wallet/add-money-request";
@@ -80,7 +88,29 @@ export default function RechargePage(){
     <p className="break-all text-xs text-slate-500">Request {assignment.requestId}</p>
     {submitted?<p>Your assigned agent will check the payment. Open Records to see its status.</p>:seconds>0?<>
       {assignment.paymentQr && <img onError={e=>{e.currentTarget.hidden=true;}} src={assignment.paymentQr} width="210" height="210" className="mx-auto" alt="Assigned UPI payment QR"/>}
-      <a className="break-all font-semibold text-sky-700" href={`upi://pay?pa=${encodeURIComponent(assignment.paymentUpi)}&am=${assignment.amount}&cu=INR&tn=${assignment.requestId}`}>Pay {assignment.paymentUpi} with UPI</a>
+      <p className="break-all text-sm">UPI ID: {assignment.paymentUpi}</p>
+      <fieldset className="min-w-0">
+        <legend className="mb-2 font-semibold">Pay with</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {paymentApps.map(app => {
+            const query = new URLSearchParams({
+              pa: assignment.paymentUpi, am: String(assignment.amount), cu: "INR",
+              tr: assignment.requestId, tn: assignment.requestId,
+            }).toString();
+            return <a key={app.name} href={app.scheme + "?" + query}
+              onClick={event => {
+                if (app.androidPackage && /Android/i.test(navigator.userAgent)) {
+                  event.preventDefault();
+                  window.location.href = "intent://pay?" + query + "#Intent;scheme=upi;package=" + app.androidPackage + ";end";
+                }
+              }}
+              className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg border border-slate-200 px-2 text-sm font-semibold focus-visible:outline-sky-600">
+              {app.icon ? <img src={app.icon} width={28} height={28} alt="" className="shrink-0 rounded-md"/> : <Wallet size={28} aria-hidden="true" className="shrink-0 text-sky-600"/>}
+              {app.name}
+            </a>;
+          })}
+        </div>
+      </fieldset>
       <p>Time remaining {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
       <label className="grid min-w-0 gap-1">Payment screenshot (optional, PNG or JPEG up to 4 MB)
         <input className="block w-full min-w-0 max-w-full truncate text-sm" type="file" accept="image/png,image/jpeg" disabled={busy} onChange={async event=>{

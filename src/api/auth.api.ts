@@ -78,11 +78,8 @@ export const registerApi = async (data: SignupPayload): Promise<AuthSession> => 
     name: data.name,
     phone: data.phone,
     password: data.password,
+    referralCode: data.referralCode,
   };
-
-  if (data.referralCode) {
-    body.referralCode = data.referralCode;
-  }
 
   return withTransientRetry(async () => {
     const response = await api.post<LoginResponse>("/api/auth/register", body, {

@@ -44,11 +44,7 @@ function SignupForm() {
   const submit = handleSubmit(async ({ name, phone, password, referralCode }) => {
     try {
       await signup({ name, phone, password, referralCode });
-      toast.success(
-        referralCode?.trim()
-          ? "Account created. You received ₹20 referral bonus!"
-          : "Account created",
-      );
+      toast.success("Account created. You received ₹20 referral bonus!");
       router.replace(routes.home);
     } catch (error) {
       toast.error(getSafeApiErrorMessage(error));
@@ -74,10 +70,11 @@ function SignupForm() {
           <PasswordChecklist password={password} requirements={passwordRequirements} />
           <Input aria-label="Confirm login password" placeholder="Confirm Login Password" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800" type="password" autoComplete="new-password" leftIcon={<Lock size={16} />} error={errors.confirmPassword?.message} {...register("confirmPassword")} />
           <Input
-            aria-label="Referral code (optional)" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800"
+            label="Referral code (required)" className="!border-0 !rounded-none !bg-white !pl-14 !text-slate-800"
             leftIcon={<Gift size={16} />}
             error={errors.referralCode?.message}
-            placeholder="Referral code (optional)"
+            placeholder="Enter your referral code"
+            required
             autoCapitalize="characters"
             {...register("referralCode")}
           />

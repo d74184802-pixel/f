@@ -38,14 +38,7 @@ export const signupSchema = z.object({
     .max(80, "Name is too long"),
   phone: mobileSchema,
   password: passwordSchema,
-  referralCode: z
-    .string()
-    .trim()
-    .optional()
-    .transform((value) => {
-      const normalized = value?.trim().toUpperCase();
-      return normalized ? normalized : undefined;
-    }),
+  referralCode: z.string().trim().min(1, "Enter a referral code").toUpperCase(),
 });
 
 export const signupFormSchema = signupSchema

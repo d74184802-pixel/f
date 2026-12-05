@@ -21,7 +21,7 @@ export interface SignupPayload {
   name: string;
   phone: string;
   password: string;
-  referralCode?: string;
+  referralCode: string;
 }
 
 export interface AuthSession {

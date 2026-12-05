@@ -56,6 +56,7 @@ export function AddMoneyHistoryList({ records, isLoading = false }: AddMoneyHist
                     UTR: <span className="font-bold text-slate-700">{record.transactionId}</span>
                   </p>
                   <p>{new Date(record.createdAt).toLocaleString()}</p>
+                  {record.screenshotUrl && <a href={record.screenshotUrl} target="_blank" rel="noreferrer" className="underline">View payment proof</a>}
                   {record.remarks ? <p className="font-medium text-red-500">Remarks: {record.remarks}</p> : null}
                 </div>
               </div>

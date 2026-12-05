@@ -11,6 +11,7 @@ export interface AddMoneyAgent {
 }
 
 export interface AddMoneyHistoryRecord {
+  screenshotUrl?: string | null;
   id: string;
   requestId: string;
   amount: number;

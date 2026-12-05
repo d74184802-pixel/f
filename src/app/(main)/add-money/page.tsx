@@ -82,6 +82,15 @@ export default function RechargePage(){
       {assignment.paymentQr && <img onError={e=>{e.currentTarget.hidden=true;}} src={assignment.paymentQr} width="210" height="210" className="mx-auto" alt="Assigned UPI payment QR"/>}
       <a className="break-all font-semibold text-sky-700" href={`upi://pay?pa=${encodeURIComponent(assignment.paymentUpi)}&am=${assignment.amount}&cu=INR&tn=${assignment.requestId}`}>Pay {assignment.paymentUpi} with UPI</a>
       <p>Time remaining {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
+      <label>Payment screenshot (optional, PNG or JPEG up to 4 MB)
+        <input type="file" accept="image/png,image/jpeg" disabled={busy} onChange={async event=>{
+          const file=event.target.files?.[0];event.target.value="";if(!file)return;
+          if(file.size>4*1024*1024){fail("Choose a screenshot under 4 MB");return;}
+          working(true);fail("");
+          try{await api.put(endpoint+"/"+assignment.id+"/proof",file,{headers:{"Content-Type":file.type}});toast.success("Payment screenshot attached");}
+          catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}
+        }}/>
+      </label>
       <label>12-digit UTR<input className="mt-1 w-full rounded border p-2" inputMode="numeric" value={utr} onChange={e=>setUtr(e.target.value.replace(/\D/g,"").slice(0,12))}/></label>
       <button className="rounded-lg bg-sky-600 p-3 font-bold text-white disabled:opacity-50" disabled={busy||utr.length!==12} onClick={submit}>Submit payment reference</button>
       <button type="button" className="rounded-lg border p-3 font-semibold" disabled={busy} onClick={cancel}>Cancel Request</button>

@@ -8,11 +8,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const backend = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL;
     if (!backend) return [];
+    const apiOrigin = new URL(backend).origin;
 
     return [
       {
         source: "/api/:path*",
-        destination: `${backend}/api/:path*`,
+        destination: `${apiOrigin}/api/:path*`,
       },
     ];
   },

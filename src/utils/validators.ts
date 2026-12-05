@@ -144,6 +144,7 @@ export const bankDetailsSchema = z.object({
 });
 
 export const MIN_WITHDRAWAL_AMOUNT = 499;
+export const MAX_WITHDRAWAL_AMOUNT = 100_000;
 
 export const withdrawRequestSchema = z.object({
   amount: z.coerce
@@ -153,7 +154,7 @@ export const withdrawRequestSchema = z.object({
       MIN_WITHDRAWAL_AMOUNT,
       `Minimum withdrawal is ${MIN_WITHDRAWAL_AMOUNT}`,
     )
-    .max(100_000, "Maximum withdrawal is 100000"),
+    .max(MAX_WITHDRAWAL_AMOUNT, `Maximum withdrawal is ${MAX_WITHDRAWAL_AMOUNT}`),
   withdrawalAgentId: z.string().min(1, "Select a withdrawal agent"),
   upiId: z
     .string()
@@ -196,7 +197,7 @@ export const withdrawSchema = z.object({
   amount: z.coerce
     .number()
     .min(200, "Minimum withdrawal is 200")
-    .max(100_000, "Maximum withdrawal is 100000"),
+    .max(MAX_WITHDRAWAL_AMOUNT, `Maximum withdrawal is ${MAX_WITHDRAWAL_AMOUNT}`),
   accountNumber: z.string().min(8, "Enter a valid account number"),
   ifsc: z.string().regex(ifscRegex, "Enter a valid IFSC code"),
 });

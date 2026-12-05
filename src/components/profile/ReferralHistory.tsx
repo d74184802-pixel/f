@@ -5,10 +5,12 @@ import { api, getApiErrorMessage } from "@/src/api/axios";
 
 interface ReferralPage {
   total: number;
-  today: number;
+  totalEarnings: number;
   entries: { publicId: number; name: string; createdAt: string }[];
   next: number | null;
 }
+
+const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 
 const joinedDate = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short",
@@ -36,7 +38,7 @@ export function ReferralHistory() {
 
   return <section className="space-y-3 border-y border-slate-200 p-3 text-slate-900">
     <dl className="grid grid-cols-2 gap-2 text-center">
-      {([["Total invites", result?.total], ["Today’s invites", result?.today]] as const).map(([label, count]) =>
+      {([["Total invites", result?.total], ["Total earnings", result?.totalEarnings == null ? undefined : currency.format(result.totalEarnings)]] as const).map(([label, count]) =>
         <div key={label} className="rounded-lg bg-sky-50 p-2"><dt className="text-xs text-slate-600">{label}</dt>
           <dd className="text-xl font-bold">{count ?? "—"}</dd></div>)}
     </dl>

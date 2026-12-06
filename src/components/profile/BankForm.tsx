@@ -82,7 +82,6 @@ export function BankForm() {
       toast.success("Bank details saved");
     } catch (error) {
       toast.error(getSafeApiErrorMessage(error));
-      throw error;
     } finally {
       setIsSaving(false);
     }

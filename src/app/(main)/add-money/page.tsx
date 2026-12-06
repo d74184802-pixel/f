@@ -89,6 +89,15 @@ export default function RechargePage(){
     {submitted?<p>Your assigned agent will check the payment. Open Records to see its status.</p>:seconds>0?<>
       {assignment.paymentQr && <img onError={e=>{e.currentTarget.hidden=true;}} src={assignment.paymentQr} width="210" height="210" className="mx-auto" alt="Assigned UPI payment QR"/>}
       <p className="break-all text-sm">UPI ID: {assignment.paymentUpi}</p>
+      <button type="button" className="rounded-lg border border-sky-600 p-3 font-semibold text-sky-700" onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(assignment.paymentUpi);
+          toast.success("UPI ID copied. Paste it in your UPI app.");
+        } catch {
+          toast.error("Could not copy. Please select and copy the UPI ID above.");
+        }
+      }}>Copy UPI ID</button>
+      <p className="text-sm text-slate-600">If your UPI app declines the payment link, copy the UPI ID or scan the QR code, pay the exact amount, and submit the UTR below.</p>
       <fieldset className="min-w-0">
         <legend className="mb-2 font-semibold">Pay with</legend>
         <div className="grid grid-cols-2 gap-2">

@@ -154,7 +154,6 @@ export const verifyBankVerificationOtpApi = async (otp: string): Promise<string>
 };
 
 export const saveBankDetailsApi = async (input: {
-  otpActionToken: string;
   upiId: string;
   accountNumber?: string;
   ifscCode?: string;

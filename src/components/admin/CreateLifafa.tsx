@@ -2,7 +2,7 @@
 import { useRef,useState } from "react";
 import { api,getApiErrorMessage } from "@/src/api/axios";
 
-export function CreateLifafa({onCreated}:{onCreated:()=>void}){
+export function CreateLifafa(){
   const [slots,setSlots]=useState(""),[amount,setAmount]=useState(""),[link,setLink]=useState(""),[error,fail]=useState(""),[busy,setBusy]=useState(false);
   const key=useRef(""),pending=useRef(false);
   const n=Number(slots),paise=Math.round(Number(amount)*100);
@@ -11,7 +11,7 @@ export function CreateLifafa({onCreated}:{onCreated:()=>void}){
     e.preventDefault();if(!valid||pending.current)return;
     pending.current=true;setBusy(true);fail("");key.current ||= crypto.randomUUID();
     try{const {data}=await api.post<{id:string}>("/api/admin/management/lifafa",{slots:n,paise,requestId:key.current});
-      setLink(location.origin+"/lifafa/"+data.id);onCreated();
+      setLink(location.origin+"/lifafa/"+data.id);
     }catch(err){fail(getApiErrorMessage(err));}finally{pending.current=false;setBusy(false);}
   }}>
     <h2>Create Lifafa</h2>

@@ -1,0 +1,48 @@
+.stage {
+  position: relative;
+  height: 205px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 70%, #fff4b7, #ffecd1 58%, #fff9ed);
+}
+.box {
+  position: absolute;
+  bottom: 20px;
+  left: calc(50% - 63px);
+  width: 126px;
+  height: 72px;
+  border-radius: 3px 3px 12px 12px;
+  background: linear-gradient(90deg, #b32238, #f14a57 39%, #ffcd62 40%, #ffe49a 59%, #d7394b 60%, #ac2137);
+  box-shadow: 0 9px 12px -8px #7b223a88;
+  animation: arrive .42s ease-out both;
+}
+.lid {
+  position: absolute;
+  inset: -16px -5px auto;
+  height: 21px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #c92f46, #ec4954 40%, #ffdf85 41% 59%, #c92f46 60%);
+  transform-origin: left center;
+  transform: translate(-12px,-21px) rotate(-24deg);
+  animation: lift .7s .42s cubic-bezier(.22,.8,.25,1) both;
+}
+.seal {
+  position: absolute;
+  bottom: 104px;
+  left: calc(50% - 52px);
+  width: 104px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 2px solid #edbe55;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #a4662733;
+  animation: reveal .55s .68s ease-out both;
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+@keyframes lift { from { transform: none; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(22px) scale(.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .box, .lid, .seal { animation: none; }
+}

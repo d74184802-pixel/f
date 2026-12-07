@@ -18,6 +18,8 @@ import { filterMobileInput, passwordRequirements, loginSchema, type LoginFormVal
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const target = searchParams.get("next") ?? "";
+  const lifafaReturn = /^\/lifafa\/[a-f0-9-]{36}$/i.test(target) ? target : "";
   const login = useAuthStore((state) => state.login);
   const isLoading = useAuthStore((state) => state.isLoading);
   const role = useAuthStore((state) => state.role);
@@ -161,7 +163,7 @@ function LoginPageContent() {
         {!show2FA ? (
           <div className="mt-6 grid grid-cols-2 gap-4 text-center text-sm text-[#218ca6]">
             <Link
-              href={routes.signup}
+              href={lifafaReturn ? routes.signup + "?next=" + encodeURIComponent(lifafaReturn) : routes.signup}
               className="rounded border border-[#82b6c1] bg-white px-2 py-3 shadow-sm"
             >
               Create an account

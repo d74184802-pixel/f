@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CreateLifafa } from "@/src/components/admin/CreateLifafa";
+import { PaymentHistory } from "@/src/components/admin/PaymentHistory";
 import { PaymentSettings } from "@/src/components/agent/PaymentSettings";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -119,13 +121,16 @@ export default function AdminDashboardPage(){
   const [tab,open]=useState("Home"),[version,refresh]=useState(0);
   useEffect(()=>{if(location.hash==="#accounts")open("Accounts");},[]);
   const {data:d,error}=useReport<Overview>("/overview",version);
+  const [history,setHistory]=useState<"Recharge"|"Withdrawal"|null>(null);
+  useEffect(()=>{const kind=new URLSearchParams(location.search).get("history");if(kind==="Recharge"||kind==="Withdrawal")setHistory(kind);},[]);
+  if(history)return <PaymentHistory kind={history}/>;
   const dayKey=(offset:number)=>new Date(Date.now()+19800000-offset*86400000).toISOString().slice(0,10);
   const daily=(rows:{day:string;amount:number}[],offset:number)=>money(rows.find(r=>r.day===dayKey(offset))?.amount??0);
   return <main className="mx-auto min-h-dvh max-w-xl bg-white pb-8 text-sm text-slate-800 [&_h2]:font-bold [&_input]:rounded [&_input]:border [&_input]:p-2 [&_select]:rounded [&_select]:border [&_select]:p-2 [&_button]:text-sky-700 [&_button:disabled]:opacity-50">
     <header className="flex justify-between bg-sky-500 p-3 font-bold text-white"><span>Admin dashboard</span><Link href="/home">Back to app</Link></header>
     <div className="py-5 text-center"><small>Total system wallet balance</small><div className="text-3xl font-bold">{d?money(d.balance):"—"}</div></div>
-    <div className="flex justify-center gap-2 pb-3">{["Wallet","Diary"].map(t=><button key={t} onClick={()=>open(t)} className="rounded-md border border-sky-200 px-4 py-2 shadow-sm">{t==="Wallet"?"Manage funds":t}</button>)}</div>
+    <div className="flex justify-center gap-2 pb-3">{["Wallet","Diary","Create Lifafa"].map(t=><button key={t} onClick={()=>open(t)} className="rounded-md border border-sky-200 px-4 py-2 shadow-sm">{t==="Wallet"?"Manage funds":t}</button>)}</div>
     <nav className="sticky top-0 z-10 flex flex-wrap justify-center gap-1 border-y bg-white p-2">{["Home","Games","Wallet","Accounts","Diary"].map(t=><button className={"rounded px-2 py-2 "+(t===tab?"bg-sky-100 font-bold":"")} key={t} onClick={()=>open(t)}>{t}</button>)}<Link className="p-2 text-sky-700" href="/console-entry/risk">Risk</Link><Link className="p-2 text-sky-700" href="/console-entry/results">Queue</Link></nav>
-    <section className="space-y-3 p-3">{!d?<Notice error={error}/>:tab==="Home"?<><div className="grid grid-cols-3 gap-2"><Tile label="Users" value={d.users}/><Tile label="Agents" value={d.agents}/><Tile label="Commission" value={money(d.commission)}/><Tile label="Recharge · all days" value={money(d.recharge)}/><Tile label="Recharge · today" value={daily(d.days,0)}/><Tile label="Recharge · yesterday" value={daily(d.days,1)}/><Tile label="Withdrawals · all days" value={money(d.withdrawal)}/><Tile label="Withdrawals · today" value={daily(d.withdrawalsByDay,0)}/><Tile label="Withdrawals · yesterday" value={daily(d.withdrawalsByDay,1)}/></div><details><summary>Day-wise recharge history</summary>{d.days.map(r=><p className="flex justify-between border-b py-2" key={r.day}>{r.day}<b>{money(r.amount)}</b></p>)}</details><AdminAviatorCrashPanel/><h2>Recent transactions and activity</h2><Diary/></>:tab==="Games"?<Games/>:tab==="Wallet"?<Funds/>:tab==="Accounts"?<Directory refresh={()=>refresh(v=>v+1)}/>:<Diary/>}</section>
+    {tab==="Create Lifafa"?<div className="p-3"><CreateLifafa onCreated={()=>refresh(v=>v+1)}/></div>:<section className="space-y-3 p-3">{!d?<Notice error={error}/>:tab==="Home"?<><div className="grid grid-cols-3 gap-2"><Tile label="Users" value={d.users}/><Tile label="Agents" value={d.agents}/><Tile label="Commission" value={money(d.commission)}/><a href="?history=Recharge"><Tile label="Total Recharge" value={money(d.recharge)}/></a><Tile label="Recharge · today" value={daily(d.days,0)}/><Tile label="Recharge · yesterday" value={daily(d.days,1)}/><a href="?history=Withdrawal"><Tile label="Total Withdrawal" value={money(d.withdrawal)}/></a><Tile label="Withdrawals · today" value={daily(d.withdrawalsByDay,0)}/><Tile label="Withdrawals · yesterday" value={daily(d.withdrawalsByDay,1)}/></div><details><summary>Day-wise recharge history</summary>{d.days.map(r=><p className="flex justify-between border-b py-2" key={r.day}>{r.day}<b>{money(r.amount)}</b></p>)}</details><AdminAviatorCrashPanel/><h2>Recent transactions and activity</h2><Diary/></>:tab==="Games"?<Games/>:tab==="Wallet"?<Funds/>:tab==="Accounts"?<Directory refresh={()=>refresh(v=>v+1)}/>:<Diary/>}</section>}
   </main>;
 }

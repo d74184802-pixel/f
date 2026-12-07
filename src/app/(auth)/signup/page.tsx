@@ -18,6 +18,8 @@ import { filterMobileInput, passwordRequirements, signupFormSchema, type SignupF
 function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const target = searchParams.get("next") ?? "";
+  const lifafaReturn = /^\/lifafa\/[a-f0-9-]{36}$/i.test(target) ? target : "";
   const signup = useAuthStore((state) => state.signup);
   const isLoading = useAuthStore((state) => state.isLoading);
 
@@ -45,7 +47,7 @@ function SignupForm() {
     try {
       await signup({ name, phone, password, referralCode });
       toast.success("Account created. You received ₹20 referral bonus!");
-      router.replace(routes.home);
+      router.replace(lifafaReturn || routes.home);
     } catch (error) {
       toast.error(getSafeApiErrorMessage(error));
     }
@@ -85,7 +87,7 @@ function SignupForm() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           Already have an account?{" "}
-          <Link href={routes.login} className="font-semibold text-sky-600 hover:text-sky-700">
+          <Link href={lifafaReturn ? routes.login + "?next=" + encodeURIComponent(lifafaReturn) : routes.login} className="font-semibold text-sky-600 hover:text-sky-700">
             Log in
           </Link>
         </p>

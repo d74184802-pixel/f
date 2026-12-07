@@ -46,3 +46,8 @@
 @media (prefers-reduced-motion: reduce) {
   .box, .lid, .seal { animation: none; }
 }
+
+.stage[data-open="false"] .lid { animation: none; transform: none; }
+.stage[data-open="false"] .seal { visibility: hidden; animation: none; }
+.stage:not(:disabled) { cursor: pointer; }
+.seal { font-weight: 700; color: #87361b; }

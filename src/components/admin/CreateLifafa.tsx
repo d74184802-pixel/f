@@ -4,6 +4,8 @@ import { api,getApiErrorMessage } from "@/src/api/axios";
 
 export function CreateLifafa(){
   const [slots,setSlots]=useState(""),[amount,setAmount]=useState(""),[link,setLink]=useState(""),[error,fail]=useState(""),[busy,setBusy]=useState(false);
+  const [now,setNow]=useState(Date.now);
+  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
   const key=useRef(""),pending=useRef(false);
   const n=Number(slots),paise=Math.round(Number(amount)*100);
   const valid=Number.isInteger(n)&&n>0&&n<=1000000&&/^\d+(\.\d{1,2})?$/.test(amount)&&paise>0&&paise<=1000000000&&paise%n===0;
@@ -46,6 +48,8 @@ export function CreateLifafa(){
       {history?.entries.length===0&&<p>No Lifafas created yet.</p>}
       {history?.entries.map(item=><article key={item.id} className="grid gap-1 rounded-lg border bg-white p-3">
         <strong>₹{(item.paise/100).toFixed(2)} · {item.claimed}/{item.slots} claimed</strong>
+        <p>Per user ₹{(item.paise/item.slots/100).toFixed(2)} · Claimed ₹{(item.paise/item.slots*item.claimed/100).toFixed(2)} · Unclaimed ₹{(item.paise/item.slots*(item.slots-item.claimed)/100).toFixed(2)}</p>
+        {!item.cancelledAt&&item.claimed<item.slots&&Date.parse(item.expiresAt)>now&&<p>Time remaining {Math.ceil((Date.parse(item.expiresAt)-now)/1000)}s</p>}
         <time>{new Date(Date.parse(item.expiresAt)-600000).toLocaleString("en-IN")}</time>
         <p>{item.cancelledAt?"Cancelled":item.claimed===item.slots?"Fully claimed":Date.parse(item.expiresAt)<=Date.now()?"Expired":"Open"}</p>
         <a className="text-sky-700 underline" href={"/lifafa/"+item.id}>View Lifafa</a>

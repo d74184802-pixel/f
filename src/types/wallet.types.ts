@@ -25,6 +25,7 @@ export interface WithdrawAgent {
 }
 
 export interface WithdrawalPlayRequirements {
+  withdrawableWinnings: number;
   minPlayAmount: number;
   totalPlayed: number;
   isEligible: boolean;

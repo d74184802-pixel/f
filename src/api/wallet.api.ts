@@ -100,6 +100,7 @@ export const getWithdrawAgentsApi = async (): Promise<{
     return {
       agents: response.data,
       withdrawalRequirements: {
+        withdrawableWinnings: 0,
         minPlayAmount: 100,
         totalPlayed: 0,
         isEligible: false,

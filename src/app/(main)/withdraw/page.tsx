@@ -316,7 +316,7 @@ function WithdrawUserForm() {
           <div className="pt-5 text-center">
             <p className="text-base text-[#999]">Available game winnings</p>
             <p className="mt-1 text-3xl font-bold text-[#303239]">
-              {new Intl.NumberFormat("en-IN", {
+              {typeof withdrawalRequirements?.withdrawableWinnings !== "number" ? (isLoadingAgents ? "Loading?" : "Unavailable") : new Intl.NumberFormat("en-IN", {
                 style: "currency",
                 currency: "INR",
                 minimumFractionDigits: 2,

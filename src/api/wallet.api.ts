@@ -97,15 +97,7 @@ export const getWithdrawAgentsApi = async (): Promise<{
   >("/api/wallet/withdraw-agents");
 
   if (Array.isArray(response.data)) {
-    return {
-      agents: response.data,
-      withdrawalRequirements: {
-        withdrawableWinnings: 0,
-        minPlayAmount: 100,
-        totalPlayed: 0,
-        isEligible: false,
-      },
-    };
+    throw new Error("Withdrawal balance is unavailable. Please retry.");
   }
 
   return response.data;

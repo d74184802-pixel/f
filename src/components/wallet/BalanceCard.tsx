@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import CountUp from "react-countup";
+import { formatWalletBalance } from "@/src/utils/formatCurrency";
 import { Plus, Send, Wallet } from "lucide-react";
 import { Button } from "@/src/components/common/Button";
 import { routes } from "@/src/config/routes";
@@ -20,7 +20,7 @@ export function BalanceCard() {
             Available Balance
           </p>
           <p className="mt-2 text-4xl font-black tracking-tight text-slate-950">
-            <CountUp key={balance} end={balance} duration={0.35} prefix="₹" separator="," />
+            {formatWalletBalance(balance)}
           </p>
           <p className="mt-2 text-xs text-slate-400">Instant deposits, fast withdrawals, clear ledger.</p>
         </div>

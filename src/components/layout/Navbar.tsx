@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { Bell, ScrollText, Wallet } from "lucide-react";
-import CountUp from "react-countup";
+import { formatWalletBalance } from "@/src/utils/formatCurrency";
 import { GameRulesSheet } from "@/src/components/common/GameRulesSheet";
 import { BrandMark } from "@/src/components/common/BrandMark";
 import { NotificationSheet } from "@/src/components/layout/NotificationSheet";
@@ -32,7 +32,7 @@ export function Navbar() {
               className="flex min-h-10 items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 text-sm font-semibold text-slate-950 dark:border-white/10 dark:bg-white/10 dark:text-white"
             >
               <Wallet size={16} className="text-sky-600" />
-              <CountUp key={balance} end={balance} duration={0.35} prefix="₹" separator="," />
+              {formatWalletBalance(balance)}
             </Link>
             <button
               type="button"

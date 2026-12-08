@@ -58,21 +58,20 @@ export const betSchema = z.object({
     .max(MAX_BET_AMOUNT, `Maximum bet is ${MAX_BET_AMOUNT}`),
 });
 
+export const MIN_RECHARGE_AMOUNT = 250;
+export const MAX_RECHARGE_AMOUNT = 100_000;
+export const rechargeAmountSchema = z.coerce.number()
+  .min(MIN_RECHARGE_AMOUNT, "Minimum recharge is ₹250")
+  .max(MAX_RECHARGE_AMOUNT, "Maximum recharge is ₹1,00,000")
+  .multipleOf(0.01, "Use up to two decimal places");
+
 export const moneySchema = z.object({
-  amount: z.coerce
-    .number()
-    .finite("Enter a valid amount")
-    .min(100, "Minimum amount is 100")
-    .max(100_000, "Maximum amount is 100000"),
+  amount: rechargeAmountSchema,
   methodId: z.string().min(1, "Select a payment method"),
 });
 
 export const addMoneyRequestSchema = z.object({
-  amount: z.coerce
-    .number()
-    .finite("Enter a valid amount")
-    .min(100, "Minimum amount is 100")
-    .max(100_000, "Maximum amount is 100000"),
+  amount: rechargeAmountSchema,
   agentId: z.string().min(1, "Select an agent"),
   transactionId: z
     .string()

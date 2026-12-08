@@ -20,7 +20,9 @@ const paymentApps = [
   { name: "Other UPI", scheme: "upi://pay" },
 ];
 
-const QUICK_AMOUNTS=[100,560,1920,3600,5000,12000];
+import { MIN_RECHARGE_AMOUNT, MAX_RECHARGE_AMOUNT, rechargeAmountSchema } from "@/src/utils/validators";
+
+const QUICK_AMOUNTS=[MIN_RECHARGE_AMOUNT,560,1920,3600,5000,12000];
 const endpoint="/api/wallet/add-money-request";
 interface Assignment {id:string; requestId:string; paymentUpi:string; paymentQr:string|null; amount:number; expiresAt:string}
 export default function RechargePage(){
@@ -39,9 +41,11 @@ export default function RechargePage(){
   useEffect(()=>{if(!assignment||submitted)return;const id=setInterval(()=>tick(Date.now()),1000);return()=>clearInterval(id);},[assignment,submitted]);
   useEffect(()=>{if(recordsOpen)void fetchHistory().catch(e=>fail(getSafeApiErrorMessage(e)));},[recordsOpen,fetchHistory]);
   const seconds=assignment?Math.max(0,Math.ceil((Date.parse(assignment.expiresAt)-now)/1000)):0;
+  const recharge = rechargeAmountSchema.safeParse(amount);
   async function goNext(){
+    if (busy || !recharge.success) return;
     working(true);fail("");
-    try{const result=await api.post<Assignment>(endpoint,{amount:Number(amount)});assign(result.data);tick(Date.now());}
+    try{const result=await api.post<Assignment>(endpoint,{amount:recharge.data});assign(result.data);tick(Date.now());}
     catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}
   }
   async function cancel() {
@@ -74,14 +78,14 @@ export default function RechargePage(){
               <label htmlFor="recharge-amount" className="block text-lg font-bold">Amount</label>
               <div className={clsx("mt-2 flex items-center gap-3 border-b-2 pb-2", error ? "border-red-400" : "border-[#d9d9d9]")}>
                 <span className="text-3xl text-slate-900">₹</span>
-                <input id="recharge-amount" type="number" inputMode="decimal" min={100} max={100000} value={amount} placeholder="100 ~ 100000" onChange={(event) => { setAmount(event.target.value); fail(""); }} className="min-w-0 flex-1 bg-transparent text-[clamp(1.8rem,8vw,2.75rem)] font-normal leading-tight text-slate-900 outline-none placeholder:text-[#c9c9c9]" />
+                <input id="recharge-amount" type="number" inputMode="decimal" min={MIN_RECHARGE_AMOUNT} max={MAX_RECHARGE_AMOUNT} step="0.01" value={amount} placeholder="250 ~ 1,00,000" onChange={(event) => { setAmount(event.target.value); fail(""); }} className="min-w-0 flex-1 bg-transparent text-[clamp(1.8rem,8vw,2.75rem)] font-normal leading-tight text-slate-900 outline-none placeholder:text-[#c9c9c9]" />
               </div>
               
             </div>
             <div className="mt-14 grid grid-cols-3 gap-3">
               {QUICK_AMOUNTS.map((quickAmount) => <button key={quickAmount} type="button" aria-pressed={amount === String(quickAmount)} onClick={() => { setAmount(String(quickAmount)); fail(""); }} className={clsx("h-12 rounded-md text-base font-semibold transition", amount === String(quickAmount) ? "bg-[#cceafb] text-[#0877bd] ring-2 ring-[#078bfa]" : "bg-[#e9f5fa] text-slate-700")}>₹{quickAmount}</button>)}
             </div>
-            <button type="button" disabled={busy || Number(amount)<100 || Number(amount)>100000} onClick={goNext} className="mt-4 h-14 w-full rounded-xl bg-[#078bfa] text-lg font-bold text-white shadow-[0_3px_9px_rgba(0,112,220,.35)] active:bg-[#0678dc]">{busy?"Loading…":"Proceed"}</button>
+            <button type="button" disabled={busy || !recharge.success} onClick={goNext} className="mt-4 h-14 w-full rounded-xl bg-[#078bfa] text-lg font-bold text-white shadow-[0_3px_9px_rgba(0,112,220,.35)] active:bg-[#0678dc]">{busy?"Loading…":"Proceed"}</button>
           </div>
 ) : <section className="mx-4 mt-5 grid min-w-0 grid-cols-1 gap-3 rounded-xl border p-4">
     <h2 className="text-lg font-bold">{submitted?"Payment submitted":seconds?"Pay "+formatCurrency(assignment.amount):"Payment link expired"}</h2>

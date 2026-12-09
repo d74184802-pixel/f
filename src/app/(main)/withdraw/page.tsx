@@ -202,6 +202,10 @@ function WithdrawUserForm() {
     withdrawRequestSchema.shape.amount.safeParse(amount).success;
   const balance = withdrawalRequirements?.withdrawableWinnings ?? 0;
   const canWithdraw = withdrawalRequirements?.isEligible ?? false;
+  const eligibilityMessage = withdrawalRequirements?.hasQualifyingRecharge === false
+    ? `Complete a recharge of at least ${formatCurrency(withdrawalRequirements.minRechargeAmount)} before withdrawing.`
+    : `Play at least ${formatCurrency(withdrawalRequirements?.minPlayAmount ?? 100)} before withdrawing. Played: ${formatCurrency(withdrawalRequirements?.totalPlayed ?? 0)}.`;
+
   const canContinue =
     amountValid && amount <= balance && canWithdraw && !isLoadingAgents;
   const isFormValid = useMemo(() => {
@@ -246,9 +250,7 @@ function WithdrawUserForm() {
       return;
     }
     if (!canWithdraw) {
-      toast.error(
-        `You must play at least ${formatCurrency(withdrawalRequirements?.minPlayAmount ?? 100)} before withdrawing.`,
-      );
+      toast.error(eligibilityMessage);
       return;
     }
     if (parsed.data.amount > balance) {
@@ -352,10 +354,7 @@ function WithdrawUserForm() {
             </div>
             {withdrawalRequirements && !canWithdraw ? (
               <p className="mt-2 text-xs text-amber-700">
-                Play at least{" "}
-                {formatCurrency(withdrawalRequirements.minPlayAmount)} before
-                withdrawing. Played:{" "}
-                {formatCurrency(withdrawalRequirements.totalPlayed)}.
+                {eligibilityMessage}
               </p>
             ) : null}
             {!isLoadingAgents && !withdrawalRequirements ? (

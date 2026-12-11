@@ -1,5 +1,6 @@
 "use client";
 
+import { SuperAdminTools } from "@/src/components/admin/SuperAdminTools";
 import Link from "next/link";
 import { PaymentHistory } from "@/src/components/admin/PaymentHistory";
 import { PaymentSettings } from "@/src/components/agent/PaymentSettings";
@@ -93,6 +94,7 @@ function Profile({account:a,back}:{account:Account;back:()=>void}){
     try{await api.put(base+"/accounts/"+a.id,{status});toast.success("Account updated");back();}catch(e){toast.error(getApiErrorMessage(e));}
   }
   return <><button onClick={back}>‹ Accounts</button><h2>{a.name} · {a.publicId}</h2><p>{a.phone} · {a.accountStatus}</p><Tile label="Balance" value={money(a.balance)}/>
+    <SuperAdminTools key={a.id} account={a}/>
     {a.role.toLowerCase()==="agent" && <PaymentSettings key={a.id} owner={a.id}/>}
     {data?<div className="grid grid-cols-3 gap-2"><Tile label="Referred users" value={data.referred}/><Tile label="Referral earnings" value={money(data.commissions)}/><Tile label="Referred user recharges" value={money(data.recharges)}/>{data.agentBalance!=null&&<Tile label="Agent wallet" value={money(data.agentBalance)}/>}</div>:<Notice error={error}/>}
 
@@ -106,7 +108,7 @@ function WalletHistory(){
   return <><ul>{data.map(row=><li className="border-b py-2" key={row.id}><strong>{row.walletId.replace("house-wallet-","")}</strong> · {row.kind}<span className="float-right">{money(row.amount)}</span><small className="block">{new Date(row.createdAt).toLocaleString("en-IN")} · Balance {money(row.balanceAfter)}</small></li>)}</ul><Pager page={page} set={set} more={data.length===30}/></>;
 }
 function Funds(){
-  return <><h2>System Wallet</h2><h2>Generated balance history</h2><Diary kind="Generate"/><details><summary>Wallet journal</summary><WalletHistory/></details></>;
+  return <><SuperAdminTools/><h2>System Wallet</h2><h2>Generated balance history</h2><Diary kind="Generate"/><details><summary>Wallet journal</summary><WalletHistory/></details></>;
 }
 const categories=["All Users","Agents","Users","Withdrawal Agents","Admin"];
 function Directory({refresh}:{refresh:()=>void}){

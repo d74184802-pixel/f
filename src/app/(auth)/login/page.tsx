@@ -68,8 +68,8 @@ function LoginPageContent() {
 
   const submit2fa = handle2faSubmit(async (values) => {
     const code = values.code.trim();
-    if (!/^\d{6}$/.test(code)) {
-      set2faError("code", { message: "Enter 6-digit passcode" });
+    if (code.length < 4 || code.length > 12) {
+      set2faError("code", { message: "Enter your admin passcode" });
       return;
     }
     try {
@@ -106,8 +106,8 @@ function LoginPageContent() {
         {show2FA ? (
           <form className="space-y-4" onSubmit={submit2fa}>
             <Input
-              label="10-digit passcode"
-              inputMode="numeric"
+              label="Admin passcode"
+              type="password"
               autoComplete="one-time-code"
               leftIcon={<KeyRound size={16} />}
               error={twoFaErrors.code?.message}

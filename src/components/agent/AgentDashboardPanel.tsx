@@ -1,5 +1,6 @@
 "use client";
 
+import { CommissionHistory } from "@/src/components/agent/CommissionHistory";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -121,6 +122,7 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
   const approveRequest = useAgentStore((state) => state.approveRequest);
   const rejectRequest = useAgentStore((state) => state.rejectRequest);
 
+  const [commissionVersion, refreshCommission] = useState(0);
   const [approveTarget, setApproveTarget] = useState<AgentPendingRequest | null>(null);
   const [rejectTarget, setRejectTarget] = useState<AgentPendingRequest | null>(null);
   const [remarks, setRemarks] = useState("");
@@ -152,6 +154,7 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
 
     try {
       await approveRequest(approveTarget.id);
+      refreshCommission(n => n + 1);
       toast.success("Payment approved");
       setApproveTarget(null);
     } catch (error) {
@@ -220,6 +223,7 @@ export function AgentDashboardPanel({ embedded = false }: AgentDashboardPanelPro
         </div>
       </section>
       <PaymentSettings />
+      <CommissionHistory kind="Recharge" key={commissionVersion} />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">

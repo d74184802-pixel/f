@@ -1,5 +1,6 @@
 "use client";
 
+import { CommissionHistory } from "@/src/components/agent/CommissionHistory";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -104,6 +105,7 @@ export function WithdrawAgentPanel() {
   const rejectAgentRequest = useWalletStore((state) => state.rejectAgentRequest);
 
   const [tab, setTab] = useState<AgentTab>("PENDING");
+  const [commissionVersion, refreshCommission] = useState(0);
   const [approveTarget, setApproveTarget] = useState<WithdrawalRequest | null>(null);
   const [rejectTarget, setRejectTarget] = useState<WithdrawalRequest | null>(null);
   const [rejectReason, setRejectReason] = useState("");
@@ -152,6 +154,7 @@ export function WithdrawAgentPanel() {
     setPendingAction("approve");
     try {
       await approveAgentRequest(approveTarget.id);
+      refreshCommission(n => n + 1);
       toast.success("Withdrawal approved");
       setApproveTarget(null);
       setTab("APPROVED");
@@ -189,6 +192,7 @@ export function WithdrawAgentPanel() {
 
   return (
     <div className="space-y-4">
+      <CommissionHistory kind="Withdrawal" key={commissionVersion} />
       <div className="flex items-stretch gap-2">
         <div className="flex min-w-0 flex-1 gap-2">
         {TABS.map((item) => (

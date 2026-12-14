@@ -19,7 +19,7 @@ export function ReferralBanner() {
               </g>
             ))}
           </svg>
-          <p className="text-[clamp(10px,2.7cqw,16px)] font-black leading-[1.18]">Refer a friend and earn ₹200 when their first deposit is confirmed.</p>
+          <p className="text-[clamp(10px,2.7cqw,16px)] font-black leading-[1.18]">Refer a friend and earn ₹150 when their first deposit is confirmed.</p>
         </div>
         <div className="flex items-end justify-between gap-2">
           <div className="w-[49%]">

@@ -34,7 +34,7 @@ export function FastwinInviteLinkScreen({
     ? buildReferralSignupLink(status.referralCode)
     : "";
   const inviteeReward = status?.signupBonus ?? 20;
-  const referrerReward = status?.referrerBonus ?? 200;
+  const referrerReward = status?.referrerBonus ?? 150;
 
   async function handleCopyAndShare(): Promise<void> {
     if (!inviteLink) {

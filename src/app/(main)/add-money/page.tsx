@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { api } from "@/src/api/axios";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { AppShell } from "@/src/components/layout/AppShell";
+import { RechargeSecurityNotice } from "@/src/components/add-money/RechargeSecurityNotice";
 import { AddMoneyHistoryList } from "@/src/components/add-money/AddMoneyHistoryList";
 import { BottomSheet } from "@/src/components/common/BottomSheet";
 import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
@@ -26,6 +27,7 @@ const QUICK_AMOUNTS=[MIN_RECHARGE_AMOUNT,560,1920,3600,5000,12000];
 const endpoint="/api/wallet/add-money-request";
 interface Assignment {id:string; requestId:string; paymentUpi:string; paymentQr:string|null; amount:number; expiresAt:string}
 export default function RechargePage(){
+  const userId=useAuthStore(state=>state.user?.id);
   const balance=useAuthStore(state=>state.user?.balance??0);
   const {history,isHistoryLoading,fetchHistory}=useAddMoneyStore();
   const [amount,setAmount]=useState(""),[utr,setUtr]=useState(""),[error,fail]=useState("");
@@ -64,6 +66,7 @@ export default function RechargePage(){
     catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}
   }
   return <AppShell><div className="min-h-full shrink-0 bg-white pb-6 text-slate-900">
+          {userId && <RechargeSecurityNotice key={userId} userId={userId} />}
           <header className="grid h-[52px] grid-cols-3 items-center bg-[#078bfa] px-4 text-white shadow-sm">
           <button type="button" onClick={() => setRecordsOpen(true)} className="justify-self-start text-sm font-semibold">Records</button>
           <h1 className="text-center text-lg font-semibold">Recharge</h1>

@@ -31,6 +31,14 @@ const HOME_LINKS = [
   },
 ];
 
+function TelegramIcon({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+      <path d="M2 10.7 20.5 3c1.2-.5 1.8.2 1.5 1.8l-3 15c-.2 1.1-.9 1.4-1.9.7L10 15.2c-.7-.5-.6-1 .1-1.6l7.1-6.5c.5-.5.1-.7-.4-.4L7.5 12.6c-.6.4-1.1.4-1.8.2L2 11.7c-.7-.2-.7-.7 0-1Z" />
+    </svg>
+  );
+}
+
 export function FloatingTelegramButton() {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
@@ -42,9 +50,7 @@ export function FloatingTelegramButton() {
         onClick={() => dialog.current?.showModal()}
         className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-[max(1rem,calc(50%_-_194px))] z-30 grid size-12 place-items-center rounded-full bg-gradient-to-b from-[#32b7ef] to-[#168bce] text-white shadow-lg ring-2 ring-white transition-transform active:scale-95"
       >
-        <svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true">
-          <path d="M2 10.7 20.5 3c1.2-.5 1.8.2 1.5 1.8l-3 15c-.2 1.1-.9 1.4-1.9.7L10 15.2c-.7-.5-.6-1 .1-1.6l7.1-6.5c.5-.5.1-.7-.4-.4L7.5 12.6c-.6.4-1.1.4-1.8.2L2 11.7c-.7-.2-.7-.7 0-1Z" />
-        </svg>
+        <TelegramIcon size={27} />
       </button>
       <dialog
         ref={dialog}
@@ -60,9 +66,7 @@ export function FloatingTelegramButton() {
               <path d="M-8 51C39 48 87 3 65 10S60 76 140 34M183 31Q236 0 266 42T334 40" fill="none" stroke="white" strokeOpacity=".45" strokeWidth="1.5" strokeDasharray="4 5" strokeLinecap="round" />
             </svg>
             <span className="relative mx-auto grid size-14 place-items-center rounded-full bg-white text-[#128ed9] shadow-lg ring-4 ring-white/20">
-              <svg viewBox="0 0 24 24" width="33" height="33" fill="currentColor" aria-hidden="true">
-                <path d="M2 10.7 20.5 3c1.2-.5 1.8.2 1.5 1.8l-3 15c-.2 1.1-.9 1.4-1.9.7L10 15.2c-.7-.5-.6-1 .1-1.6l7.1-6.5c.5-.5.1-.7-.4-.4L7.5 12.6c-.6.4-1.1.4-1.8.2L2 11.7c-.7-.2-.7-.7 0-1Z" />
-              </svg>
+              <TelegramIcon size={33} />
             </span>
             <h2 id="telegram-title" className="mt-3 text-xl font-bold tracking-tight">Fastwin on Telegram</h2>
             <button type="button" aria-label="Close" className="absolute right-2 top-2 grid size-11 place-items-center rounded-full hover:bg-white/20 focus-visible:outline-white" onClick={() => dialog.current?.close()}>

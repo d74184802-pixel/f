@@ -1,5 +1,4 @@
 import { api } from "./axios";
-import { normalizeWalletRequestStatus } from "@/src/lib/wallet/mapWalletHistory";
 import type { WithdrawalHistoryRecord } from "@/src/types/walletHistory.types";
 import type {
   CreateWithdrawalPayload,
@@ -63,13 +62,17 @@ function normalizeTransaction(raw: RawWalletTransaction): WalletTransaction {
   };
 }
 
+export async function cancelWithdrawalApi(id: string) {
+  const response = await api.put<{ balance: number }>(
+    `/api/wallet/withdraw/${encodeURIComponent(id)}/cancel`,
+  );
+  return response.data;
+}
+
 export const getWithdrawalHistoryApi = async (): Promise<WithdrawalHistoryRecord[]> => {
   const response = await api.get<WithdrawalHistoryRecord[]>("/api/wallet/withdrawal-history");
 
-  return response.data.map((record) => ({
-    ...record,
-    status: normalizeWalletRequestStatus(record.status),
-  }));
+  return response.data;
 };
 
 export const getWalletTransactionsApi = async (params?: {

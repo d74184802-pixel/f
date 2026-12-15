@@ -17,7 +17,7 @@ import { Input } from "@/src/components/common/Input";
 import { Loader } from "@/src/components/common/Loader";
 import { WithdrawAgentPanel } from "@/src/components/wallet/WithdrawAgentPanel";
 import { FastwinPageHeader } from "@/src/components/home/fastwin/FastwinPageHeader";
-import { getWithdrawalHistoryApi } from "@/src/api/wallet.api";
+import { cancelWithdrawalApi, getWithdrawalHistoryApi } from "@/src/api/wallet.api";
 import { routes } from "@/src/config/routes";
 import { useRequireAuth, useRequireWithdrawAgent } from "@/src/hooks/useAuth";
 import { loadBankDetailsFromSession } from "@/src/lib/security/bankStorage";
@@ -101,7 +101,11 @@ function WithdrawalHeader({
   );
 }
 
-function RecordCard({ record }: { record: WithdrawalHistoryRecord }) {
+function RecordCard({ record, onCancel, cancelling }: {
+  record: WithdrawalHistoryRecord;
+  onCancel: (record: WithdrawalHistoryRecord) => void;
+  cancelling: boolean;
+}) {
   const label =
     record.status === "APPROVED"
       ? "Completed"
@@ -109,13 +113,13 @@ function RecordCard({ record }: { record: WithdrawalHistoryRecord }) {
         ? "Rejected"
         : record.status === "EXPIRED"
           ? "Expired"
-          : "Pending";
+          : record.status === "CANCELLED" ? "Cancelled" : "Pending";
   const badge =
     record.status === "APPROVED"
       ? "bg-[#00a98d]"
       : record.status === "REJECTED"
         ? "bg-red-500"
-        : record.status === "EXPIRED"
+        : record.status === "EXPIRED" || record.status === "CANCELLED"
           ? "bg-slate-500"
           : "bg-amber-500";
   const date = new Date(record.createdAt);
@@ -157,6 +161,16 @@ function RecordCard({ record }: { record: WithdrawalHistoryRecord }) {
       {record.rejectionReason ? (
         <p className="mt-1 text-red-600">Reason: {record.rejectionReason}</p>
       ) : null}
+      {record.status === "PENDING" && record.paymentConfirmed === false && (
+        <button
+          type="button"
+          className="mt-3 min-h-11 w-full rounded-lg border border-red-300 bg-white font-medium text-red-700 disabled:opacity-50"
+          disabled={cancelling}
+          onClick={() => onCancel(record)}
+        >
+          {cancelling ? "Cancelling…" : "Cancel Request"}
+        </button>
+      )}
     </article>
   );
 }
@@ -177,6 +191,7 @@ function WithdrawUserForm() {
   const [view, setView] = useState<WithdrawView>("amount");
   const [records, setRecords] = useState<WithdrawalHistoryRecord[]>([]);
   const [recordsLoading, setRecordsLoading] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [recordsError, setRecordsError] = useState<string | null>(null);
   const savedBank = loadBankDetailsFromSession();
 
@@ -228,6 +243,23 @@ function WithdrawUserForm() {
       setRecordsError(getSafeApiErrorMessage(error));
     } finally {
       setRecordsLoading(false);
+    }
+  }
+
+  async function cancelRequest(record: WithdrawalHistoryRecord) {
+    if (cancelling || !window.confirm(
+      `Cancel your ${formatCurrency(record.amount)} withdrawal and return the funds to your wallet?`,
+    )) return;
+    setCancelling(true);
+    try {
+      const { balance } = await cancelWithdrawalApi(record.id);
+      useAuthStore.getState().applyBalanceFromBackend(balance);
+      toast.success("Withdrawal cancelled. Funds returned to your wallet.");
+    } catch (error) {
+      toast.error(getSafeApiErrorMessage(error));
+    } finally {
+      await Promise.allSettled([loadRecords(), fetchWithdrawAgents(), useWalletStore.getState().hydrateWallet()]);
+      setCancelling(false);
     }
   }
 
@@ -303,7 +335,7 @@ function WithdrawUserForm() {
           ) : (
             <>
               {records.map((record) => (
-                <RecordCard key={record.id} record={record} />
+                <RecordCard key={record.id} record={record} cancelling={cancelling} onCancel={cancelRequest} />
               ))}
               {records.length === 100 ? (
                 <p className="py-2 text-center text-xs text-slate-500">

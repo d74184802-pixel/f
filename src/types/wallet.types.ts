@@ -40,7 +40,7 @@ export interface WithdrawalRequestUser {
   balance?: number;
 }
 
-export type WithdrawalRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type WithdrawalRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 
 export interface WithdrawalRequest {
   id: string;

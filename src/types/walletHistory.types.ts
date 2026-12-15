@@ -17,6 +17,7 @@ export interface WalletHistoryEntry {
 }
 
 export interface WithdrawalHistoryRecord {
+  paymentConfirmed: boolean;
   id: string;
   amount: number;
   status: string;

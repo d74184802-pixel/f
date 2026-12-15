@@ -1,5 +1,7 @@
 "use client";
 
+import { FloatingTelegramButton } from "@/src/components/home/TelegramCommunityCard";
+
 import Link, { useLinkStatus } from "next/link";
 import { CalendarCheck, Gift, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
@@ -151,6 +153,7 @@ export default function HomePage() {
           ))}
         </section>
       </div>
+      <FloatingTelegramButton />
     </AppShell>
   );
 }

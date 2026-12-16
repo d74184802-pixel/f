@@ -110,12 +110,62 @@ function WalletHistory(){
 function Funds(){
   return <><SuperAdminTools/><h2>System Wallet</h2><h2>Generated balance history</h2><Diary kind="Generate"/><details><summary>Wallet journal</summary><WalletHistory/></details></>;
 }
-const categories=["All Users","Agents","Users","Withdrawal Agents","Admin"];
+type CommissionTotals = { recharge: number; withdrawal: number; total: number };
+type CommissionReport = CommissionTotals & {
+  count: number;
+  more: boolean;
+  entries: (CommissionTotals & { id: string; publicId: number | null; name: string })[];
+};
+
+function AgentCommissions() {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [version, reload] = useState(0);
+  const params = new URLSearchParams({ search, page: String(page) });
+  const { data, error } = useReport<CommissionReport>("/agent-commissions?" + params, version);
+  return <>
+    <div className="flex items-center justify-between gap-2">
+      <h2 className="font-bold">Agent commissions · All time</h2>
+      <button className="p-2 text-sky-700" onClick={() => reload(v => v + 1)}>Refresh</button>
+    </div>
+    <input type="search" maxLength={100} aria-label="Find agent by name or ID"
+      placeholder="Search by agent name or ID" className="w-full rounded-lg border bg-white p-3"
+      value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
+    {!data ? <Notice error={error} /> : <>
+      <p className="text-sm text-slate-600">{data.count} {data.count === 1 ? "agent" : "agents"} · Totals across all matching pages</p>
+      <div className="grid grid-cols-3 gap-2 text-sm">
+        <Tile label="Recharge" value={money(data.recharge)} />
+        <Tile label="Withdrawal" value={money(data.withdrawal)} />
+        <Tile label="Total earned" value={money(data.total)} />
+      </div>
+      {!data.count && <p>No matching agents.</p>}
+      {data.entries.map(row => (
+        <article key={row.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 break-words">
+              <strong>{row.name}</strong>
+              <p className="break-all text-xs text-slate-500">ID: {row.publicId ?? row.id}</p>
+            </div>
+            <strong className="text-violet-700">Total {money(row.total)}</strong>
+          </div>
+          <dl className="mt-2 grid grid-cols-2 gap-2 border-t pt-2 text-sm">
+            <div><dt className="text-slate-500">Recharge</dt><dd>{money(row.recharge)}</dd></div>
+            <div><dt className="text-slate-500">Withdrawal</dt><dd>{money(row.withdrawal)}</dd></div>
+          </dl>
+        </article>
+      ))}
+      {(page > 1 || data.more) && <Pager page={page} set={setPage} more={data.more} />}
+    </>}
+  </>;
+}
+
+const categories=["All Users","Agents","Users","Withdrawal Agents","Admin","Agent Commissions"];
 function Directory({refresh}:{refresh:()=>void}){
   const [category,set]=useState("All Users");
   return <><nav aria-label="Account categories" className="flex flex-wrap gap-2">{categories.map(c=>
     <button key={c} aria-pressed={category===c} className={category===c?"rounded bg-sky-100 p-2":"p-2"} onClick={()=>set(c)}>{c}</button>
-  )}</nav><Accounts key={category} type={category} refresh={refresh}/></>;
+  )}</nav>{category === "Agent Commissions" ? <AgentCommissions /> :
+    <Accounts key={category} type={category} refresh={refresh}/>}</>;
 }
 export default function AdminDashboardPage(){
   useRequireAdmin();useSessionSync();

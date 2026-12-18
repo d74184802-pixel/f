@@ -82,9 +82,9 @@ function RequestCard({
         ) : null}
       </div>
 
-      {isPending && onApprove && onReject ? (
+      {isPending && onReject ? (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="sky" size="sm" className="w-full rounded-xl" disabled={isBusy} onClick={onApprove}>
+          <Button type="button" variant="sky" size="sm" className="w-full rounded-xl" disabled={isBusy || !onApprove} onClick={onApprove}>
             Approve
           </Button>
           <Button type="button" variant="secondary" size="sm" className="w-full" disabled={isBusy} onClick={onReject}>
@@ -142,12 +142,18 @@ export function WithdrawAgentPanel() {
   );
 
   const filteredRequests = useMemo(
-    () => agentRequests.filter((request) => request.status === tab),
+    () => {
+      const rows = agentRequests.filter((request) => request.status === tab);
+      // The API orders by createdAt and ID descending. Keep history newest first.
+      return tab === "PENDING" ? rows.reverse() : rows;
+    },
     [agentRequests, tab],
   );
 
   const confirmApprove = async (): Promise<void> => {
-    if (!approveTarget) {
+    if (!approveTarget || approveTarget.id !== filteredRequests[0]?.id) {
+      setApproveTarget(null);
+      toast.error("The queue changed. Check the oldest pending withdrawal.");
       return;
     }
 
@@ -160,6 +166,8 @@ export function WithdrawAgentPanel() {
       setTab("APPROVED");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to approve withdrawal");
+      setApproveTarget(null);
+      await fetchAgentRequests().catch(() => toast.error("Could not refresh withdrawal requests"));
     } finally {
       setPendingAction(null);
     }
@@ -237,7 +245,12 @@ export function WithdrawAgentPanel() {
       ) : null}
 
       <div className="space-y-3">
-        {filteredRequests.map((request) => {
+        {tab === "PENDING" && filteredRequests.length > 1 && (
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Oldest first. Pay and approve the first request before moving to the next.
+          </p>
+        )}
+        {filteredRequests.map((request, index) => {
           const isBusy = actionRequestId === request.id;
 
           return (
@@ -245,7 +258,7 @@ export function WithdrawAgentPanel() {
               key={request.id}
               request={request}
               isBusy={isBusy}
-              onApprove={tab === "PENDING" ? () => setApproveTarget(request) : undefined}
+              onApprove={tab === "PENDING" && index === 0 ? () => setApproveTarget(request) : undefined}
               onReject={
                 tab === "PENDING"
                   ? () => {

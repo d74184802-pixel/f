@@ -44,7 +44,6 @@ function toWithdrawalPayload(
   const ifscCode = values.ifscCode.trim();
   const bankName = values.bankName.trim();
   return {
-    withdrawalAgentId: values.withdrawalAgentId,
     amount: values.amount,
     upiId: values.upiId,
     ...(accountHolderName ? { accountHolderName } : {}),
@@ -178,7 +177,6 @@ function RecordCard({ record, onCancel, cancelling }: {
 function WithdrawUserForm() {
   const router = useRouter();
 
-  const withdrawAgents = useWalletStore((state) => state.withdrawAgents);
   const withdrawalRequirements = useWalletStore(
     (state) => state.withdrawalRequirements,
   );
@@ -203,7 +201,6 @@ function WithdrawUserForm() {
     formState: { errors },
   } = useForm<WithdrawRequestFormValues>({
     defaultValues: {
-      withdrawalAgentId: "",
       upiId: savedBank.upiId ?? "",
       accountHolderName: "",
       accountNumber: savedBank.accountNumber ?? "",
@@ -429,31 +426,6 @@ function WithdrawUserForm() {
             </span>
           </p>
           <form onSubmit={submit} className="space-y-4">
-            <label className="block text-sm font-medium text-slate-700">
-              Select Withdrawal Agent
-              {isLoadingAgents ? (
-                <div className="flex justify-center py-3">
-                  <Loader />
-                </div>
-              ) : (
-                <select
-                  {...register("withdrawalAgentId")}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-950 outline-none focus:border-sky-400"
-                >
-                  <option value="">Choose an agent</option>
-                  {withdrawAgents.map((agent) => (
-                    <option key={agent.id} value={agent.id}>
-                      {agent.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {errors.withdrawalAgentId?.message ? (
-                <span className="mt-1 block text-xs text-red-600">
-                  {errors.withdrawalAgentId.message}
-                </span>
-              ) : null}
-            </label>
             <Input
               label="UPI ID"
               inputMode="email"

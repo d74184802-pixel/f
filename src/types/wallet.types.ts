@@ -61,7 +61,6 @@ export interface WithdrawalRequest {
 }
 
 export interface CreateWithdrawalPayload {
-  withdrawalAgentId: string;
   amount: number;
   upiId: string;
   accountHolderName?: string;

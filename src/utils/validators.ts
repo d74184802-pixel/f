@@ -147,7 +147,6 @@ export const withdrawRequestSchema = z.object({
       `Minimum withdrawal is ${MIN_WITHDRAWAL_AMOUNT}`,
     )
     .max(MAX_WITHDRAWAL_AMOUNT, `Maximum withdrawal is ${MAX_WITHDRAWAL_AMOUNT}`),
-  withdrawalAgentId: z.string().min(1, "Select a withdrawal agent"),
   upiId: z
     .string()
     .trim()

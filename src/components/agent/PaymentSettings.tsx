@@ -5,6 +5,7 @@ import { api } from "@/src/api/axios";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 
 interface Settings {
+  reportedSecurityDeposit?: string | null;
   upiId:string; qrUrl:string|null; qrPublicId:string|null; available:boolean;
   isActive:boolean; remaining:number; reserved:number; pending:number;
   pendingRequests?:{requestId:string;status:string;amount:number;screenshotUrl?:string|null}[]; expiryMinutes:number; history?:{requestId:string;status:string;amount:number;screenshotUrl?:string|null}[];
@@ -27,6 +28,7 @@ export function PaymentSettings({owner}:{owner?:string}){
     {owner && <button type="button" disabled={busy} onClick={async()=>{working(true);fail("");try{await reload();}catch(e){fail(getSafeApiErrorMessage(e));}finally{working(false);}}}>Refresh payment details</button>}
     {data&&<fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-3 [&_button]:rounded-lg [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
       <p className="break-all">UPI ID: {data.upiId}</p>
+      {owner && <p>Security deposit (self-reported): {data.reportedSecurityDeposit ? `₹${data.reportedSecurityDeposit}` : "Not reported"}</p>}
       {data.qrUrl&&<img src={data.qrUrl} width="160" height="160" alt="Agent payment QR" />}
       <p>{data.pending} pending · ₹{data.reserved} reserved · ₹{data.remaining} available</p>
       {owner?<form key={JSON.stringify(data)} className="grid gap-2" onSubmit={event=>{

@@ -104,6 +104,52 @@ textarea {
   backdrop-filter: blur(18px);
 }
 
+.timed-color-card {
+  container-type: inline-size;
+}
+
+.timed-color-card > header > :first-child,
+.timed-color-card td {
+  overflow-wrap: anywhere;
+}
+
+.timed-color-card > header > :last-child {
+  flex-shrink: 0;
+}
+
+.timed-color-card + .bet-bottom-sheet-overlay .bet-bottom-sheet-panel {
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.timed-color-card table {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.timed-color-card :is(th, td) {
+  padding-inline: 0.25rem;
+}
+
+.timed-color-card th:first-child {
+  width: 33%;
+}
+
+.timed-color-card th:nth-child(3) {
+  width: 17%;
+}
+
+@container (max-width: 335px) {
+  .timed-color-card table {
+    font-size: 11px;
+  }
+
+  .timed-color-card :is(th, td) {
+    padding-inline: 0.125rem;
+  }
+}
+
 @utility neon-border {
   box-shadow:
     inset 0 0 0 1px rgba(16, 185, 129, 0.18),

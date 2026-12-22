@@ -8,6 +8,7 @@ import { api } from "@/src/api/axios";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { RechargeSecurityNotice } from "@/src/components/add-money/RechargeSecurityNotice";
+import { SecurityDepositForm } from "@/src/components/add-money/SecurityDepositForm";
 import { AddMoneyHistoryList } from "@/src/components/add-money/AddMoneyHistoryList";
 import { BottomSheet } from "@/src/components/common/BottomSheet";
 import { useAddMoneyStore } from "@/src/store/useAddMoneyStore";
@@ -28,6 +29,7 @@ const endpoint="/api/wallet/add-money-request";
 interface Assignment {id:string; requestId:string; paymentUpi:string; paymentQr:string|null; amount:number; expiresAt:string}
 export default function RechargePage(){
   const userId=useAuthStore(state=>state.user?.id);
+  const isAgent=useAuthStore(state=>state.role==="agent");
   const balance=useAuthStore(state=>state.user?.balance??0);
   const {history,isHistoryLoading,fetchHistory}=useAddMoneyStore();
   const [amount,setAmount]=useState(""),[utr,setUtr]=useState(""),[error,fail]=useState("");
@@ -89,6 +91,7 @@ export default function RechargePage(){
               {QUICK_AMOUNTS.map((quickAmount) => <button key={quickAmount} type="button" aria-pressed={amount === String(quickAmount)} onClick={() => { setAmount(String(quickAmount)); fail(""); }} className={clsx("h-12 rounded-md text-base font-semibold transition", amount === String(quickAmount) ? "bg-[#cceafb] text-[#0877bd] ring-2 ring-[#078bfa]" : "bg-[#e9f5fa] text-slate-700")}>₹{quickAmount}</button>)}
             </div>
             <button type="button" disabled={busy || !recharge.success} onClick={goNext} className="mt-4 h-14 w-full rounded-xl bg-[#078bfa] text-lg font-bold text-white shadow-[0_3px_9px_rgba(0,112,220,.35)] active:bg-[#0678dc]">{busy?"Loading…":"Proceed"}</button>
+            {isAgent && userId && <SecurityDepositForm key={userId} />}
           </div>
 ) : <section className="mx-4 mt-5 grid min-w-0 grid-cols-1 gap-3 rounded-xl border p-4">
     <h2 className="text-lg font-bold">{submitted?"Payment submitted":seconds?"Pay "+formatCurrency(assignment.amount):"Payment link expired"}</h2>

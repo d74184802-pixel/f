@@ -141,8 +141,8 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
       }))
     : publicRows;
   return (
-    <AppShell>
-      <main className="glass-card rounded-xl">
+    <AppShell reserveTabSpace>
+      <section className="glass-card timed-color-card w-full min-w-0 shrink-0 rounded-xl">
         <h1 className="px-3 pt-3 text-lg font-bold">
           {game === "PARITY" ? "Parity" : "Sapre"}
         </h1>
@@ -194,13 +194,13 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
             {state && !state.results.length && "Waiting for the first result"}
           </div>
         </section>
-        <div className="flex">
+        <div className="flex border-b border-slate-200 dark:border-white/10">
           {["Everyone’s Order", "My Order"].map((label, i) => (
             <button
               key={label}
               className={
-                "flex-1 py-3 font-semibold " +
-                (mine === Boolean(i) ? "border-b-2 text-emerald-700" : "")
+                "min-w-0 flex-1 border-b-2 px-1 py-3 text-sm font-semibold " +
+                (mine === Boolean(i) ? "border-emerald-600 text-emerald-700" : "border-transparent")
               }
               onClick={() => setMine(Boolean(i))}
             >
@@ -217,16 +217,16 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
             emptyMessage="No orders for this round yet."
           />
         )}
-        {mine && (
-          <ul className="max-h-80 overflow-auto p-3">
+        {mine && orders.length > 0 && (
+          <ul className="px-3 pb-2">
             {orders.map((o) => (
               <li
                 key={o.id}
-                className="flex justify-between border-b py-2 text-sm"
+                className="grid grid-cols-[1fr_1fr_1.5fr] items-center gap-2 border-b py-3 text-sm tabular-nums [overflow-wrap:anywhere] last:border-0"
               >
                 <span>{o.color ?? o.number}</span>
                 <span>₹{o.amount}</span>
-                <span>
+                <span className="text-right">
                   {o.status}
                   {o.winAmount ? " +₹" + o.winAmount : ""}
                 </span>
@@ -239,20 +239,20 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
             {state ? "No orders yet" : "Loading round…"}
           </p>
         )}
-        <BetModal
-          isOpen={Boolean(ticket)}
-          betType={ticket ? (color ? "color" : "number") : null}
-          selectedColor={color}
-          selectedNumber={number}
-          defaultAmount={amount}
-          balance={state?.balance ?? 0}
-          isLocked={locked}
-          isLoading={busy}
-          onAmountChange={setAmount}
-          onClose={() => setTicket(undefined)}
-          onConfirm={confirm}
-        />
-      </main>
+      </section>
+      <BetModal
+        isOpen={Boolean(ticket)}
+        betType={ticket ? (color ? "color" : "number") : null}
+        selectedColor={color}
+        selectedNumber={number}
+        defaultAmount={amount}
+        balance={state?.balance ?? 0}
+        isLocked={locked}
+        isLoading={busy}
+        onAmountChange={setAmount}
+        onClose={() => setTicket(undefined)}
+        onConfirm={confirm}
+      />
     </AppShell>
   );
 }

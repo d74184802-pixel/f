@@ -20,9 +20,10 @@ const HIDE_NAVBAR_PATHS = new Set<string>([
 
 interface AppShellProps {
   children: React.ReactNode;
+  reserveTabSpace?: boolean;
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, reserveTabSpace = false }: AppShellProps) {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const immersive = IMMERSIVE_PATHS.has(pathname);
@@ -33,7 +34,7 @@ export function AppShell({ children }: AppShellProps) {
   const isRechargePage = pathname === routes.addMoney;
   const isWithdrawPage = pathname === routes.withdraw;
 
-  const scrollAboveTabs = isRechargePage || isWithdrawPage || pathname === routes.transfer;
+  const scrollAboveTabs = reserveTabSpace || isRechargePage || isWithdrawPage || pathname === routes.transfer;
 
   return (
     <div className="h-dvh bg-slate-100 text-slate-950 transition-colors dark:bg-slate-950 dark:text-white">

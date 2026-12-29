@@ -19,12 +19,8 @@ import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useAviatorStore } from "@/src/store/useAviatorStore";
 import { formatCurrency } from "@/src/utils/formatCurrency";
+import { countdownSeconds } from "@/src/utils/aviatorCountdown";
 import type { AviatorBetSlot } from "@/src/types/aviator.types";
-
-function bettingSecondsLeft(bettingEndsAt: string | undefined): number {
-  if (!bettingEndsAt) return 0;
-  return Math.max(0, Math.ceil((new Date(bettingEndsAt).getTime() - Date.now()) / 1000));
-}
 
 export default function AviatorPage() {
   useAviatorLifecycle();
@@ -49,16 +45,16 @@ export default function AviatorPage() {
   const setSlotAutoEnabled = useAviatorStore((state) => state.setSlotAutoEnabled);
 
   const phase = round?.phase ?? "betting";
+  const deadline = useAviatorStore((state) => state.bettingDeadline);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
-    setSecondsLeft(bettingSecondsLeft(round?.bettingEndsAt));
     if (phase !== "betting") return;
-    const id = window.setInterval(() => {
-      setSecondsLeft(bettingSecondsLeft(round?.bettingEndsAt));
-    }, 500);
+    const update = () => setSecondsLeft(countdownSeconds(deadline));
+    update();
+    const id = window.setInterval(update, 100);
     return () => window.clearInterval(id);
-  }, [round?.bettingEndsAt, phase]);
+  }, [deadline, phase]);
 
   async function handlePlace(slot: AviatorBetSlot): Promise<void> {
     try {
@@ -173,7 +169,7 @@ export default function AviatorPage() {
             autoEnabled={slotDrafts[slot].autoEnabled}
             activeBet={getBetForSlot(slot)}
             displayMultiplier={displayMultiplier}
-            disabled={isHydrating || isPaused}
+            disabled={isHydrating || isPaused || (phase === "betting" && secondsLeft === 0)}
             isPlacing={isPlacingBet[slot]}
             isCashingOut={isCashingOut[slot]}
             onAmountChange={(value) => setSlotAmount(slot, value)}

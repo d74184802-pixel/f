@@ -10,6 +10,7 @@ import {
 } from "@/src/api/aviator.api";
 import { aviatorMockEngine } from "@/src/services/aviator.mock";
 import { useAuthStore } from "@/src/store/useAuthStore";
+import { bettingDeadline } from "@/src/utils/aviatorCountdown";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { betSchema } from "@/src/utils/validators";
 import {
@@ -36,6 +37,7 @@ interface SlotDraft {
 
 interface AviatorState {
   round: AviatorRound | null;
+  bettingDeadline: number;
   displayMultiplier: number;
   myBets: AviatorBet[];
   recentCrashes: AviatorCrashHistoryItem[];
@@ -123,6 +125,7 @@ function stopDisplayLoop(): void {
 
 export const useAviatorStore = create<AviatorState>((set, get) => ({
   round: null,
+  bettingDeadline: 0,
   displayMultiplier: 1,
   myBets: [],
   recentCrashes: [],
@@ -195,6 +198,7 @@ export const useAviatorStore = create<AviatorState>((set, get) => ({
     }
     set({
       round,
+      bettingDeadline: bettingDeadline(round),
       displayMultiplier,
       myBets: state.myBets,
       recentCrashes: mergeCrashHistory(state.recentCrashes),
@@ -208,6 +212,7 @@ export const useAviatorStore = create<AviatorState>((set, get) => ({
     const previousId = get().round?.id;
     set({
       round: safe,
+      bettingDeadline: bettingDeadline(safe),
       displayMultiplier: computeDisplayMultiplier(safe),
       lastWin: safe?.phase === "betting" && safe.id !== previousId ? null : get().lastWin,
       myBets: safe?.id !== previousId ? get().myBets.filter((bet) => bet.roundId === safe?.id) : get().myBets,

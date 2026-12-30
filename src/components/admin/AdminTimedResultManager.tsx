@@ -58,9 +58,7 @@ function colorLabelLine(colors: ApiColor[]): string {
     .join(" + ");
 }
 
-function sourceLabel(
-  source: TimedAdminDashboard["round"]["source"]
-): string {
+function sourceLabel(source: TimedAdminDashboard["round"]["source"]): string {
   if (source === "ADMIN_MANUAL") return "Admin saved";
   if (source === "QUEUE_PREVIEW") return "Queue preview";
   return "Auto-calculated";
@@ -80,8 +78,7 @@ interface ColorPickerProps {
 }
 
 function ColorPicker({ number, disabled, onSelectColor }: ColorPickerProps) {
-  const activeColors =
-    number !== null ? defaultApiColorsForNumber(number) : [];
+  const activeColors = number !== null ? defaultApiColorsForNumber(number) : [];
   const dual = number !== null && isDualColorNumber(number);
 
   return (
@@ -109,7 +106,7 @@ function ColorPicker({ number, disabled, onSelectColor }: ColorPickerProps) {
                 isActive
                   ? `ring-2 ring-slate-900 ring-offset-1 ${meta.glowClassName}`
                   : "opacity-45 hover:opacity-80",
-                disabled && "cursor-not-allowed opacity-25"
+                disabled && "cursor-not-allowed opacity-25",
               )}
             />
           );
@@ -155,7 +152,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
   const [queueDrafts, setQueueDrafts] = useState<Record<string, string>>({});
   const [queueReasons, setQueueReasons] = useState<Record<string, string>>({});
   const [confirmAction, setConfirmAction] = useState<PendingConfirm | null>(
-    null
+    null,
   );
   const [unsafeWarning, setUnsafeWarning] =
     useState<PendingUnsafeWarning | null>(null);
@@ -224,7 +221,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
     });
     const clock = setInterval(
       () => setNow(Date.now() + offsetRef.current),
-      250
+      250,
     );
 
     return () => {
@@ -337,7 +334,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
         toast.success(
           action.number === null
             ? "Current round reset to automatic"
-            : `Saved result No. ${action.number} for ${action.id}`
+            : `Saved result No. ${action.number} for ${action.id}`,
         );
         if (!res.safe && res.warning) {
           setUnsafeWarning({
@@ -511,7 +508,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                     {data.lastPublished.settledAt ? (
                       <p>
                         {new Date(
-                          data.lastPublished.settledAt
+                          data.lastPublished.settledAt,
                         ).toLocaleTimeString()}
                       </p>
                     ) : null}
@@ -611,7 +608,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                   "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase",
                   isLockPhase
                     ? "bg-amber-500/20 text-amber-800"
-                    : "bg-emerald-500/20 text-emerald-800"
+                    : "bg-emerald-500/20 text-emerald-800",
                 )}
               >
                 {isLockPhase ? "Locked (≤5s)" : "Editable"}
@@ -619,7 +616,9 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
             </div>
 
             <label className="block">
-              <span className="text-xs text-slate-600">Winning number (0–9)</span>
+              <span className="text-xs text-slate-600">
+                Winning number (0–9)
+              </span>
               <select
                 aria-label="Current round winning number"
                 value={currentNumber}
@@ -629,8 +628,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
               >
                 {NUMBER_CHOICES.map((num) => (
                   <option key={num} value={num}>
-                    {num} ·{" "}
-                    {colorLabelLine(defaultApiColorsForNumber(num))}
+                    {num} · {colorLabelLine(defaultApiColorsForNumber(num))}
                   </option>
                 ))}
               </select>
@@ -661,7 +659,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                     "rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase",
                     selectedOutcomeRisk.affordable
                       ? "bg-emerald-500/20 text-emerald-800"
-                      : "bg-red-500/20 text-red-700"
+                      : "bg-red-500/20 text-red-700",
                   )}
                 >
                   {selectedOutcomeRisk.affordable ? "Safe" : "Low funds"}
@@ -780,7 +778,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                         const targetNum =
                           parsedNumber !== null &&
                           defaultApiColorsForNumber(parsedNumber).includes(
-                            color
+                            color,
                           )
                             ? parsedNumber
                             : DEFAULT_NUMBER_BY_COLOR[color];
@@ -918,7 +916,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                         className={clsx(
                           "border-t border-slate-200",
                           isRecommended && "bg-emerald-400/10",
-                          !outcome.affordable && "bg-red-500/5"
+                          !outcome.affordable && "bg-red-500/5",
                         )}
                       >
                         <td className="px-2 py-2 font-black text-slate-900">
@@ -940,7 +938,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                             "px-2 py-2 text-right font-semibold",
                             outcome.projectedBalance >= 0
                               ? "text-emerald-700"
-                              : "text-red-700"
+                              : "text-red-700",
                           )}
                         >
                           {formatCurrency(outcome.projectedBalance)}
@@ -956,7 +954,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                               "ml-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase",
                               outcome.affordable
                                 ? "bg-emerald-500/20 text-emerald-800"
-                                : "bg-red-500/20 text-red-700"
+                                : "bg-red-500/20 text-red-700",
                             )}
                           >
                             {outcome.affordable ? "Safe" : "Unsafe"}
@@ -1019,7 +1017,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
           </section>
 
           {/* Transparent Audit History */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-800">
+          {/* <section className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-800">
             <h2 className="mb-2 text-sm font-black text-slate-900">
               Audit history
             </h2>
@@ -1054,7 +1052,7 @@ export function AdminTimedResultManager({ game }: { game: TimedColorGame }) {
                 ))}
               </div>
             )}
-          </section>
+          </section> */}
         </div>
       ) : null}
 

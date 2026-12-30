@@ -14,6 +14,21 @@ import type { RoundOrderBet } from "@/src/types/roundOrder.types";
 
 export interface ServerToClientEvents {
   "parity:changed": (kind: "bets" | "control" | "settlement") => void;
+  "timed:changed": (payload: {
+    game: "PARITY" | "SAPRE";
+    kind: "bets" | "control" | "settlement";
+  }) => void;
+  "timed:result": (payload: {
+    game: "PARITY" | "SAPRE";
+    roundId: string;
+    resultNumber: number;
+    resultColor: string;
+    settledAt: string;
+  }) => void;
+  "timed:queueUpdated": (payload: {
+    game: "PARITY" | "SAPRE";
+    at: string;
+  }) => void;
   "timer:update": (data: { timer: number }) => void;
   "result:published": (data: {
     result?: { number: number; colors: string[] };
@@ -58,6 +73,8 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
   "parity:join": () => void;
   "parity:leave": () => void;
+  "timed:join": (game: "PARITY" | "SAPRE") => void;
+  "timed:leave": (game: "PARITY" | "SAPRE") => void;
   "round:join": (roundId: string) => void;
   "wallet:join": () => void;
   /** Join the authenticated agent room for payment-request alerts. */

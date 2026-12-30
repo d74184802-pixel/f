@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { watchParity } from "@/src/services/paritySync";
+import {
+  watchTimedColor,
+  type TimedPublishedResultEvent,
+} from "@/src/services/timedColorSync";
 import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 import { AppShell } from "@/src/components/layout/AppShell";
@@ -72,7 +75,25 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
         if (!controller.signal.aborted) setError(getApiErrorMessage(err));
       }
     }
-    const stop = watchParity(sync, 3000, game === "PARITY");
+    const handleLiveResult = (event: TimedPublishedResultEvent) => {
+      if (controller.signal.aborted) return;
+      setState((prev) => {
+        if (!prev) return prev;
+        const nextItem = {
+          id: event.roundId,
+          resultNumber: event.resultNumber,
+          resultColor: event.resultColor,
+        };
+        const rest = prev.results.filter((r) => r.id !== nextItem.id);
+        return {
+          ...prev,
+          results: [nextItem, ...rest].slice(0, 50),
+        };
+      });
+    };
+    const stop = watchTimedColor(game, sync, 3000, {
+      onResult: handleLiveResult,
+    });
     const clock = setInterval(() => setNow(Date.now() + offset.current), 250);
     return () => {
       controller.abort();
@@ -145,9 +166,6 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
       <section className="glass-card timed-color-card w-full min-w-0 shrink-0 rounded-xl">
         <h1 className="px-3 pt-3 text-lg font-bold">
           {game === "PARITY" ? "Parity" : "Sapre"}
-          {game === "PARITY" && state && <span className="ml-2 text-xs font-medium">
-            {state.manual ? "Admin scheduled before betting" : "Automatic draw"}
-          </span>}
         </h1>
         {state?.paused && <p role="status" className="px-3 text-sm text-amber-700">Betting paused. Accepted bets will still settle.</p>}
         {error && (

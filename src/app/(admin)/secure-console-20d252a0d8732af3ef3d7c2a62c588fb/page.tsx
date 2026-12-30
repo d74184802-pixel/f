@@ -87,7 +87,23 @@ function Accounts({type,refresh}:{type:string;refresh:()=>void}){
   {data?<>{data.map(a=><button className="flex w-full justify-between border-b py-3 text-left" key={a.id} onClick={()=>open(a)}><span>{a.name} · {a.publicId}<small className="block">{a.phone} · {a.accountStatus}</small></span>{money(a.balance)}</button>)}<Pager page={page} set={set} more={data.length===30}/></>:<Notice error={error}/>}</>;
 }
 function Profile({account:a,back}:{account:Account;back:()=>void}){
-  const {data,error}=useReport<{commissions:number;referred:number;recharges:number;agentBalance?:number}>("/accounts/"+a.id);
+  const {data,error}=useReport<{commissions:number;referred:number;recharges:number;agentBalance?:number;withdrawalAssignment?:boolean}>("/accounts/"+a.id);
+  const [assignment, setAssignment] = useState<boolean>();
+  const [savingAssignment, setSavingAssignment] = useState(false);
+  const enabled = assignment ?? data?.withdrawalAssignment;
+  async function toggleAssignment() {
+    if (savingAssignment || enabled === undefined) return;
+    setSavingAssignment(true);
+    try {
+      const response = await api.put<{enabled:boolean}>(base+"/accounts/"+a.id+"/withdrawal-assignment",{enabled:!enabled});
+      setAssignment(response.data.enabled);
+      toast.success("Withdrawal assignment updated");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    } finally {
+      setSavingAssignment(false);
+    }
+  }
   const [kind,set]=useState("");
   async function change(status:string){
     if(!confirm(status+" · "+a.name+" ("+a.publicId+")?"))return;
@@ -95,6 +111,18 @@ function Profile({account:a,back}:{account:Account;back:()=>void}){
   }
   return <><button onClick={back}>‹ Accounts</button><h2>{a.name} · {a.publicId}</h2><p>{a.phone} · {a.accountStatus}</p><Tile label="Balance" value={money(a.balance)}/>
     <SuperAdminTools key={a.id} account={a}/>
+    {a.role === "WITHDRAW_AGENT" && enabled !== undefined && (
+      <section className="flex items-center justify-between gap-3 rounded-xl border bg-white p-3">
+        <div><strong>New withdrawal requests</strong>
+          <p className="text-xs text-slate-600">Existing requests stay assigned. Only active accounts receive new requests.</p>
+        </div>
+        <button type="button" role="switch" aria-label="New withdrawal requests" aria-checked={enabled}
+          disabled={savingAssignment} onClick={toggleAssignment}
+          className={"min-h-11 min-w-16 rounded-full font-bold text-white disabled:opacity-50 "+(enabled?"bg-emerald-700":"bg-slate-600")}>
+          {enabled ? "ON" : "OFF"}
+        </button>
+      </section>
+    )}
     {a.role.toLowerCase()==="agent" && <PaymentSettings key={a.id} owner={a.id}/>}
     {data?<div className="grid grid-cols-3 gap-2"><Tile label="Referred users" value={data.referred}/><Tile label="Referral earnings" value={money(data.commissions)}/><Tile label="Referred user recharges" value={money(data.recharges)}/>{data.agentBalance!=null&&<Tile label="Agent wallet" value={money(data.agentBalance)}/>}</div>:<Notice error={error}/>}
 

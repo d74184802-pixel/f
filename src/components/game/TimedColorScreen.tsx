@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { watchParity } from "@/src/services/paritySync";
 import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 import { AppShell } from "@/src/components/layout/AppShell";
@@ -27,6 +28,8 @@ interface Order {
   winAmount?: number;
 }
 interface Snapshot {
+  paused: boolean;
+  manual: boolean;
   round: GameRound;
   now: number;
   balance: number;
@@ -53,7 +56,6 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
   const offset = useRef(0);
   useEffect(() => {
     const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
     async function sync() {
       try {
         const { data } = await api.get<Snapshot>(url, {
@@ -63,27 +65,25 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
         offset.current = data.now - Date.now();
         setNow(data.now);
         setState(data);
-        setTicket((old) => (old?.roundId === data.round.id ? old : undefined));
+        setTicket((old) => (!data.paused && old?.roundId === data.round.id ? old : undefined));
         useAuthStore.getState().applyBalanceFromBackend(data.balance);
         setError("");
       } catch (err) {
         if (!controller.signal.aborted) setError(getApiErrorMessage(err));
-      } finally {
-        if (!controller.signal.aborted) timer = setTimeout(sync, 3000);
       }
     }
-    void sync();
+    const stop = watchParity(sync, 3000, game === "PARITY");
     const clock = setInterval(() => setNow(Date.now() + offset.current), 250);
     return () => {
       controller.abort();
-      clearTimeout(timer);
+      stop();
       clearInterval(clock);
     };
-  }, [url, revision]);
+  }, [url, revision, game]);
   const seconds = state
     ? Math.max(0, Math.ceil((Date.parse(state.round.endsAt) - now) / 1000))
     : 0;
-  const locked = seconds <= 5 || Boolean(error);
+  const locked = seconds <= 5 || Boolean(error || state?.paused);
   function select(choice: Ticket["choice"]) {
     if (state && !locked)
       setTicket({
@@ -133,7 +133,7 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
           ? "green"
           : "red",
   }));
-  const showPreview = Boolean(state && !error && publicRows.length === 0);
+  const showPreview = game === "SAPRE" && Boolean(state && !error && publicRows.length === 0);
   const visibleRows = showPreview
     ? mergeEveryoneOrders([], roundId).map((row) => ({
         ...row,
@@ -145,7 +145,11 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
       <section className="glass-card timed-color-card w-full min-w-0 shrink-0 rounded-xl">
         <h1 className="px-3 pt-3 text-lg font-bold">
           {game === "PARITY" ? "Parity" : "Sapre"}
+          {game === "PARITY" && state && <span className="ml-2 text-xs font-medium">
+            {state.manual ? "Admin scheduled before betting" : "Automatic draw"}
+          </span>}
         </h1>
+        {state?.paused && <p role="status" className="px-3 text-sm text-amber-700">Betting paused. Accepted bets will still settle.</p>}
         {error && (
           <p role="alert" className="px-3 text-red-600">
             {error}

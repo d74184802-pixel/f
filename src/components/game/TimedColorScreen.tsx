@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
   watchTimedColor,
+  type TimedFeedOrderEvent,
   type TimedPublishedResultEvent,
 } from "@/src/services/timedColorSync";
 import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 import { AppShell } from "@/src/components/layout/AppShell";
-import { mergeEveryoneOrders } from "@/src/utils/gameOrderBots";
 import { EveryoneOrdersTable } from "./orders/EveryoneOrdersTable";
 import type { GameOrderRow } from "@/src/types/gameOrders.types";
 import { PeriodHeader } from "./PeriodHeader";
@@ -29,6 +29,7 @@ interface Order {
   number: number | null;
   status: string;
   winAmount?: number;
+  createdAt?: string;
 }
 interface Snapshot {
   paused: boolean;
@@ -91,8 +92,34 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
         };
       });
     };
+    const handleLiveOrder = (event: TimedFeedOrderEvent) => {
+      if (controller.signal.aborted) return;
+      setState((prev) => {
+        if (!prev || prev.round.id !== event.roundId) return prev;
+        if (prev.everyone.some((item) => item.id === event.id)) return prev;
+
+        const nextOrder: Snapshot["everyone"][number] = {
+          id: event.id,
+          amount: event.amount,
+          color: event.color,
+          number: event.number,
+          status: event.status,
+          user: event.user,
+          isMe: false,
+          createdAt: event.createdAt,
+        };
+        // Keep real user orders prioritized first; prepend live entries right after them.
+        const real = prev.everyone.filter((item) => !item.id.startsWith("ord-"));
+        const feed = prev.everyone.filter((item) => item.id.startsWith("ord-"));
+        return {
+          ...prev,
+          everyone: [...real, nextOrder, ...feed].slice(0, 200),
+        };
+      });
+    };
     const stop = watchTimedColor(game, sync, 3000, {
       onResult: handleLiveResult,
+      onOrder: handleLiveOrder,
     });
     const clock = setInterval(() => setNow(Date.now() + offset.current), 250);
     return () => {
@@ -145,6 +172,7 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
     user: o.user,
     isMe: o.isMe,
     point: o.amount,
+    createdAt: o.createdAt,
     select: o.color?.[0] ?? String(o.number),
     selectTone: o.color
       ? (o.color.toLowerCase() as ColorChoice)
@@ -154,13 +182,7 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
           ? "green"
           : "red",
   }));
-  const showPreview = game === "SAPRE" && Boolean(state && !error && publicRows.length === 0);
-  const visibleRows = showPreview
-    ? mergeEveryoneOrders([], roundId).map((row) => ({
-        ...row,
-        selectTone: row.selectColor,
-      }))
-    : publicRows;
+  const visibleRows = publicRows;
   return (
     <AppShell reserveTabSpace>
       <section className="glass-card timed-color-card w-full min-w-0 shrink-0 rounded-xl">
@@ -232,12 +254,14 @@ export function TimedColorScreen({ game }: { game: "PARITY" | "SAPRE" }) {
         </div>
         {/* {!mine && showPreview && <p className="px-3 py-2 text-xs text-slate-500">Sample orders · waiting for the first bet</p>} */}
         {!mine && (
-          <EveryoneOrdersTable
-            rows={visibleRows}
-            variant="light"
-            isLoading={!state && !error}
-            emptyMessage="No orders for this round yet."
-          />
+          <div className="max-h-[min(24rem,48dvh)] overflow-y-auto overscroll-contain">
+            <EveryoneOrdersTable
+              rows={visibleRows}
+              variant="light"
+              isLoading={!state && !error}
+              emptyMessage="No orders for this round yet."
+            />
+          </div>
         )}
         {mine && orders.length > 0 && (
           <ul className="px-3 pb-2">

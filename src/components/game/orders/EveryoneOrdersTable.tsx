@@ -120,7 +120,24 @@ export function EveryoneOrdersTable({
               )}
             >
               <td className={clsx("font-medium tabular-nums", compact ? "px-2 py-1.5" : "px-3 py-2.5")}>{row.period}</td>
-              <td className={clsx("font-medium", compact ? "px-1 py-1.5" : "px-2 py-2.5")}>{row.user}</td>
+              <td className={clsx("font-medium", compact ? "px-1 py-1.5" : "px-2 py-2.5")}>
+                <span>{row.user}</span>
+                {row.createdAt ? (
+                  <span
+                    className={clsx(
+                      "block font-normal tabular-nums",
+                      compact ? "text-[8px]" : "text-[10px]",
+                      isDark ? "text-white/40" : "text-slate-400 dark:text-slate-500",
+                    )}
+                  >
+                    {new Date(row.createdAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                    })}
+                  </span>
+                ) : null}
+              </td>
               <td className={clsx("text-center", compact ? "px-1 py-1.5" : "px-2 py-2.5")}>
                 <SelectBadge label={row.select} tone={row.selectTone} compact={compact} />
               </td>

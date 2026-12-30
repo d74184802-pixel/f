@@ -29,6 +29,18 @@ export interface ServerToClientEvents {
     game: "PARITY" | "SAPRE";
     at: string;
   }) => void;
+  "timed:order": (payload: {
+    id: string;
+    game: "PARITY" | "SAPRE";
+    roundId: string;
+    user: string;
+    isMe: false;
+    amount: number;
+    color: string | null;
+    number: number | null;
+    status: string;
+    createdAt: string;
+  }) => void;
   "timer:update": (data: { timer: number }) => void;
   "result:published": (data: {
     result?: { number: number; colors: string[] };

@@ -10,6 +10,19 @@ export interface TimedPublishedResultEvent {
   settledAt: string;
 }
 
+export interface TimedFeedOrderEvent {
+  id: string;
+  game: TimedColorGame;
+  roundId: string;
+  user: string;
+  isMe: false;
+  amount: number;
+  color: string | null;
+  number: number | null;
+  status: string;
+  createdAt: string;
+}
+
 const subscribersByGame: Record<TimedColorGame, number> = {
   PARITY: 0,
   SAPRE: 0,
@@ -26,11 +39,13 @@ export function watchTimedColor(
   options?: {
     queueOnly?: boolean;
     onResult?: (event: TimedPublishedResultEvent) => void;
+    onOrder?: (event: TimedFeedOrderEvent) => void;
   }
 ) {
   const socket = getSocket();
   const queueOnly = options?.queueOnly ?? false;
   const onResult = options?.onResult;
+  const onOrder = options?.onOrder;
   let stopped = false;
   let running = false;
   let dirty = false;
@@ -79,6 +94,11 @@ export function watchTimedColor(
     scheduleRefresh(50);
   }
 
+  function handleOrder(payload: TimedFeedOrderEvent) {
+    if (payload.game !== game) return;
+    onOrder?.(payload);
+  }
+
   function handleConnect() {
     socket.emit("timed:join", game);
     scheduleRefresh(50);
@@ -89,6 +109,7 @@ export function watchTimedColor(
   socket.on("timed:changed", handleChanged);
   socket.on("timed:queueUpdated", handleQueueUpdated);
   socket.on("timed:result", handleResult);
+  socket.on("timed:order", handleOrder);
   if (socket.connected) {
     socket.emit("timed:join", game);
   } else {
@@ -104,6 +125,7 @@ export function watchTimedColor(
     socket.off("timed:changed", handleChanged);
     socket.off("timed:queueUpdated", handleQueueUpdated);
     socket.off("timed:result", handleResult);
+    socket.off("timed:order", handleOrder);
     subscribersByGame[game] = Math.max(0, subscribersByGame[game] - 1);
     if (subscribersByGame[game] === 0 && socket.connected) {
       socket.emit("timed:leave", game);

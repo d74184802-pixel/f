@@ -12,6 +12,7 @@ export interface GameOrderRow {
   select: string;
   selectTone: OrderSelectTone;
   point: number;
+  createdAt?: string;
   isMe?: boolean;
   isBot?: boolean;
 }

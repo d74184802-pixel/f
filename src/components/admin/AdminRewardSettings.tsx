@@ -41,7 +41,10 @@ export function AdminRewardSettings(){
         {plan.days.map((amount,i)=><div key={i}>{field("Day "+(i+1)+" ₹",amount,n=>setPlan({...plan,days:plan.days.map((v,j)=>i===j?n:v)}))}</div>)}
         {field("Day 7 minimum ₹",plan.min,min=>setPlan({...plan,min}))}
         {field("Day 7 maximum ₹",plan.max,max=>setPlan({...plan,max}))}
-        <p>Keep the weekly range within ₹17–22 and daily tasks within ₹96.</p>
+        <p className="rounded-lg bg-sky-50 p-3 text-sky-900">
+          Weekly total ₹{plan.days.reduce((sum,n)=>sum+n,plan.min)}–₹{plan.days.reduce((sum,n)=>sum+n,plan.max)}.
+          Changes apply to unclaimed days. Daily tasks have a separate ₹96 limit.
+        </p>
         {field("Task turnover ×",plan.taskMultiplier,taskMultiplier=>setPlan({...plan,taskMultiplier}),0.01)}
         {(["daily","starter"] as const).map(group=>plan[group].map((task,i)=>{
           function edit(patch:Partial<Task>){

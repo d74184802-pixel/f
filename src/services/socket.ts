@@ -13,6 +13,7 @@ import type { GameRound } from "@/src/types/game.types";
 import type { RoundOrderBet } from "@/src/types/roundOrder.types";
 
 export interface ServerToClientEvents {
+  "rewards:changed": () => void;
   "parity:changed": (kind: "bets" | "control" | "settlement") => void;
   "timed:changed": (payload: {
     game: "PARITY" | "SAPRE";

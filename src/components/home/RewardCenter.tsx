@@ -8,6 +8,7 @@ import { AppShell } from "@/src/components/layout/AppShell";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { routes } from "@/src/config/routes";
+import { connectSocket, getSocket } from "@/src/services/socket";
 
 type Task = {code:string;amount:number;enabled:boolean;target:number;progress:number;claimed:boolean;ready:boolean};
 type State = {
@@ -28,6 +29,17 @@ export function RewardCenter({checkIn}:{checkIn:boolean}) {
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
   const [revision,reload]=useState(0);
+  useEffect(()=>{
+    const socket=getSocket();
+    const refresh=()=>reload(n=>n+1);
+    socket.on("rewards:changed",refresh);
+    socket.on("connect",refresh);
+    if(!socket.connected) connectSocket();
+    return ()=>{
+      socket.off("rewards:changed",refresh);
+      socket.off("connect",refresh);
+    };
+  },[]);
   useEffect(()=>{
     const controller=new AbortController();
     let timer:ReturnType<typeof setTimeout>;

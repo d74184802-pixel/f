@@ -145,7 +145,7 @@ export function FastwinInviteLinkScreen({
         </section>
 
         <ReferralHistory status={status} />
-        <div className="relative flex min-h-[27rem] flex-1 flex-col bg-[#075cb3] text-white">
+        {referrerReward > 0 && <div className="relative flex min-h-[27rem] flex-1 flex-col bg-[#075cb3] text-white">
           <div
             className="absolute left-0 top-0 h-[4.75rem] w-[45%] bg-white"
             style={{ clipPath: "polygon(0 0, 100% 0, 78% 100%, 0 100%)" }}
@@ -203,7 +203,7 @@ export function FastwinInviteLinkScreen({
               </span>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

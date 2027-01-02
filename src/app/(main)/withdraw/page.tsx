@@ -283,7 +283,7 @@ function WithdrawUserForm() {
       return;
     }
     if (parsed.data.amount > balance) {
-      setError("amount", { message: "Amount exceeds available game winnings" });
+      setError("amount", { message: "Amount exceeds available winnings and unlocked rewards" });
       return;
     }
     try {
@@ -345,7 +345,7 @@ function WithdrawUserForm() {
       ) : view === "amount" ? (
         <section className="px-7">
           <div className="pt-5 text-center">
-            <p className="text-base text-[#999]">Available game winnings</p>
+            <p className="text-base text-[#999]">Available winnings and rewards</p>
             <p className="mt-1 text-3xl font-bold text-[#303239]">
               {typeof withdrawalRequirements?.withdrawableWinnings !== "number" ? (isLoadingAgents ? "Loading?" : "Unavailable") : new Intl.NumberFormat("en-IN", {
                 style: "currency",
@@ -404,7 +404,7 @@ function WithdrawUserForm() {
             ) : null}
             {Number.isFinite(amount) && amount > balance ? (
               <p className="mt-2 text-xs text-red-600">
-                Amount exceeds available game winnings.
+                Amount exceeds available winnings and unlocked rewards.
               </p>
             ) : null}
             <button

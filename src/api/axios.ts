@@ -42,6 +42,14 @@ function shouldAttachAuth(config: InternalAxiosRequestConfig): boolean {
 }
 
 api.interceptors.request.use((config) => {
+  if (typeof window !== "undefined" && /^\/api\/(auth\/(login|register)|rewards\/claim)$/.test(config.url ?? "")) {
+    try {
+      const key = "reward-device";
+      const device = localStorage.getItem(key) || crypto.randomUUID();
+      localStorage.setItem(key, device);
+      config.headers.set("X-Reward-Device", device);
+    } catch { /* Authentication stays available when browser storage is disabled. */ }
+  }
   if (typeof window === "undefined" || !shouldAttachAuth(config)) {
     return config;
   }

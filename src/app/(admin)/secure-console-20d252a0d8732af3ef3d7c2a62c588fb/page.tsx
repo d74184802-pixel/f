@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "@/src/api/axios";
 import { useRequireAdmin, useSessionSync } from "@/src/hooks/useAuth";
 import { AdminTimedResults } from "@/src/components/admin/AdminTimedResults";
+import { AdminRewardSettings } from "@/src/components/admin/AdminRewardSettings";
 import { AdminAviatorCrashPanel } from "@/src/components/admin/AdminAviatorCrashPanel";
 
 const base = "/api/admin/management";
@@ -136,7 +137,7 @@ function WalletHistory(){
   return <><ul>{data.map(row=><li className="border-b py-2" key={row.id}><strong>{row.walletId.replace("house-wallet-","")}</strong> · {row.kind}<span className="float-right">{money(row.amount)}</span><small className="block">{new Date(row.createdAt).toLocaleString("en-IN")} · Balance {money(row.balanceAfter)}</small></li>)}</ul><Pager page={page} set={set} more={data.length===30}/></>;
 }
 function Funds(){
-  return <><SuperAdminTools/><h2>System Wallet</h2><h2>Generated balance history</h2><Diary kind="Generate"/><details><summary>Wallet journal</summary><WalletHistory/></details></>;
+  return <><AdminRewardSettings/><SuperAdminTools/><h2>System Wallet</h2><h2>Generated balance history</h2><Diary kind="Generate"/><details><summary>Wallet journal</summary><WalletHistory/></details></>;
 }
 type CommissionTotals = { recharge: number; withdrawal: number; total: number };
 type CommissionReport = CommissionTotals & {

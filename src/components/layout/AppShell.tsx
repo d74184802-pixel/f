@@ -10,6 +10,8 @@ import { routes } from "@/src/config/routes";
 const IMMERSIVE_PATHS = new Set<string>([routes.aviator]);
 const FIT_VIEWPORT_PATHS = new Set<string>([routes.dice]);
 const HIDE_NAVBAR_PATHS = new Set<string>([
+  "/rewards",
+  "/check-in",
   routes.home,
   routes.profile,
   routes.profileReferral,

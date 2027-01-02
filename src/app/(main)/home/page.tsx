@@ -4,7 +4,7 @@ import { FloatingTelegramButton } from "@/src/components/home/TelegramCommunityC
 
 import Link, { useLinkStatus } from "next/link";
 import { CalendarCheck, Gift, RefreshCw } from "lucide-react";
-import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 import { ReferralBanner } from "@/src/components/common/ReferralBanner";
 import { AppShell } from "@/src/components/layout/AppShell";
 import Image from "next/image";
@@ -67,6 +67,7 @@ function GameTile({ tile }: { tile: (typeof HOME_TILES)[number] }) {
   );
 }
 export default function HomePage() {
+  const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const refreshUser = useAuthStore((state) => state.refreshUser);
   const balance = new Intl.NumberFormat("en-IN", {
@@ -120,7 +121,7 @@ export default function HomePage() {
         <section className="grid grid-cols-2 gap-4 px-3 pb-3 pt-4">
           <button
             type="button"
-            onClick={() => toast("Task rewards coming soon")}
+            onClick={() => router.push("/rewards")}
             className="flex items-center gap-3 text-left"
           >
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#ff9900] text-white">
@@ -132,7 +133,7 @@ export default function HomePage() {
           </button>
           <button
             type="button"
-            onClick={() => toast("Check in coming soon")}
+            onClick={() => router.push("/check-in")}
             className="flex items-center gap-3 text-left"
           >
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#00aa87] text-white">

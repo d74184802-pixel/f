@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { routes } from "@/src/config/routes";
+import { useReferral } from "@/src/hooks/useReferral";
 
 export function ReferralBanner() {
+  const { status } = useReferral();
+  if (!status?.referrerBonus) return null;
   return (
     <aside aria-label="Refer a friend" className="relative isolate mx-2 overflow-hidden rounded-md bg-[#0099ae] text-white referral-banner-type [container-type:inline-size]">
       <div className="absolute right-0 top-0 grid h-[41%] w-[29%] place-items-center rounded-bl-[65%] bg-white pb-1 pl-2">
@@ -19,7 +22,7 @@ export function ReferralBanner() {
               </g>
             ))}
           </svg>
-          <p className="text-[clamp(10px,2.7cqw,16px)] font-black leading-[1.18]">Refer a friend and earn ₹150 when their first deposit is confirmed.</p>
+          <p className="text-[clamp(10px,2.7cqw,16px)] font-black leading-[1.18]">Refer a friend and earn ₹{status.referrerBonus} when their first deposit is confirmed.</p>
         </div>
         <div className="flex items-end justify-between gap-2">
           <div className="w-[49%]">

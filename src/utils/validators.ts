@@ -31,6 +31,7 @@ export const loginSchema = z.object({
 });
 
 export const signupSchema = z.object({
+  policyAccepted: z.boolean().refine(value => value, "Please accept the Privacy Policy and Terms & Conditions."),
   name: z
     .string()
     .trim()

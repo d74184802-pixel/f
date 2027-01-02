@@ -11,6 +11,7 @@ import { Button } from "@/src/components/common/Button";
 import { BrandMark } from "@/src/components/common/BrandMark";
 import { Input, PasswordChecklist } from "@/src/components/common/Input";
 import { routes } from "@/src/config/routes";
+import { POLICY_VERSION } from "@/src/config/policy";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { filterMobileInput, passwordRequirements, signupFormSchema, type SignupFormInput } from "@/src/utils/validators";
@@ -32,7 +33,7 @@ function SignupForm() {
   } = useForm<SignupFormInput>({
     mode: "onChange",
     resolver: zodResolver(signupFormSchema),
-    defaultValues: { name: "", phone: "", password: "", confirmPassword: "", referralCode: "" },
+    defaultValues: { name: "", phone: "", password: "", confirmPassword: "", referralCode: "", policyAccepted: false },
   });
   const password = useWatch({ control, name: "password" });
 
@@ -43,9 +44,9 @@ function SignupForm() {
     }
   }, [searchParams, setValue]);
 
-  const submit = handleSubmit(async ({ name, phone, password, referralCode }) => {
+  const submit = handleSubmit(async ({ name, phone, password, referralCode, policyAccepted }) => {
     try {
-      await signup({ name, phone, password, referralCode });
+      await signup({ name, phone, password, referralCode, policyAccepted, policyVersion: POLICY_VERSION });
       toast.success("Account created. You received ₹20 referral bonus!");
       router.replace(lifafaReturn || routes.home);
     } catch (error) {
@@ -80,6 +81,18 @@ function SignupForm() {
             autoCapitalize="characters"
             {...register("referralCode")}
           />
+          <div className="flex items-start gap-3 rounded-xl bg-sky-50 p-3 text-sm leading-5 text-slate-700">
+            <input id="policy" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-sky-600"
+              aria-labelledby="policy-text" {...register("policyAccepted")} />
+            <p id="policy-text">
+              <label htmlFor="policy">I have read and agree to the </label>
+              <Link href={routes.privacy} target="_blank" rel="noopener" className="font-semibold text-sky-800 underline">Privacy Policy</Link>
+              {" and "}
+              <Link href={routes.privacy + "#terms"} target="_blank" rel="noopener" className="font-semibold text-sky-800 underline">Terms &amp; Conditions</Link>
+              <label htmlFor="policy">. I understand that participation in games is at my own risk and accept the applicable terms.</label>
+            </p>
+          </div>
+          {errors.policyAccepted && <p role="alert" className="text-xs text-red-700">{errors.policyAccepted.message}</p>}
           <Button type="submit" variant="sky" size="lg" disabled={!isValid} className="!mt-5 w-full !rounded-lg !bg-none !bg-[#0095fa] !text-white !shadow-[0_2px_9px_rgba(0,0,0,0.25)] disabled:!bg-[#a3a3a3] disabled:!opacity-100" isLoading={isLoading}>
             Register
           </Button>

@@ -74,7 +74,9 @@ export const loginApi = async (data: LoginPayload): Promise<AuthSession> => {
 };
 
 export const registerApi = async (data: SignupPayload): Promise<AuthSession> => {
-  const body: Record<string, string> = {
+  const body = {
+    policyAccepted: data.policyAccepted,
+    policyVersion: data.policyVersion,
     name: data.name,
     phone: data.phone,
     password: data.password,

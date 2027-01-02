@@ -66,7 +66,9 @@ export const sendRegistrationOtpApi = async (phone: string): Promise<void> => {
 export const verifyRegistrationOtpApi = async (
   payload: SignupPayload & { otp: string },
 ): Promise<AuthSession> => {
-  const body: Record<string, string> = {
+  const body: Record<string, string | boolean> = {
+    policyAccepted: payload.policyAccepted,
+    policyVersion: payload.policyVersion,
     name: payload.name,
     phone: payload.phone,
     otp: payload.otp,

@@ -18,6 +18,8 @@ export interface LoginPayload {
 }
 
 export interface SignupPayload {
+  policyAccepted: boolean;
+  policyVersion: string;
   name: string;
   phone: string;
   password: string;

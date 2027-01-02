@@ -11,6 +11,7 @@ import { Button } from "@/src/components/common/Button";
 import { BrandMark } from "@/src/components/common/BrandMark";
 import { Input, PasswordChecklist } from "@/src/components/common/Input";
 import { routes } from "@/src/config/routes";
+import { PolicyFooter } from "@/src/components/layout/PolicyFooter";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { getSafeApiErrorMessage } from "@/src/lib/security/safeError";
 import { filterMobileInput, passwordRequirements, loginSchema, type LoginFormValues } from "@/src/utils/validators";
@@ -177,6 +178,7 @@ function LoginPageContent() {
           </div>
         ) : null}
       </section>
+      <PolicyFooter />
     </main>
   );
 }

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/src/components/layout/BottomNav";
 import { Navbar } from "@/src/components/layout/Navbar";
+import { PolicyFooter } from "./PolicyFooter";
 import { routes } from "@/src/config/routes";
 
 const IMMERSIVE_PATHS = new Set<string>([routes.aviator]);
@@ -66,6 +67,7 @@ export function AppShell({ children, reserveTabSpace = false }: AppShellProps) {
           }}
         >
           {children}
+          {(isHomePage || pathname === routes.profile || pathname === routes.settings) && <PolicyFooter />}
         </motion.main>
         <BottomNav inFlow={scrollAboveTabs} />
       </div>

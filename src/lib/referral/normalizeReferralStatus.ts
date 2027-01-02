@@ -1,11 +1,11 @@
 import type { ReferralStatus } from "@/src/types/referral.types";
 
 const DEFAULT_COMMISSION_PLAN: ReferralStatus["commissionPlan"] = {
-  platformFeePercent: 2,
+  platformFeePercent: 10,
   levels: [
     { level: 1, feeSharePercent: 30, description: "Direct referrals" },
-    { level: 2, feeSharePercent: 10, description: "Second-level referrals" },
-    { level: 3, feeSharePercent: 5, description: "Third-level referrals" },
+    { level: 2, feeSharePercent: 20, description: "Second-level referrals" },
+    { level: 3, feeSharePercent: 10, description: "Third-level referrals" },
   ],
 };
 

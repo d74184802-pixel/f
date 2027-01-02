@@ -11,7 +11,7 @@ interface ReferralCommissionSectionProps {
 
 function CommissionLevelsTable({ status }: { status: ReferralStatus }) {
   const levels = status.commissionPlan?.levels ?? [];
-  const platformFeePercent = status.commissionPlan?.platformFeePercent ?? 2;
+  const platformFeePercent = status.commissionPlan.platformFeePercent;
 
   if (levels.length === 0) {
     return null;
@@ -81,7 +81,7 @@ export function ReferralCommissionSection({
           <span className="font-bold text-emerald-600 dark:text-emerald-300">
             {formatCurrency(referrerBonus)}
           </span>{" "}
-          credited on every successful referral signup.
+          when their first deposit is confirmed.
         </p>
         <p className="mt-2 text-xs text-slate-500">
           Total commission earned:{" "}
